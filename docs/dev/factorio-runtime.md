@@ -123,6 +123,17 @@ Probed headless on an Aquilo surface in 2.1.25 (December 2026), for Stargate Net
 Found while giving Stargate Network's gate its heat glow (December 2026, 2.1.25, graphics screenshots on Nauvis by day and at night, beside real heat pipes at 675 °C and 1,000 °C):
 
 - **How the game draws it:** a heat pipe's heated picture is `apply_heat_pipe_glow` in `base/prototypes/entity/entities.lua`: the sprite tinted `heated_pipes_tint` `{0.5, 0.4, 0.3, 0.5}`, plus a copy with `draw_as_light = true` tinted `heat_glow_tint` `{1, 1, 1, 1}`. The heated sprites themselves are a pale peach (#f1b797) where the pipe faces the camera, tan orange (#d7936c) through it, and red brown (#b55034) at its edges, and only about 20 % opaque.
-- **The same from a script:** a `sprite` prototype with those two layers, drawn with `rendering.draw_sprite`, gives the same look by day and the same light at night. The call's `color` multiplies every layer's tint, so `{L, L, L, L}` fades it by heat.
+- **The same from a script:** a `sprite` prototype with those two layers, drawn with `rendering.draw_sprite`, gives the same look by day and the same light at night. The call's `tint` multiplies every layer's tint, so `{L, L, L, L}` fades it by heat; later, set the object's `color`.
+- **`draw_sprite` takes `tint`, not `color`:** an unknown key is ignored without an error, so a sprite drawn with `color = ...` came up at full strength until a later update set the object's `color` (seen as a flash in a filmed GIF). `draw_light` does take `color`.
 - **Opaque art takes the full tint:** an opaque sheet at a quarter of the tint was invisible against the pipes beside it. At the full tint it matched them. Thin details such as glyph strokes still glowed too little, and needed a second layer of their own at the full colour `{1, 1, 1, 1}`, with its own light.
 - **Above a building's top picture:** a glow meant to cover a whole building must sit above the building's highest layer. Stargate Network draws it on `elevated-higher-object`, above its top companion on `elevated-object`.
+
+## Keeping Robots Out of an Area by Circuit
+
+Found while proving that Stargate Network's gate can be run by circuits (December 2026, 2.1.25, headless runs of `stargate-network/tests/mods/bte-stargate-network-automation-test`):
+
+- **A power switch does not stop robots:** with its roboport's power cut, a construction robot still set out for a new ghost. An unpowered roboport keeps sending robots out on its stored energy.
+- **Keeping the materials away does:** robots set out only for ghosts whose item the network holds. A network whose storage chest is emptied by a circuit-run inserter sends nobody, and rebuilds once it is refilled.
+- **An unpowered decider combinator outputs nothing.** An inserter enabled on its signal being 0 then runs all the time.
+- **An inserter picks up from the side it faces:** facing west, it takes from the west and drops to the east.
+- **Bulk inserters move one item a swing** until their capacity is researched. A script can set `LuaForce.bulk_inserter_capacity_bonus`.
