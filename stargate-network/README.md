@@ -126,7 +126,7 @@ The ring shows the dial as well:
 The network follows the Stargate shows and is shared by every force.
 
 - **One active gate per planet:** while any gate on a planet holds a connection, dialing or receiving, no other gate on that planet can dial or be reached.
-- **The primary gate:** a dial to a planet reaches its oldest gate with a **DHD**, or without one, its **oldest gate** (the one built first), whichever force owns it.
+- **The primary gate:** a dial to a planet reaches its oldest gate with the **Primary** signal above 0 on its circuit input. Without one, it reaches the oldest gate with a **DHD**, or without one, the planet's **oldest gate** (the one built first), whichever force owns it. A planet with a rail gate and a belt gate can so pick which one receives.
 - **Chevron seven will not lock:** a dial that reaches its last chevron fails if the destination has no gate, or if a gate there is already connected. The energy drawn is lost. The gate dials again once it is recharged, as long as it keeps its destination.
 - **Races:** the first dial to lock its last chevron wins. A connection that locks onto a planet cancels any dial in progress there. When two dials lock at the same moment, the older dialing gate wins.
 - **One-way travel:** only the dialing gate sends. Characters, vehicles, and wildlife that enter the receiving gate's veil from the front are **destroyed**, except a traveller that has just come out of it. A train driven into a receiving gate stops behind the ring.
@@ -170,6 +170,7 @@ A DHD frozen on Aquilo works like no DHD: the gate dials with its computer and i
 A gate with a red or green wire reads its circuit input before its window:
 
 - A **planet signal** (from the signal picker's planet tab) dials that planet. With several, the strongest positive one wins.
+- **Primary** above 0 makes the gate its planet's primary gate, the one incoming wormholes reach (see [Rules of the network](#rules-of-the-network)).
 - Six **glyph signals**, each valued 1 to 6 by its chevron, dial the planet whose address they spell.
 - A circuit can dial any planet with an address, even one that is not in the address book.
 - Without either, the gate dials the destination chosen in its window.

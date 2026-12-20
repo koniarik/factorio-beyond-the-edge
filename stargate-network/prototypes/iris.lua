@@ -41,6 +41,9 @@ for _, signal in pairs({
   {name = "iris", glyph = 9, tint = {r = 0.75, g = 0.75, b = 0.8}},          -- barrier
   {name = "iris-closed", glyph = 9, tint = {r = 1, g = 0.35, b = 0.35}},     -- barrier, red
   {name = "idc", glyph = 21, tint = {r = 0.55, g = 1, b = 0.85}},            -- meet
+  -- Not the iris's: on the gate's input, Primary above 0 makes it the gate that receives its planet's
+  -- incoming wormholes (scripts/gate.lua, Gate.primary).
+  {name = "primary", glyph = 15, tint = {r = 1, g = 0.82, b = 0.3}},         -- receive, gold
 }) do
   data:extend({{
     type = "virtual-signal",

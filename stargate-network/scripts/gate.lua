@@ -990,16 +990,24 @@ local function dials_with_dhd(record)
 end
 Gate.dials_with_dhd = dials_with_dhd
 
--- The gate every dial to `planet` reaches, of any force: the oldest gate with a linked, unfrozen DHD,
--- or without any, the oldest gate. "Oldest" is the lowest unit number, so the one built first. A
--- frozen DHD works like none.
+-- The gate every dial to `planet` reaches, of any force: the oldest gate whose circuit input carries
+-- the Primary signal above 0 (PLAN.md, "Automation"); without one, the oldest gate with a linked,
+-- unfrozen DHD; without any, the oldest gate. "Oldest" is the lowest unit number, so the one built
+-- first. A frozen DHD works like none. A player picks the receiving gate by circuit, so a planet with
+-- a rail gate and a belt gate can switch between them.
+local PRIMARY_SIGNAL = {type = "virtual", name = "bte-sgn-primary"}
+local function rank(record)
+  local claimed = record.entity.get_signal(PRIMARY_SIGNAL, defines.wire_connector_id.circuit_red,
+    defines.wire_connector_id.circuit_green) > 0
+  return (claimed and 2 or 0) + (dials_with_dhd(record) and 1 or 0)
+end
 function Gate.primary(planet)
-  local best, best_dhd
+  local best, best_rank
   for id, other in pairs(storage.gates) do
     if other.entity.valid and planet_of(other) == planet then
-      local with = dials_with_dhd(other)
-      if not best or (with and not best_dhd) or (with == best_dhd and id < best.entity.unit_number) then
-        best, best_dhd = other, with
+      local r = rank(other)
+      if not best or r > best_rank or (r == best_rank and id < best.entity.unit_number) then
+        best, best_rank = other, r
       end
     end
   end

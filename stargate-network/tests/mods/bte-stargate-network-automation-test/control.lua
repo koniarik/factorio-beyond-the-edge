@@ -11,6 +11,9 @@
 --      energy (seen in this test).
 --   3. With an iris: both gates close their iris for the dial and the kawoosh, from their outputs, so
 --      opening destroys nothing; belts then flow, and stop when the gate closes.
+--   4. Two gates on each planet, a belt gate and a rail gate: the far planet picks its receiving gate
+--      with the Primary signal, so Nauvis's belt gate reaches Vulcanus's belt gate, and once it has
+--      closed, Nauvis's rail gate reaches Vulcanus's rail gate.
 local GATE = "bte-sgn-gate"
 local RED, GREEN = defines.wire_connector_id.circuit_red, defines.wire_connector_id.circuit_green
 local function signal(name) return {type = "virtual", name = "bte-sgn-" .. name} end
@@ -92,10 +95,11 @@ local SAFE = {
 
 -- Power beside a gate at {0, 0}: a source and two substations, the second reaching the circuits by
 -- its front (an unpowered decider outputs nothing).
-local function power(surface)
-  surface.create_entity({name = "substation", position = {-8, -6}, force = "player"})
-  surface.create_entity({name = "substation", position = {-8, 4}, force = "player"})
-  local source = surface.create_entity({name = "bte-sgn-test-automation-power", position = {-10, -6}, force = "player"})
+local function power(surface, dx)
+  dx = dx or 0
+  surface.create_entity({name = "substation", position = {dx - 8, -6}, force = "player"})
+  surface.create_entity({name = "substation", position = {dx - 8, 4}, force = "player"})
+  local source = surface.create_entity({name = "bte-sgn-test-automation-power", position = {dx - 10, -6}, force = "player"})
   source.power_production, source.electric_buffer_size, source.energy = 1e9, 1e10, 1e10
 end
 
@@ -309,8 +313,66 @@ local steps = {
     expect("closed, the gate takes nothing more from its sending belt", items(game.surfaces.nauvis, SLOT_X), storage.left)
     expect("and nothing more arrives at the far gate", items(game.planets.fulgora.surface, SLOT_X), storage.arrived)
     expect("and it never went critical", test("state", storage.a.unit_number).critical, nil)
-    log("STARGATE_AUTOMATION_TEST_PASS: a circuit timeout, robots kept out of the kawoosh, and an iris that destroys nothing")
-  end}
+    remove_gates()
+  end},
+
+  -- 4. Two gates on each planet. On Vulcanus the rail gate is the older, so without a signal it would
+  -- receive; a constant combinator gives the belt gate the Primary signal instead. Nauvis's belt
+  -- gate dials with a timeout; once it has closed, the clock (here the test, standing in for a
+  -- player's timer) moves the Primary signal to the rail gate and switches Nauvis's rail gate on.
+  {1, function()
+    storage.phase = "two gates"
+    local nauvis, vulcanus = game.surfaces.nauvis, game.planets.vulcanus.surface
+    power(nauvis, 32)
+    local far_rail = vulcanus.create_entity({name = GATE, position = {32, 0}, force = "player", raise_built = true})
+    local far_belt = vulcanus.create_entity({name = GATE, position = {0, 0}, force = "player", raise_built = true})
+    local belt = nauvis.create_entity({name = GATE, position = {0, 0}, force = "player", raise_built = true})
+    local rail = nauvis.create_entity({name = GATE, position = {32, 0}, force = "player", raise_built = true})
+    local primary = {}
+    for _, gate in pairs({far_belt, far_rail}) do
+      local combinator = vulcanus.create_entity({name = "constant-combinator", position = {gate.position.x - 6.5, 9.5}, force = "player"})
+      wire(combinator, GREEN, gate, GREEN)
+      primary[gate.unit_number] = combinator.get_or_create_control_behavior()
+    end
+    local function claim(gate, value)
+      local behavior = primary[gate.unit_number]
+      if behavior.sections_count == 0 then behavior.add_section() end
+      behavior.get_section(1).set_slot(1, {value = {type = "virtual", name = "bte-sgn-primary", quality = "normal"}, min = value})
+    end
+    claim(far_belt, 1)
+    claim(far_rail, 0)
+    local behavior = belt.get_or_create_control_behavior()
+    behavior.circuit_enable_disable = true
+    behavior.circuit_condition = {first_signal = OPEN_TICKS, comparator = "<", constant = 300}
+    wire(belt, RED, nauvis.create_entity({name = "small-electric-pole", position = {-6.5, 9.5}, force = "player"}), RED)
+    test("set_enabled", rail.unit_number, false)
+    test("set_target", belt.unit_number, "vulcanus")
+    test("set_target", rail.unit_number, "vulcanus")
+    storage.gates4 = {belt = belt, rail = rail, far_belt = far_belt, far_rail = far_rail}
+    storage.primary4 = {[far_belt.unit_number] = primary[far_belt.unit_number], [far_rail.unit_number] = primary[far_rail.unit_number]}
+  end},
+  {1, function()
+    local g = storage.gates4
+    expect("the belt gate reaches the far gate with the Primary signal, not the older one",
+      test("state", g.belt.unit_number).partner, g.far_belt.unit_number)
+    expect("and the rail gate cannot dial while the belt gate holds the planet's connection",
+      test("state", g.rail.unit_number).partner, nil)
+  end, ready = function() return test("state", storage.gates4.belt.unit_number).partner ~= nil end},
+  {1, function()
+    local g = storage.gates4
+    test("set_enabled", g.belt.unit_number, false)
+    for id, behavior in pairs(storage.primary4) do
+      behavior.get_section(1).set_slot(1, {value = {type = "virtual", name = "bte-sgn-primary", quality = "normal"},
+        min = id == g.far_rail.unit_number and 1 or 0})
+    end
+    test("set_enabled", g.rail.unit_number, true)
+  end, ready = function() return test("state", storage.gates4.belt.unit_number).partner == nil end},
+  {1, function()
+    local g = storage.gates4
+    expect("then the rail gate reaches the far rail gate", test("state", g.rail.unit_number).partner, g.far_rail.unit_number)
+    test("set_enabled", g.rail.unit_number, false)
+    log("STARGATE_AUTOMATION_TEST_PASS: a circuit timeout, robots kept out of the kawoosh, an iris that destroys nothing, and the primary gate by circuit")
+  end, ready = function() return test("state", storage.gates4.rail.unit_number).partner ~= nil end}
 }
 
 script.on_event(defines.events.on_tick, function()
