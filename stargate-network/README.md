@@ -339,12 +339,22 @@ Lightning comes only on planets that have it, such as Fulgora in a storm. It doe
 
 Researching **Stargate Rail Transit** enables the **Train station** selector in the gate window. Each layout places ramped tracks through the gate. It also adds a hidden train stop named after the gate, which trains drive towards but never stop at.
 
-![A train from Nauvis to Vulcanus: it waits at the entry signal while both irises hold the kawoosh, then goes in carriage by carriage and drives out on Vulcanus](docs/train.gif)
+![A train from Nauvis to Vulcanus: it waits at the entry signal while both irises hold the kawoosh, then goes in carriage by carriage on the east lane and drives out on Vulcanus's west lane](docs/train.gif)
 
 The gate's 14-tile width is split into 4 tiles of side platform, a 2-tile rail lane, a 2-tile center median, a second 2-tile rail lane, and 4 tiles of side platform. All build stages snap to the 2×2 rail grid, so player rails line up with the gate's tracks at its south edge.
 
 - **Single track, bidirectional:** One central lane carries both departures (northbound) and arrivals (southbound). It is simple to connect. However, a train cannot enter while another train is on the receiving gate's track.
-- **Double track, right-hand or left-hand running:** Separate departure and arrival lanes, each two tiles from the center line (4 tiles apart). Travel is one way, so a connection carries trains in one direction at a time; the other lane takes trains when the far gate dials back.
+- **Double track, right-hand or left-hand running:** Separate departure and arrival lanes, each two tiles from the center line (4 tiles apart). The setting picks which lane the gate's own trains go in by. Travel is one way, so a connection carries trains in one direction at a time; the other lane takes trains when the far gate dials back.
+
+A train comes out of the far gate at the mirror image of the lane it went in by, as everything that goes through does: a train going in on a gate's east lane comes out on the far gate's west lane. The far gate's setting does not move it. What happens there depends on what the far gate has on that lane:
+
+| Far gate's lane | Result |
+| --- | --- |
+| Its arrival lane | The train drives out, as intended. |
+| Its departure lane | The train drives out against that lane's direction, and the signals beyond decide where it can go. |
+| No rail (a belt slot, the median, or a gate that is not a station) | Each carriage is wrecked in front of the ring. Its driver survives. |
+
+Worked example: two right-hand gates match, since one's east departure lane mirrors onto the other's west arrival lane. A right-hand gate connected to a single-track gate does not: its trains would come out two tiles west of the single track. Automatic trains therefore wait at the entry signal while the far gate has no rail on the mirrored lane, as they do for a closed far iris, and the gate window says so. A train driven by hand into the gate goes in anyway and is wrecked.
 
 A single-track gate keeps four belt slots beside its rail, so one connection carries a train and four belts at once:
 

@@ -140,6 +140,9 @@ local function status(record)
       return {record.railway and "bte-sgn-gui.status-open-far-iris-trains" or "bte-sgn-gui.status-open-far-iris", planet},
         "utility/status_yellow"
     end
+    if record.railway and record.exit_no_lane then
+      return {"bte-sgn-gui.status-open-no-lane", planet}, "utility/status_yellow"
+    end
     if record.railway and record.exit_missing then
       return {"bte-sgn-gui.status-open-no-exit", planet}, "utility/status_yellow"
     end

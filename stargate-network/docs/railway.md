@@ -30,13 +30,32 @@ Stargates never rotate, so internal rail lanes always run north to south. Depart
 
 - the gate is open, and its own iris, if any, is fully open;
 - its partner is in station mode with no active incoming transfer;
-- the partner's `exit_signal` state is `open`;
+- the partner has rail on the mirrored lane (see [The mirrored lane](#the-mirrored-lane));
+- the partner's `exit_signal` state is `open`, when the mirrored lane is its arrival lane;
 - the partner's iris, if any, is fully open;
-- the partner's exit track continues past its kawoosh's reach (`exit_track`): walking the rails south from the partner's own arrival rail with `LuaRailEnd.move_natural`, unbroken until `kawoosh_reach - 4` tiles past `EDGE`. The kawoosh destroys a player's rails there, and a gap, even one waiting as a ghost, keeps the signal red.
+- the partner's exit track continues past its kawoosh's reach (`exit_track`): walking the rails south from the partner's rail on the mirrored lane with `LuaRailEnd.move_natural`, unbroken until `kawoosh_reach - 4` tiles past `EDGE`. The kawoosh destroys a player's rails there, and a gap, even one waiting as a ghost, keeps the signal red.
 
 Cost was about `1.2 µs` per gate check across `60` station gates, measured before the exit walk. The walk adds at most 12 rail steps, and only for an open connection, of which a planet has one.
 
 Waiting trains stay targeted at the departure gate's own `train-stop` behind the red entry signal. Accepted trains are captured at `EDGE` before they reach that stop. Factorio therefore never pathfinds across surfaces early and never raises false "No path" alerts.
+
+### The mirrored lane
+
+A train comes out at the mirror image of the lane it went in by, as everything that goes through the gate does (a character going in west of a rail comes out east of it). The lane is fixed when the transfer starts: `transfer.dx = exit_dx(record) = -layout(record).depart`, an x offset from the partner's centre. The partner's running side does not move it. That setting only chooses which of the partner's own lanes its trains leave by.
+
+`lane_at(target, dx)` says what the partner has there:
+
+| `lane_at` | Partner's lane | What happens |
+| --- | --- | --- |
+| `"arrive"` | Its arrival lane (always for two gates with the same running side, or two single-track gates) | The usual transfer. The exit signal must be open. |
+| `"depart"` | Its departure lane (a right-hand gate connected to a left-hand one) | Carriages are cloned onto it heading south, against that lane's own direction, and driven out as usual. There is no exit signal on that side, so only `exit_track` is checked, and a train of the far gate's own waiting at its entry signal is not seen. An automatic train usually has no path there (the far gate's entry signal faces the other way), so `move_out` pushes it until its last carriage is out; then the signals beyond decide. A train standing in the way is hit, and what is still in the ring is crushed. |
+| `nil` | No rail: a belt slot or the median, or a partner that is not a station | `transfer.void`: each carriage is wrecked (`wreck()`) in front of the partner's ring on the mirrored lane, with its explosion and remnants there and its driver set down beside it. Automatic trains are held at the entry signal instead, as for a closed far iris, and the gate window shows `status-open-no-lane` (or `status-open-no-trains` for a partner that is not a station). A train driven by hand goes in and is wrecked, but one standing at the edge is not taken. |
+
+The far gate's `Railway.check` sees a train coming out on its departure lane as one still arriving (`arrival(train)`), as on a single-track lane, so it is not sent straight back in.
+
+While a train is coming out of a gate that is not a station, that gate cannot switch to station mode (`busy`).
+
+A transfer saved by an earlier version has no `dx`: `Railway.update` gives it the partner's arrival lane, where it began.
 
 ## Carriage-by-carriage cross-surface cloning
 

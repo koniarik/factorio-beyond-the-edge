@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Regenerates every GIF in stargate-network/README.md in one run (about 10 minutes of game windows):
+# Regenerates every GIF in stargate-network/README.md in one run (three games at a time: about 6 minutes):
 #
 #   stargate-network/tests/films/film-all.sh [GIF...]
 #
@@ -33,24 +33,55 @@ wanted() { [ "${#WANTED[@]}" -eq 0 ] || [[ " ${WANTED[*]} " == *" $1 "* ]]; }
 
 PACKAGE="$(film_package "$WORK")"
 
+# Several games film at once (FILM_JOBS, 3 by default), each in a game home of its own beside
+# BTE_FACTORIO_HOME, so their locks and screenshots never meet. Each job's output goes to WORK/<job>.out, and a failed job is named at the end.
+JOBS="${FILM_JOBS:-3}"
+HOME_BASE="${BTE_FACTORIO_HOME:?}"
+job() {
+  local name="$1"
+  shift
+  while [ "$(jobs -rp | wc -l)" -ge "$JOBS" ]; do sleep 1; done
+  (
+    export BTE_FACTORIO_HOME="$HOME_BASE-film-$name"
+    "$@"
+  ) > "$WORK/$name.out" 2>&1 || touch "$WORK/$name.failed" &
+}
+
 # The dial and its kawoosh: one run of the screenshot test.
-if wanted dial || wanted kawoosh; then
+shot() {
   film_run "$PACKAGE" "$SHOT" 1700 "$WORK/shot"
-  wanted dial && film_gif "$WORK/shot/film" "$DOCS/dial.gif" 240 10 100 2 "Nauvis dials" "Vulcanus receives"
-  wanted kawoosh && film_gif "$WORK/shot/kawoosh" "$DOCS/kawoosh.gif" 288 30 60 1 "Nauvis dials" "Vulcanus receives"
-fi
+  if wanted dial; then film_gif "$WORK/shot/film" "$DOCS/dial.gif" 240 10 100 2 "Nauvis dials" "Vulcanus receives"; fi
+  if wanted kawoosh; then film_gif "$WORK/shot/kawoosh" "$DOCS/kawoosh.gif" 288 30 60 1 "Nauvis dials" "Vulcanus receives"; fi
+}
 # The iris: the same test with the Nauvis gate's iris closing before the lock.
-if wanted iris; then
-  IRIS="$WORK/bte-stargate-network-screenshot-test"
-  cp -R "$SHOT" "$IRIS"
-  sed -i '' 's/^local USE_IRIS = false$/local USE_IRIS = true/' "$IRIS/control.lua"
-  grep -q '^local USE_IRIS = true$' "$IRIS/control.lua" || { echo "could not set USE_IRIS" >&2; exit 1; }
-  film_run "$PACKAGE" "$IRIS" 1700 "$WORK/iris"
+iris() {
+  local mod="$WORK/bte-stargate-network-screenshot-test"
+  cp -R "$SHOT" "$mod"
+  sed -i '' 's/^local USE_IRIS = false$/local USE_IRIS = true/' "$mod/control.lua"
+  grep -q '^local USE_IRIS = true$' "$mod/control.lua" || { echo "could not set USE_IRIS" >&2; return 1; }
+  film_run "$PACKAGE" "$mod" 1700 "$WORK/iris"
   film_gif "$WORK/iris/kawoosh" "$DOCS/iris.gif" 288 30 60 1 "Nauvis, iris closed" "Vulcanus, no iris"
-fi
-for entry in "${SCENES[@]}"; do
-  IFS='|' read -r name ticks width fps lossy every left right <<< "$entry"
-  wanted "$name" || continue
+}
+scene() {
+  local name ticks width fps lossy every left right frames
+  IFS='|' read -r name ticks width fps lossy every left right <<< "$1"
   frames="$(film_scene "$WORK" "$PACKAGE" "$name" "$ticks")"
   film_gif "$frames" "$DOCS/$name.gif" "$width" "$fps" "$lossy" "$every" "$left" "$right"
+}
+
+if wanted dial || wanted kawoosh; then job shot shot; fi
+if wanted iris; then job iris iris; fi
+for entry in "${SCENES[@]}"; do
+  name="${entry%%|*}"
+  if wanted "$name"; then job "$name" scene "$entry"; fi
 done
+wait
+failed=0
+for flag in "$WORK"/*.failed; do
+  [ -e "$flag" ] || continue
+  name="$(basename "$flag" .failed)"
+  echo "$name failed:" >&2
+  tail -20 "$WORK/$name.out" >&2
+  failed=1
+done
+exit "$failed"

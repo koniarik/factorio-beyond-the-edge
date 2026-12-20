@@ -142,14 +142,20 @@ local MID_CASES = {
   {gates = {}, at = 0, wagons = 6, from = 600, fuel = "rocket-fuel"},
 }
 
+-- The phase of game.tick (mod the mod's 3-tick rail check) a train driven by hand in MID_CASES
+-- starts on, chosen so a carriage straddles the ring when the cut comes.
+local MANUAL_PHASE = 1
+
 local function start_mid(case)
   local fast = storage.fast
   remote.call("bte-sgn-test", "set_enabled", fast.a.unit_number, true)
   remote.call("bte-sgn-test", "set_enabled", fast.b.unit_number, true)
   fast.entry, fast.top, fast.close, fast.loco, fast.mid = nil, 0, false, fast.train(case.from or 370, nil, case.wagons or 4, case.cargo, case.fuel), case
+  fast.manual_go = nil
   if case.manual then
+    -- Set going by on_tick, on its phase (MANUAL_PHASE).
     fast.loco.train.manual_mode = true
-    fast.loco.train.speed = case.manual
+    fast.loco.train.speed = 0
   end
 end
 
@@ -269,19 +275,20 @@ local function start_chain(case)
     end
     local lane = tail.location.position.x
     straight(s, lane, 9, tail.location.position.y - 1)
-    -- The next gate's departure lane, on its right, is the new northbound track.
-    return lane - 3
+    -- The next gate's departure lane, on its left (a left-hand gate), is the new northbound track:
+    -- its mirror image at the gate it is paired with is that gate's arrival lane, at x 3.
+    return lane + 1
   end
   local surfaces = {lab("bte-test-chain-" .. case.id .. "-1", case.approach and 0 or 200, 8)}
   local first
   if case.approach then
     straight(surfaces[1], 3, -201, 7)
     local x = loop(surfaces[1])
-    first = gate(surfaces[1], x, "right")
+    first = gate(surfaces[1], x, "left")
     power(surfaces[1], x + 22)
   else
-    straight(surfaces[1], 3, 9, 401)
-    first = gate(surfaces[1], 0, "right")
+    straight(surfaces[1], -1, 9, 401)
+    first = gate(surfaces[1], 0, "left")
     power(surfaces[1], 0)
   end
   local departures, previous = {first}, first
@@ -293,7 +300,7 @@ local function start_chain(case)
     power(s, 0)
     if k <= case.pairs then
       local x = loop(s)
-      previous = gate(s, x, "right")
+      previous = gate(s, x, "left")
       power(s, x + 22)
       departures[#departures + 1] = previous
     else
@@ -318,7 +325,7 @@ local function chain_train(chain)
   local loco
   for k = 0, case.wagons do
     local car = surfaces[1].create_entity({name = k == loco_at and "locomotive" or "cargo-wagon",
-      position = case.approach and {3, -50 - 7 * k} or {3, 90 + 7 * k},
+      position = case.approach and {3, -50 - 7 * k} or {-1, 90 + 7 * k},
       direction = case.approach and defines.direction.south or defines.direction.north, force = "player"})
     if k == loco_at then
       loco = car
@@ -1017,15 +1024,15 @@ local steps = {
     ca.create_entity({name = "substation", position = {-10, -6}, force = "player"})
     local source = ca.create_entity({name = "bte-sgn-test-power", position = {-12, -6}, force = "player"})
     source.power_production, source.electric_buffer_size, source.energy = 1e9, 1e10, 1e10
-    remote.call("bte-sgn-test", "set_station", a.unit_number, "right")
+    remote.call("bte-sgn-test", "set_station", a.unit_number, "left")
     remote.call("bte-sgn-test", "set_station", b.unit_number, "left")
     remote.call("bte-sgn-test", "pair", a.unit_number, b.unit_number)
     for y = 9, 41, 2 do
-      ca.create_entity({name = "straight-rail", position = {3, y}, direction = defines.direction.north, force = "player"})
+      ca.create_entity({name = "straight-rail", position = {-1, y}, direction = defines.direction.north, force = "player"})
     end
-    ca.create_entity({name = "locomotive", position = {3, 22}, direction = defines.direction.north, force = "player"})
-    ca.create_entity({name = "cargo-wagon", position = {3, 29}, direction = defines.direction.north, force = "player"})
-    local wagon = ca.create_entity({name = "cargo-wagon", position = {3, 36}, direction = defines.direction.north, force = "player"})
+    ca.create_entity({name = "locomotive", position = {-1, 22}, direction = defines.direction.north, force = "player"})
+    ca.create_entity({name = "cargo-wagon", position = {-1, 29}, direction = defines.direction.north, force = "player"})
+    local wagon = ca.create_entity({name = "cargo-wagon", position = {-1, 36}, direction = defines.direction.north, force = "player"})
     storage.crash_driver = ca.create_entity({name = "character", position = {6, 36}, force = "player"})
     wagon.set_driver(storage.crash_driver)
     storage.crash = {ca = ca, cb = cb}
@@ -1037,17 +1044,17 @@ local steps = {
     ca.create_entity({name = "substation", position = {30, -6}, force = "player"})
     local source2 = ca.create_entity({name = "bte-sgn-test-power", position = {28, -6}, force = "player"})
     source2.power_production, source2.electric_buffer_size, source2.energy = 1e9, 1e10, 1e10
-    remote.call("bte-sgn-test", "set_station", a2.unit_number, "right")
+    remote.call("bte-sgn-test", "set_station", a2.unit_number, "left")
     remote.call("bte-sgn-test", "set_station", b2.unit_number, "left")
     remote.call("bte-sgn-test", "pair", a2.unit_number, b2.unit_number)
     for y = 9, 41, 2 do
-      ca.create_entity({name = "straight-rail", position = {43, y}, direction = defines.direction.north, force = "player"})
+      ca.create_entity({name = "straight-rail", position = {39, y}, direction = defines.direction.north, force = "player"})
     end
     for y = 9, 11, 2 do
       cb.create_entity({name = "straight-rail", position = {43, y}, direction = defines.direction.north, force = "player"})
     end
-    ca.create_entity({name = "locomotive", position = {43, 22}, direction = defines.direction.north, force = "player"})
-    ca.create_entity({name = "cargo-wagon", position = {43, 29}, direction = defines.direction.north, force = "player"})
+    ca.create_entity({name = "locomotive", position = {39, 22}, direction = defines.direction.north, force = "player"})
+    ca.create_entity({name = "cargo-wagon", position = {39, 29}, direction = defines.direction.north, force = "player"})
   end},
   {200, function()
     local cars = storage.crash.ca.find_entities_filtered({type = {"locomotive", "cargo-wagon"}})
@@ -1086,6 +1093,117 @@ local steps = {
     storage.crash, storage.crash_driver = nil, nil
   end},
 
+  -- Mirrored lanes: a train comes out at the mirror image of the lane it went in by, as someone
+  -- walking through would see it, whatever the far gate is set to. Each pair's sending gate runs
+  -- right-hand (departure lane at x + 3); the mirrored lane at the far gate is x - 1. There a
+  -- right-hand gate has its arrival lane, a left-hand one its departure lane (the train comes out on
+  -- it), and a single-track gate or one that is not a station no rail at all: what comes out there is
+  -- wrecked in front of the ring, its driver set down on that lane. An automatic train is held
+  -- instead, as for a closed far iris, and so is one driven by hand left standing at the edge.
+  {5, function()
+    local function lab(name)
+      local s = game.create_surface(name)
+      s.generate_with_lab_tiles = true
+      s.request_to_generate_chunks({100, 0}, 5)
+      s.force_generate_chunk_requests()
+      return s
+    end
+    local ma, mb = lab("bte-test-mirror-a"), lab("bte-test-mirror-b")
+    local pairs_ = {}
+    for i, far in ipairs({"right", "left", "single", "none", "auto", "parked"}) do
+      local gx = 40 * (i - 1)
+      local a = ma.create_entity({name = GATE, position = {gx, 0}, force = "player", raise_built = true})
+      local b = mb.create_entity({name = GATE, position = {gx, 0}, force = "player", raise_built = true})
+      ma.create_entity({name = "substation", position = {gx - 10, -6}, force = "player"})
+      local source = ma.create_entity({name = "bte-sgn-test-power", position = {gx - 12, -6}, force = "player"})
+      source.power_production, source.electric_buffer_size, source.energy = 1e9, 1e10, 1e10
+      remote.call("bte-sgn-test", "set_station", a.unit_number, "right")
+      local mode = ((far == "auto" or far == "parked") and "single") or (far ~= "none" and far) or nil
+      if mode then
+        remote.call("bte-sgn-test", "set_station", b.unit_number, mode)
+      end
+      remote.call("bte-sgn-test", "pair", a.unit_number, b.unit_number)
+      for y = 9, 61, 2 do
+        ma.create_entity({name = "straight-rail", position = {gx + 3, y}, direction = defines.direction.north, force = "player"})
+        mb.create_entity({name = "straight-rail", position = {gx - 1, y}, direction = defines.direction.north, force = "player"})
+      end
+      -- Parked: standing inside the gate, its front past the entry signal (y 8.1) and short of the
+      -- ring (y 3), in the gate's block, which the rail check searches.
+      local y = far == "parked" and 7 or 22
+      local loco = ma.create_entity({name = "locomotive", position = {gx + 3, y}, direction = defines.direction.north, force = "player"})
+      local wagon = ma.create_entity({name = "cargo-wagon", position = {gx + 3, y + 7}, direction = defines.direction.north, force = "player"})
+      local entry = {far = far, gx = gx, loco = loco}
+      if far == "parked" then
+        loco.train.manual_mode = true
+      end
+      if far == "single" or far == "none" then
+        entry.driver = ma.create_entity({name = "character", position = {gx + 6, 29}, force = "player"})
+        wagon.set_driver(entry.driver)
+      end
+      if far == "auto" then
+        loco.insert({name = "coal", count = 20})
+        mb.create_entity({name = "train-stop", position = {gx - 3, 51}, direction = defines.direction.south, force = "player"}).backer_name = "bte-test-mirror-far"
+        local schedule = loco.train.get_schedule()
+        schedule.add_record({station = remote.call("bte-sgn-test", "station", a.unit_number).backer_name, wait_conditions = {}})
+        schedule.add_record({station = "bte-test-mirror-far", wait_conditions = {{type = "time", ticks = 6000}}})
+        schedule.go_to_station(1)
+        loco.train.manual_mode = false
+      end
+      pairs_[#pairs_ + 1] = entry
+    end
+    storage.mirror = {ma = ma, mb = mb, pairs = pairs_}
+  end},
+  {200, function()
+    for _, entry in pairs(storage.mirror.pairs) do
+      if entry.far ~= "auto" and entry.far ~= "parked" then
+        local train = entry.loco.train
+        train.manual_mode = true
+        train.speed = (train.front_stock.position.y < train.back_stock.position.y and 1 or -1) * 0.3
+      end
+    end
+  end},
+  {600, function()
+    local mirror = storage.mirror
+    local STOCK = {"locomotive", "cargo-wagon"}
+    for _, entry in pairs(mirror.pairs) do
+      local gx, far = entry.gx, entry.far
+      local near = {{gx - 8, -8}, {gx + 10, 70}}
+      local function count(surface, filter)
+        filter.area = near
+        return surface.count_entities_filtered(filter)
+      end
+      local function lane(x)
+        return {{gx + x - 0.5, -8}, {gx + x + 0.5, 70}}
+      end
+      if far == "auto" or far == "parked" then
+        expect(far .. ": a train for a far gate with no rail on the mirrored lane is not taken",
+          count(mirror.ma, {type = STOCK}), 2)
+        expect(far .. ": and nothing of it came out", count(mirror.mb, {type = STOCK}), 0)
+      else
+        expect(far .. ": the whole train went in", count(mirror.ma, {type = STOCK}), 0)
+        if far == "right" or far == "left" then
+          expect(far .. ": it came out on the mirrored lane", mirror.mb.count_entities_filtered({type = STOCK, area = lane(-1)}), 2)
+          expect(far .. ": and in one piece", count(mirror.mb, {name = "cargo-wagon-remnants"}) + count(mirror.mb, {name = "locomotive-remnants"}), 0)
+          local out = mirror.mb.find_entities_filtered({type = STOCK, area = lane(-1)})[1]
+          expect(far .. ": coupled", out and #out.train.carriages, 2)
+        else
+          expect(far .. ": nothing comes out where there is no rail", count(mirror.mb, {type = STOCK}), 0)
+          expect(far .. ": it is wrecked in front of the ring, on the mirrored lane",
+            mirror.mb.count_entities_filtered({name = {"cargo-wagon-remnants", "locomotive-remnants"}, area = lane(-1)}), 2)
+        end
+        if entry.driver then
+          local driver = entry.driver
+          expect(far .. ": the wagon's driver is thrown clear at the far gate", driver.valid and driver.surface.name, "bte-test-mirror-b")
+          -- On the mirrored lane, where there is no rail.
+          expect(far .. ": onto the mirrored lane (" .. serpent.line(driver.position) .. ")",
+            driver.valid and math.abs(driver.position.x - (gx - 1)) < 1.2, true)
+        end
+      end
+    end
+    expect("no transfer is left running", remote.call("bte-sgn-test", "rail_transfers"), 0)
+    storage.mirror = nil
+  end},
+
   -- The stop at the edge: an automatic train inside a gate whose partner cannot take it (not paired
   -- yet) stops at the edge, held in manual mode, instead of driving on into the ring; once paired it
   -- is sent, arriving in automatic mode. Then a train driven by hand into a closed gate is not taken.
@@ -1103,15 +1221,17 @@ local steps = {
     ha.create_entity({name = "substation", position = {-10, -6}, force = "player"})
     local source = ha.create_entity({name = "bte-sgn-test-power", position = {-12, -6}, force = "player"})
     source.power_production, source.electric_buffer_size, source.energy = 1e9, 1e10, 1e10
-    remote.call("bte-sgn-test", "set_station", a.unit_number, "right")
+    remote.call("bte-sgn-test", "set_station", a.unit_number, "left")
     remote.call("bte-sgn-test", "set_station", b.unit_number, "left")
+    expect("a left-hand gate has its own chevrons, unlit off the grid",
+      hb.find_entities_filtered({name = "bte-sgn-body", area = {{-8, -8}, {10, 10}}})[1].graphics_variation, 16)
     for y = 9, 41, 2 do
-      ha.create_entity({name = "straight-rail", position = {3, y}, direction = defines.direction.north, force = "player"})
+      ha.create_entity({name = "straight-rail", position = {-1, y}, direction = defines.direction.north, force = "player"})
       hb.create_entity({name = "straight-rail", position = {3, y}, direction = defines.direction.north, force = "player"})
     end
     hb.create_entity({name = "train-stop", position = {1, 31}, direction = defines.direction.south, force = "player"}).backer_name = "bte-test-hold-far"
     -- Inside the gate's block, just short of the edge.
-    local loco = ha.create_entity({name = "locomotive", position = {3, 12}, direction = defines.direction.north, force = "player"})
+    local loco = ha.create_entity({name = "locomotive", position = {-1, 12}, direction = defines.direction.north, force = "player"})
     loco.insert({name = "coal", count = 20})
     local schedule = loco.train.get_schedule()
     schedule.add_record({station = remote.call("bte-sgn-test", "station", a.unit_number).backer_name, wait_conditions = {}})
@@ -1134,7 +1254,7 @@ local steps = {
     expect("and arrives in automatic mode", arrived and arrived.train.manual_mode, false)
     arrived.destroy()
     remote.call("bte-sgn-test", "set_enabled", hold.a.unit_number, false)
-    hold.loco = hold.ha.create_entity({name = "locomotive", position = {3, 20}, direction = defines.direction.north, force = "player"})
+    hold.loco = hold.ha.create_entity({name = "locomotive", position = {-1, 20}, direction = defines.direction.north, force = "player"})
     hold.loco.train.manual_mode = true
     hold.loco.train.speed = (math.cos(hold.loco.orientation * 2 * math.pi) > 0 and 1 or -1) * 0.2
   end},
@@ -1161,20 +1281,20 @@ local steps = {
     fa.create_entity({name = "substation", position = {-10, -6}, force = "player"})
     local source = fa.create_entity({name = "bte-sgn-test-power", position = {-12, -6}, force = "player"})
     source.power_production, source.electric_buffer_size, source.energy = 1e9, 1e10, 1e10
-    remote.call("bte-sgn-test", "set_station", a.unit_number, "right")
+    remote.call("bte-sgn-test", "set_station", a.unit_number, "left")
     remote.call("bte-sgn-test", "set_station", b.unit_number, "left")
     remote.call("bte-sgn-test", "pair", a.unit_number, b.unit_number)
     for y = 9, 681, 2 do
-      fa.create_entity({name = "straight-rail", position = {3, y}, direction = defines.direction.north, force = "player"})
+      fa.create_entity({name = "straight-rail", position = {-1, y}, direction = defines.direction.north, force = "player"})
       fb.create_entity({name = "straight-rail", position = {3, y}, direction = defines.direction.north, force = "player"})
     end
     fb.create_entity({name = "train-stop", position = {1, 391}, direction = defines.direction.south, force = "player"}).backer_name = "bte-test-fast-far"
     -- `pushed`: the locomotive at the rear, so the train comes out of the partner wagons first.
     local function train(y, destination, wagons, cargo, fuel, pushed)
       local loco_y = pushed and y + 7 * (wagons or 2) or y
-      local loco = fa.create_entity({name = "locomotive", position = {3, loco_y}, direction = defines.direction.north, force = "player"})
+      local loco = fa.create_entity({name = "locomotive", position = {-1, loco_y}, direction = defines.direction.north, force = "player"})
       for k = 1, wagons or 2 do
-        local wagon = fa.create_entity({name = "cargo-wagon", position = {3, y + 7 * (pushed and k - 1 or k)}, direction = defines.direction.north, force = "player"})
+        local wagon = fa.create_entity({name = "cargo-wagon", position = {-1, y + 7 * (pushed and k - 1 or k)}, direction = defines.direction.north, force = "player"})
         if cargo then
           wagon.insert({name = cargo, count = 10000})
         end
@@ -1347,12 +1467,13 @@ local steps = {
       fast.fa.create_entity({name = "substation", position = {gx - 10, -6}, force = "player"})
       local sp = fast.fa.create_entity({name = "bte-sgn-test-power", position = {gx - 12, -6}, force = "player"})
       sp.power_production, sp.electric_buffer_size, sp.energy = 1e9, 1e10, 1e10
-      remote.call("bte-sgn-test", "set_station", sa.unit_number, "right")
+      remote.call("bte-sgn-test", "set_station", sa.unit_number, "left")
       remote.call("bte-sgn-test", "set_station", sb.unit_number, "left")
       remote.call("bte-sgn-test", "pair", sa.unit_number, sb.unit_number)
-      local lx = gx + 3
+      -- In by the sending gate's departure lane (sx), out by its mirror image, the arrival lane (lx).
+      local sx, lx = gx - 1, gx + 3
       for y = 9, 451, 2 do
-        fast.fa.create_entity({name = "straight-rail", position = {lx, y}, direction = defines.direction.north, force = "player"})
+        fast.fa.create_entity({name = "straight-rail", position = {sx, y}, direction = defines.direction.north, force = "player"})
       end
       -- Sharp 180-degree curve starting immediately outside the arrival gate's edge (y = 9).
       fast.fb.create_entity({name = "straight-rail", position = {lx, 9}, direction = defines.direction.north, force = "player"})
@@ -1392,9 +1513,9 @@ local steps = {
       end
       local stop_name = "bte-test-super-far-" .. idx
       fast.fb.create_entity({name = "train-stop", position = {ret_x + 2, -81}, direction = defines.direction.north, force = "player"}).backer_name = stop_name
-      local sloco = fast.fa.create_entity({name = "bte-sgn-test-supersonic-locomotive", position = {lx, 360 + idx * 5}, direction = defines.direction.north, force = "player"})
+      local sloco = fast.fa.create_entity({name = "bte-sgn-test-supersonic-locomotive", position = {sx, 360 + idx * 5}, direction = defines.direction.north, force = "player"})
       for w = 1, 4 do
-        fast.fa.create_entity({name = "cargo-wagon", position = {lx, 360 + idx * 5 + 7 * w}, direction = defines.direction.north, force = "player"})
+        fast.fa.create_entity({name = "cargo-wagon", position = {sx, 360 + idx * 5 + 7 * w}, direction = defines.direction.north, force = "player"})
       end
       sloco.insert({name = "bte-sgn-test-hyperfuel", count = 2})
       local sched = sloco.train.get_schedule()
@@ -1450,13 +1571,15 @@ local steps = {
     local source = ra.create_entity({name = "bte-sgn-test-power", position = {-12, -6}, force = "player"})
     source.power_production, source.electric_buffer_size, source.energy = 1e9, 1e10, 1e10
     expect("station mode switches on", remote.call("bte-sgn-test", "set_station", g1.unit_number, "right"), true)
-    remote.call("bte-sgn-test", "set_station", g2.unit_number, "left")
+    -- R2 runs right-hand too: R1's train leaves by x 3 and comes out by its mirror image, x -1,
+    -- R2's arrival lane.
+    remote.call("bte-sgn-test", "set_station", g2.unit_number, "right")
     expect("two lanes of three rails", #ra.find_entities_filtered({name = "bte-sgn-rail"}), 6)
     local function layout(surface)
       return surface.find_entities_filtered({name = "bte-sgn-body", area = {{-8, -8}, {10, 10}}})[1].graphics_variation
     end
     expect("two-track station shows the right chevrons, alarm lamps", layout(ra), 8)
-    expect("left layout has its own chevrons, unlit off the grid", layout(rb), 16)
+    expect("so does R2, unlit off the grid", layout(rb), 15)
     expect("four hidden pieces per lane reach the north edge", #ra.find_entities_filtered({name = "bte-sgn-rail-hidden"}), 8)
     local station = remote.call("bte-sgn-test", "station", g1.unit_number)
     expect("the station is named after the gate", station.backer_name, remote.call("bte-sgn-test", "state", g1.unit_number).name)
@@ -1475,7 +1598,7 @@ local steps = {
       end
     end
     -- The train's next stop, on R2's surface beside its arrival lane, for southbound trains.
-    rb.create_entity({name = "train-stop", position = {1, 61}, direction = defines.direction.south, force = "player"}).backer_name = "bte-test-far"
+    rb.create_entity({name = "train-stop", position = {-3, 61}, direction = defines.direction.south, force = "player"}).backer_name = "bte-test-far"
     local loco = ra.create_entity({name = "locomotive", position = {3, 30}, direction = defines.direction.north, force = "player"})
     local cargo = ra.create_entity({name = "cargo-wagon", position = {3, 37}, direction = defines.direction.north, force = "player"})
     local tank = ra.create_entity({name = "fluid-wagon", position = {3, 44}, direction = defines.direction.north, force = "player"})
@@ -1543,7 +1666,7 @@ local steps = {
       storage.rb.count_entities_filtered({name = {"bte-sgn-exit-signal", "bte-sgn-entry-signal"}}), 4)
     expect("each entry signal has its switch, wired to it",
       #storage.rb.find_entities_filtered({name = "bte-sgn-entry-control"})[1].get_wire_connector(defines.wire_connector_id.circuit_red).connections, 1)
-    storage.rail_blocker = storage.rb.create_entity({name = "cargo-wagon", position = {3, 40}, direction = defines.direction.north, force = "player"})
+    storage.rail_blocker = storage.rb.create_entity({name = "cargo-wagon", position = {-1, 40}, direction = defines.direction.north, force = "player"})
   end, ready = function()
     -- The automatic train has come to a stop at the closed gate's entry signal.
     local waiting = storage.ra.find_entities_filtered({name = "locomotive", area = {{2, 0}, {4, 80}}})[1]
@@ -1630,16 +1753,17 @@ local steps = {
       local source = s.create_entity({name = "bte-sgn-test-power", position = {-12, -6}, force = "player"})
       source.power_production, source.electric_buffer_size, source.energy = 1e9, 1e10, 1e10
     end
-    remote.call("bte-sgn-test", "set_station", a.unit_number, "right")
+    -- Both single track: the centre lane is its own mirror image.
+    remote.call("bte-sgn-test", "set_station", a.unit_number, "single")
     remote.call("bte-sgn-test", "set_station", b.unit_number, "single")
     remote.call("bte-sgn-test", "pair", a.unit_number, b.unit_number)
     for y = 9, 201, 2 do
-      la.create_entity({name = "straight-rail", position = {3, y}, direction = defines.direction.north, force = "player"})
+      la.create_entity({name = "straight-rail", position = {1, y}, direction = defines.direction.north, force = "player"})
       lb.create_entity({name = "straight-rail", position = {1, y}, direction = defines.direction.north, force = "player"})
     end
-    local loco = la.create_entity({name = "locomotive", position = {3, 100}, direction = defines.direction.north, force = "player"})
-    la.create_entity({name = "cargo-wagon", position = {3, 107}, direction = defines.direction.north, force = "player"})
-    local back = la.create_entity({name = "locomotive", position = {3, 114}, direction = defines.direction.south, force = "player"})
+    local loco = la.create_entity({name = "locomotive", position = {1, 100}, direction = defines.direction.north, force = "player"})
+    la.create_entity({name = "cargo-wagon", position = {1, 107}, direction = defines.direction.north, force = "player"})
+    local back = la.create_entity({name = "locomotive", position = {1, 114}, direction = defines.direction.south, force = "player"})
     loco.insert({name = "nuclear-fuel", count = 2})
     back.insert({name = "nuclear-fuel", count = 2})
     local schedule = loco.train.get_schedule()
@@ -1686,21 +1810,21 @@ local steps = {
     da.create_entity({name = "substation", position = {-10, -6}, force = "player"})
     local source = da.create_entity({name = "bte-sgn-test-power", position = {-12, -6}, force = "player"})
     source.power_production, source.electric_buffer_size, source.energy = 1e9, 1e10, 1e10
-    remote.call("bte-sgn-test", "set_station", a.unit_number, "right")
+    -- In by A's departure lane at x -1, out by its mirror image, B's arrival lane at x 3.
+    remote.call("bte-sgn-test", "set_station", a.unit_number, "left")
     remote.call("bte-sgn-test", "set_station", b.unit_number, "left")
     remote.call("bte-sgn-test", "pair", a.unit_number, b.unit_number)
-    for _, s in pairs({da, db}) do
-      for y = 9, 121, 2 do
-        s.create_entity({name = "straight-rail", position = {3, y}, direction = defines.direction.north, force = "player"})
-      end
+    for y = 9, 121, 2 do
+      da.create_entity({name = "straight-rail", position = {-1, y}, direction = defines.direction.north, force = "player"})
+      db.create_entity({name = "straight-rail", position = {3, y}, direction = defines.direction.north, force = "player"})
     end
     db.create_entity({name = "train-stop", position = {1, 101}, direction = defines.direction.south, force = "player"}).backer_name = "bte-test-abort-far"
-    da.create_entity({name = "train-stop", position = {1, 101}, direction = defines.direction.south, force = "player"}).backer_name = "bte-test-abort-back"
-    local front = da.create_entity({name = "locomotive", position = {3, 30}, direction = defines.direction.north, force = "player"})
-    da.create_entity({name = "cargo-wagon", position = {3, 37}, direction = defines.direction.north, force = "player"})
-    local mid = da.create_entity({name = "cargo-wagon", position = {3, 44}, direction = defines.direction.north, force = "player"})
-    da.create_entity({name = "cargo-wagon", position = {3, 51}, direction = defines.direction.north, force = "player"})
-    local rear = da.create_entity({name = "locomotive", position = {3, 58}, direction = defines.direction.south, force = "player"})
+    da.create_entity({name = "train-stop", position = {-3, 101}, direction = defines.direction.south, force = "player"}).backer_name = "bte-test-abort-back"
+    local front = da.create_entity({name = "locomotive", position = {-1, 30}, direction = defines.direction.north, force = "player"})
+    da.create_entity({name = "cargo-wagon", position = {-1, 37}, direction = defines.direction.north, force = "player"})
+    local mid = da.create_entity({name = "cargo-wagon", position = {-1, 44}, direction = defines.direction.north, force = "player"})
+    da.create_entity({name = "cargo-wagon", position = {-1, 51}, direction = defines.direction.north, force = "player"})
+    local rear = da.create_entity({name = "locomotive", position = {-1, 58}, direction = defines.direction.south, force = "player"})
     front.insert({name = "coal", count = 20})
     rear.insert({name = "coal", count = 20})
     local driver = da.create_entity({name = "character", position = {6, 44}, force = "player"})
@@ -1934,26 +2058,26 @@ local steps = {
     rich.destroy()
 
     -- Switch ca and cb to station mode, test trains_limit = 0, mid-transfer pair refusal, and full train conservation.
-    expect("ca enters station mode", remote.call("bte-sgn-test", "set_station", debt.ca.unit_number, "right"), true)
+    -- In by ca's departure lane at x -1, out by its mirror image, cb's arrival lane at x 3.
+    expect("ca enters station mode", remote.call("bte-sgn-test", "set_station", debt.ca.unit_number, "left"), true)
     expect("cb enters station mode", remote.call("bte-sgn-test", "set_station", debt.cb.unit_number, "left"), true)
-    for _, s in ipairs({debt.ca_s, debt.cb_s}) do
-      for y = 9, 121, 2 do
-        s.create_entity({name = "straight-rail", position = {3, y}, direction = defines.direction.north, force = "player"})
-      end
+    for y = 9, 121, 2 do
+      debt.ca_s.create_entity({name = "straight-rail", position = {-1, y}, direction = defines.direction.north, force = "player"})
+      debt.cb_s.create_entity({name = "straight-rail", position = {3, y}, direction = defines.direction.north, force = "player"})
     end
     local temp_stop = debt.cb_s.create_entity({name = "train-stop", position = {1, 71}, direction = defines.direction.south, force = "player"})
     temp_stop.backer_name = "bte-test-temp-stop"
     local final_stop = debt.cb_s.create_entity({name = "train-stop", position = {1, 105}, direction = defines.direction.south, force = "player"})
     final_stop.backer_name = "bte-test-final-stop"
-    local src_rail = debt.ca_s.find_entities_filtered({name = "straight-rail", position = {3, 115}})[1]
+    local src_rail = debt.ca_s.find_entities_filtered({name = "straight-rail", position = {-1, 115}})[1]
 
     local gate_stop = remote.call("bte-sgn-test", "station", debt.ca.unit_number)
     gate_stop.trains_limit = 0
 
-    local loco = debt.ca_s.create_entity({name = "locomotive", position = {3, 30}, direction = defines.direction.north, force = "player", quality = RARE})
-    local cargo = debt.ca_s.create_entity({name = "cargo-wagon", position = {3, 37}, direction = defines.direction.north, force = "player", quality = RARE})
-    local fluid = debt.ca_s.create_entity({name = "fluid-wagon", position = {3, 44}, direction = defines.direction.north, force = "player"})
-    local arty = debt.ca_s.create_entity({name = "artillery-wagon", position = {3, 51}, direction = defines.direction.north, force = "player"})
+    local loco = debt.ca_s.create_entity({name = "locomotive", position = {-1, 30}, direction = defines.direction.north, force = "player", quality = RARE})
+    local cargo = debt.ca_s.create_entity({name = "cargo-wagon", position = {-1, 37}, direction = defines.direction.north, force = "player", quality = RARE})
+    local fluid = debt.ca_s.create_entity({name = "fluid-wagon", position = {-1, 44}, direction = defines.direction.north, force = "player"})
+    local arty = debt.ca_s.create_entity({name = "artillery-wagon", position = {-1, 51}, direction = defines.direction.north, force = "player"})
 
     loco.insert({name = "nuclear-fuel", count = 1})
     loco.burner.currently_burning = "nuclear-fuel"
@@ -2392,20 +2516,21 @@ local steps = {
     end
     local ga = s1.create_entity({name = GATE, position = {0, 0}, force = "player", raise_built = true})
     local gb = s2.create_entity({name = GATE, position = {0, 0}, force = "player", raise_built = true})
-    remote.call("bte-sgn-test", "set_station", ga.unit_number, "right")
+    -- In by ga's departure lane at x -1, out by its mirror image, gb's arrival lane at x 3.
+    remote.call("bte-sgn-test", "set_station", ga.unit_number, "left")
     remote.call("bte-sgn-test", "set_station", gb.unit_number, "left")
     remote.call("bte-sgn-test", "pair", ga.unit_number, gb.unit_number)
     for y = 9, 89, 2 do
-      s1.create_entity({name = "straight-rail", position = {3, y}, direction = defines.direction.north, force = "player"})
+      s1.create_entity({name = "straight-rail", position = {-1, y}, direction = defines.direction.north, force = "player"})
       s2.create_entity({name = "straight-rail", position = {3, y}, direction = defines.direction.north, force = "player"})
     end
-    s1.create_entity({name = "train-stop", position = {5, 85}, direction = defines.direction.north, force = "player"}).backer_name = "bte-reg-mine"
+    s1.create_entity({name = "train-stop", position = {1, 85}, direction = defines.direction.north, force = "player"}).backer_name = "bte-reg-mine"
     s2.create_entity({name = "train-stop", position = {1, 85}, direction = defines.direction.south, force = "player"}).backer_name = "bte-reg-smelter"
 
-    local loco = s1.create_entity({name = "locomotive", position = {3, 24}, direction = defines.direction.north, force = "player"})
+    local loco = s1.create_entity({name = "locomotive", position = {-1, 24}, direction = defines.direction.north, force = "player"})
     loco.insert({name = "nuclear-fuel", count = 2})
     for w = 1, 3 do
-      s1.create_entity({name = "cargo-wagon", position = {3, 24 + w * 7}, direction = defines.direction.north, force = "player"})
+      s1.create_entity({name = "cargo-wagon", position = {-1, 24 + w * 7}, direction = defines.direction.north, force = "player"})
     end
     local sched = loco.train.get_schedule()
     sched.group = "bte-reg-interrupt-group"
@@ -2583,14 +2708,23 @@ script.on_event(defines.events.on_tick, function()
         end
       end
     end
+    -- Driven by hand at a fixed speed, from a tick at a fixed phase of the mod's 3-tick rail check: at
+    -- 1.38 tiles a tick the train moves 4.1 tiles between checks, so where its front is when it is
+    -- taken, and whether a carriage straddles the ring when the gate goes off, depends on that phase,
+    -- not on how long the steps before took.
     if fast.mid and fast.mid.manual and fast.loco.valid and fast.loco.surface == fast.fa
       and remote.call("bte-sgn-test", "rail_transfers") == 0 then
-      fast.loco.train.speed = fast.mid.manual
+      if fast.manual_go or game.tick % 3 == MANUAL_PHASE then
+        fast.manual_go = true
+        fast.loco.train.speed = fast.mid.manual
+      else
+        fast.loco.train.speed = 0
+      end
     end
     local straddling = false
     if fast.mid and fast.mid.straddle and not fast.mid_closed
       and fast.fb.count_entities_filtered({type = {"locomotive", "cargo-wagon"}}) >= 2 then
-      for _, car in pairs(fast.fa.find_entities_filtered({type = {"locomotive", "cargo-wagon"}, area = {{0, -2}, {6, 8}}})) do
+      for _, car in pairs(fast.fa.find_entities_filtered({type = {"locomotive", "cargo-wagon"}, area = {{-4, -2}, {2, 8}}})) do
         local box = car.bounding_box
         straddling = straddling or (box.left_top.y < 3 and box.right_bottom.y > 3)
       end
@@ -2607,7 +2741,7 @@ script.on_event(defines.events.on_tick, function()
     end
     -- Wagons still going in once their locomotive has gone: they must keep one facing in, the tug.
     if remote.call("bte-sgn-test", "rail_transfers") > 0 then
-      for _, wagon in pairs(fast.fa.find_entities_filtered({type = "cargo-wagon", area = {{0, -10}, {6, 30}}})) do
+      for _, wagon in pairs(fast.fa.find_entities_filtered({type = "cargo-wagon", area = {{-4, -10}, {2, 30}}})) do
         local locos = wagon.train.locomotives
         if #locos.front_movers + #locos.back_movers == 0 then
           fast.bare = true
@@ -2699,7 +2833,7 @@ script.on_event(defines.events.on_tick, function()
     end
     watch.splashes = math.max(watch.splashes or 0, drawn("bte-sgn-splash"))
     if not watch.first_arrival_rear then
-      local arrived = storage.rb.find_entities_filtered({type = {"locomotive", "cargo-wagon", "fluid-wagon"}, area = {{2, -10}, {4, 80}}})[1]
+      local arrived = storage.rb.find_entities_filtered({type = {"locomotive", "cargo-wagon", "fluid-wagon"}, area = {{-2, -10}, {0, 80}}})[1]
       watch.first_arrival_rear = arrived and arrived.bounding_box.right_bottom.y
     end
   end

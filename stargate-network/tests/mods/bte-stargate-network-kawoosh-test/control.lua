@@ -31,8 +31,8 @@ end
 
 -- An automatic northbound train of a locomotive and one wagon at y, for the gate's hidden station.
 local function train(surface, y, station)
-  local loco = surface.create_entity({name = "locomotive", position = {3, y}, direction = defines.direction.north, force = "player"})
-  local wagon = surface.create_entity({name = "cargo-wagon", position = {3, y + 7}, direction = defines.direction.north, force = "player"})
+  local loco = surface.create_entity({name = "locomotive", position = {-1, y}, direction = defines.direction.north, force = "player"})
+  local wagon = surface.create_entity({name = "cargo-wagon", position = {-1, y + 7}, direction = defines.direction.north, force = "player"})
   loco.insert({name = "nuclear-fuel", count = 2})
   local schedule = loco.train.get_schedule()
   schedule.add_record({station = station, wait_conditions = {}})
@@ -54,15 +54,16 @@ local steps = {
     ka.create_entity({name = "substation", position = {-10, -6}, force = "player"})
     local source = ka.create_entity({name = "bte-sgn-test-kawoosh-power", position = {-12, -6}, force = "player"})
     source.power_production, source.electric_buffer_size, source.energy = 1e9, 1e10, 1e10
-    test("set_station", a.unit_number, "right")
+    -- In by A's departure lane at x -1, out by its mirror image, B's arrival lane at x 3.
+    test("set_station", a.unit_number, "left")
     test("set_station", b.unit_number, "left")
     for y = 9, 99, 2 do
-      ka.create_entity({name = "straight-rail", position = {3, y}, direction = defines.direction.north, force = "player"})
+      ka.create_entity({name = "straight-rail", position = {-1, y}, direction = defines.direction.north, force = "player"})
       kb.create_entity({name = "straight-rail", position = {3, y}, direction = defines.direction.north, force = "player"})
     end
     -- The player's chain signal for northbound trains (east of the rail, facing south), at the README's
     -- minimum: 8.5 tiles past the gate's south edge (y 8), just past the kawoosh's zone (to y 15).
-    ka.create_entity({name = "rail-chain-signal", position = {4.5, 16.5}, direction = defines.direction.south, force = "player"})
+    ka.create_entity({name = "rail-chain-signal", position = {0.5, 16.5}, direction = defines.direction.south, force = "player"})
     -- A stop far down the receiving side, so an arriving train drives on, clear of the zone.
     kb.create_entity({name = "train-stop", position = {1, 61}, direction = defines.direction.south, force = "player"}).backer_name = "bte-test-kawoosh-far"
     local station = test("station", a.unit_number).backer_name

@@ -1,12 +1,12 @@
 -- The gate as a train station: rails, a station, and signals through its lanes, and trains sent
--- through the ring one carriage at a time to the partner's arrival lane. How it works, what was
--- measured, and how it differs from RiftRail, whose carriage-by-carriage clone technique it follows:
--- docs/railway.md.
+-- through the ring one carriage at a time to the partner's lane mirroring the one it went in by. How
+-- it works, what was measured, and how it differs from RiftRail, whose carriage-by-carriage clone
+-- technique it follows: docs/railway.md.
 --
 -- In short: the entry signal at the departure edge is red until the gate could send a train, so
 -- trains wait in front of it under their schedule. Railway.check (every Gate.TRANSFER_TICKS) syncs
 -- that signal and takes a train whose front crosses the edge; Railway.update (every tick) drives it
--- in, clones each carriage behind the veil onto the partner's arrival lane, drives the arriving part
+-- in, clones each carriage behind the veil onto the partner's mirrored lane, drives the arriving part
 -- out, smashes carriages that cannot come out, and gives the complete train its schedule back.
 local Gate = require("scripts.gate")
 
@@ -128,6 +128,28 @@ local function lanes(mode)
     return {spec.depart}
   end
   return {spec.depart, spec.arrive}
+end
+
+-- The lane a train from `record` comes out on at its partner, as an x offset from that gate's centre:
+-- the mirror image of the lane it went in by, as someone walking through would see it, like
+-- everything else that goes through. The far gate's running side does not move it: that only says
+-- which of its own lanes its trains leave by.
+local function exit_dx(record)
+  return -layout(record).depart
+end
+
+-- What `target` has on lane `dx`: "arrive", "depart" (a train comes out on it, against the way its
+-- own trains run there, and the signals beyond decide where it can go), or nil where it has no rail:
+-- a gate that is not a station, or a belt slot, side platform, or median. What comes out there is
+-- wrecked in front of the ring.
+local function lane_at(target, dx)
+  local spec = layout(target)
+  if spec and spec.arrive == dx then
+    return "arrive"
+  elseif spec and spec.depart == dx then
+    return "depart"
+  end
+  return nil
 end
 
 local function lane_area(record, dx, from, to)
@@ -295,13 +317,24 @@ end
 -- waiting as a ghost, ends the walk. A track that turns aside before it is that far south counts once
 -- it has run EXIT_STEPS rails.
 local EXIT_STEPS = 12
-local function exit_track(target)
-  local rail = target.arrive_rail
-  if not (rail and rail.valid) then
+local function exit_track(target, dx)
+  local rail, way = target.arrive_rail, target.arrive_direction
+  if lane_at(target, dx) == "depart" then
+    -- Out along the far gate's departure lane, from its piece inside the entry signal.
+    rail, way = target.edge_rail, nil
+    if rail and rail.valid then
+      for _, direction in pairs({defines.rail_direction.front, defines.rail_direction.back}) do
+        if rail.get_rail_end(direction).location.direction == defines.direction.south then
+          way = direction
+        end
+      end
+    end
+  end
+  if not (rail and rail.valid and way) then
     return true
   end
   local past = center(target).y + EDGE + prototypes.mod_data["bte-sgn-dialing"].data.kawoosh_reach - 4
-  local rail_end = rail.get_rail_end(target.arrive_direction)
+  local rail_end = rail.get_rail_end(way)
   for _ = 1, EXIT_STEPS do
     if rail_end.location.position.y >= past then
       return true
@@ -342,7 +375,9 @@ function Railway.set_mode(record, mode)
   if mode and not Railway.can_enable(record.entity.force) then
     return false, {"bte-sgn-gui.station-locked"}
   end
-  if record.railway and (busy(record) or #stock_on_rails(record, record.railway) > 0) then
+  -- A gate that is not a station can still be receiving a train (wrecked there, transfer.void): its
+  -- mode stays until that is over.
+  if busy(record) or record.railway and #stock_on_rails(record, record.railway) > 0 then
     return false, {"bte-sgn-gui.station-occupied"}
   end
   -- Removes the rails, station, and signals, and clears carriages off them.
@@ -537,26 +572,26 @@ end
 -- each is placed exactly one coupling length behind the previous one, which room() lets move at
 -- least that far first: at speed it has moved up to a tick's travel further, and a clone placed at
 -- the rail end then would not couple.
-local function spawn_position(target, name, last)
+local function spawn_position(target, dx, name, last)
   local c = center(target)
   -- Keep the half-tile offset tuned to the artwork, independent of the station's braking target.
   local y = c.y + ARRIVAL_END + half_length(name) - 0.5
   if last and last.valid then
     y = math.max(y, last.position.y - half_length(last.name) - half_length(name))
   end
-  return {x = c.x + layout(target).arrive, y = y}
+  return {x = c.x + dx, y = y}
 end
 
--- Whether the arrival lane has room for a carriage of kind `name`: the previous clone has moved a
+-- Whether the lane it comes out on has room for a carriage of kind `name`: the previous clone has moved a
 -- coupling's length on, or for the first, nothing stands there.
 local function room(transfer, target, name)
-  local spawn = spawn_position(target, name)
+  local spawn = spawn_position(target, transfer.dx, name)
   local last = transfer.last
   if last and last.valid then
     return last.position.y - spawn.y >= half_length(last.name) + half_length(name) - 0.01
   end
   return target.entity.surface.count_entities_filtered({type = ROLLING_STOCK,
-    area = lane_area(target, layout(target).arrive, ARRIVAL_END - 0.5, ARRIVAL_END + 2 * half_length(name) + 0.5), limit = 1}) == 0
+    area = lane_area(target, transfer.dx, ARRIVAL_END - 0.5, ARRIVAL_END + 2 * half_length(name) + 0.5), limit = 1}) == 0
 end
 
 -- Whether `car` came out of `record`'s gate less than GUARD_TICKS ago. Guards are kept per gate:
@@ -594,7 +629,7 @@ local function in_transfer(train)
   return false
 end
 
--- Whether the partner's arrival lane is free of other transfers.
+-- Whether the partner is free of other transfers into it.
 local function receiving(target)
   local transfers = storage.rail_transfers
   if not transfers or transfers[1] == nil then
@@ -657,7 +692,11 @@ local function start(record, target, train, car, chain)
   saved.station = record.station and record.station.valid and record.station.backer_name or record.name
   local acceleration, top = pulling(train, record)
   local speed = math.min(math.abs(train.speed), MAX_SPEED)
+  -- The lane it comes out on (exit_dx), and whether the partner has no rail there (void): then
+  -- every carriage is wrecked in front of its ring.
+  local dx = exit_dx(record)
   storage.rail_transfers[#storage.rail_transfers + 1] = {
+    dx = dx, void = lane_at(target, dx) == nil or nil,
     from = record.entity.unit_number, to = target.entity.unit_number, car = car, saved = saved,
     speed = speed, acceleration = acceleration, top = math.min(math.max(top, speed, SPEED), MAX_SPEED)
   }
@@ -719,7 +758,7 @@ local restore_schedule, drop_tug
 -- there. A train with no locomotive facing out ahead has not had its schedule back yet (steer()); it
 -- gets it now to tell. Left to the transfer behind, a train that could not go in was pushed against
 -- the end of this gate's hidden rails for ever, its tail waiting at the sender (a test).
-local function hand_over(train, record, linked, open, far_open)
+local function hand_over(train, record, linked, open, far_open, far_lane)
   local transfer = arrival(train)
   if not transfer or transfer.to == record.entity.unit_number then
     return nil
@@ -736,13 +775,15 @@ local function hand_over(train, record, linked, open, far_open)
       end
     end
     local current = transfer.stop and train.get_schedule().get_record({schedule_index = transfer.stop})
-    -- An automatic train is not taken into a far iris that is not fully open; it jams instead.
-    ok = open and far_open and current and record.station and current.station == record.station.backer_name
+    -- An automatic train is not taken into a far iris that is not fully open, nor where there is no
+    -- rail to come out on; it jams instead.
+    ok = open and far_open and far_lane and current and record.station and current.station == record.station.backer_name
   end
   return ok and linked and "take" or "jam", transfer
 end
 
--- Sends any train that has reached the edge of an open station gate whose partner is a station too.
+-- Sends any train that has reached the edge of an open station gate: to the partner's mirrored lane,
+-- or, with no rail there, to be wrecked in front of its ring (hand-driven trains only).
 function Railway.check()
   if next(held_trains()) then
     release_held()
@@ -770,18 +811,25 @@ function Railway.check()
       -- quarters of this sync's cost (measured), and a free exit with no transfer running nearly always
       -- means room. The exit walk (exit_track) is a few rail steps, not a search, and only for an open
       -- connection. Closed gates skip the partner lookup entirely unless a train is in the block.
-      local ready, missing, far_iris = false, nil, nil
+      local ready, missing, far_iris, no_lane = false, nil, nil, nil
       if record.open and Gate.iris_open(record) then
         local target = record.partner and gates[record.partner]
         if target and target.entity.valid and layout(target) and not receiving(target) then
-          missing = not exit_track(target) or nil
+          local dx = exit_dx(record)
+          local kind = lane_at(target, dx)
+          -- No rail on the mirrored lane: whatever comes out is wrecked.
+          no_lane = not kind or nil
+          missing = kind and not exit_track(target, dx) or nil
           -- A receiving gate's iris that is not fully open would destroy every carriage.
           far_iris = not Gate.iris_open(target) or nil
-          ready = not missing and not far_iris and exit_clear(target)
+          -- Out along the far gate's departure lane, its own trains' signals decide; there is no
+          -- exit signal to wait for.
+          ready = kind and not missing and not far_iris and (kind == "depart" or exit_clear(target)) or false
         end
       end
-      -- For the gate window's status line (scripts/gui.lua): trains wait for the exit to be rebuilt.
-      record.exit_missing = missing
+      -- For the gate window's status line (scripts/gui.lua): trains wait for the exit to be rebuilt,
+      -- or for a far gate with rail on the mirrored lane.
+      record.exit_missing, record.exit_no_lane = missing, no_lane
       if record.entry_open ~= ready then
         local control = record.entry_control
         if control and control.valid then
@@ -791,7 +839,10 @@ function Railway.check()
       end
       if rail.valid and rail.trains_in_block > 0 and record.entity.valid then
         local target = Gate.partner(record)
-        local linked = (target and layout(target) and not receiving(target)) == true
+        -- Any partner takes a train, a station or not; with no rail on the mirrored lane, only to
+        -- wreck it (far_lane).
+        local linked = (target and not receiving(target)) == true
+        local far_lane = target and lane_at(target, exit_dx(record)) ~= nil
         local edge_y = record.depart_edge_y
         local filter = record.depart_filter
         if not filter then
@@ -808,7 +859,7 @@ function Railway.check()
           local train = car.name ~= TUG and car.train
           local over, chain
           if train and car.bounding_box.left_top.y <= edge_y and not in_transfer(train) then
-            over, chain = hand_over(train, record, linked, open, far_open)
+            over, chain = hand_over(train, record, linked, open, far_open, far_lane)
           end
           local automatic = train and (not train.manual_mode or held_trains()[train.id])
           if over == "take" then
@@ -832,7 +883,11 @@ function Railway.check()
             -- entry signal before the gate closed is held here at the edge, since the connection ends at
             -- once (the cut); it stands in the kawoosh's zone. A train driven by hand goes while the gate
             -- is open, as if it ran a red signal; carriages that cannot come out are wrecked.
-            if linked and open and (far_open or not automatic) then
+            -- One driven by hand also goes with no rail to come out on, and is wrecked there.
+            -- Not one left standing at the edge, though: with no rail beyond, only a train moving in
+            -- is taken.
+            if linked and open and (far_open and far_lane
+              or not automatic and (far_lane or train.speed * in_sign(train, record) > 0.01)) then
               start(record, target, train, car)
               break
             elseif automatic then
@@ -871,7 +926,11 @@ local function crew(car)
   return driver, watchers
 end
 
--- Moves one carriage through: from the departure lane to a clone on the partner's arrival lane.
+-- Defined below with the other ways a carriage is destroyed; send() wrecks one with no rail to come
+-- out on.
+local wreck
+
+-- Moves one carriage through: from the departure lane to a clone on the partner's lane it comes out on.
 -- Returns false, with the carriage as it was, if it could not be turned or cloned.
 local function send(transfer, record, target, car)
   -- The receiving gate's iris is not fully open: the carriage hits it and is destroyed, and anyone in
@@ -885,7 +944,13 @@ local function send(transfer, record, target, car)
     target.surface.play_sound({path = "bte-sgn-dial-chevron", position = center(target)})
     return true
   end
-  local position = spawn_position(target, car.name, transfer.last)
+  -- No rail on the lane it comes out on: it appears in front of the ring and is wrecked there.
+  if transfer.void then
+    local c = center(target)
+    wreck(target, car, {x = c.x + transfer.dx, y = c.y + RING_PLANE + half_length(car.name)}, transfer.dx)
+    return true
+  end
+  local position = spawn_position(target, transfer.dx, car.name, transfer.last)
   -- The clone keeps the carriage's orientation, and it must leave the partner facing the way it
   -- entered relative to its motion: lanes always run north into one gate and south out of the other,
   -- so every carriage is turned first, which needs it uncoupled.
@@ -924,7 +989,7 @@ end
 local STUCK_TICKS = 3
 
 -- Whether the next carriage can never come through: the arrived part has stopped (a dead end, or a
--- train in its way), or something else stands on the arrival lane.
+-- train in its way), or something else stands on the lane it comes out on.
 local function blocked(transfer)
   if transfer.jammed then
     return true
@@ -943,15 +1008,17 @@ local function blocked(transfer)
 end
 
 -- Destroys one carriage at `position` on `target`'s surface, with its cargo: its explosion and
--- remnants appear there, and its driver lands on the floor beside the arrival lane, towards the
--- gate's centre (between the tracks of a two-track gate, east of a single one: a train coming out
--- has it on its left), clear of the track where carriages may stand and in front of the portal.
-local function wreck(target, car, position)
+-- remnants appear there, and its driver lands on the floor beside lane `dx`, the one it came out on,
+-- towards the gate's centre (between the tracks of a two-track gate, east of a single one: a train
+-- coming out has it on its left), clear of the track where carriages may stand and in front of the
+-- portal.
+function wreck(target, car, position, dx)
   local surface = target.entity.surface
   local driver = crew(car)
   if driver and driver.valid then
-    local c, arrive = center(target), layout(target).arrive
-    local x = c.x + (arrive == 0 and 2 or arrive / 2)
+    local c = center(target)
+    -- With no rail on that lane (a wreck there, transfer.void), on the lane itself.
+    local x = c.x + (lane_at(target, dx) == nil and dx or dx == 0 and 2 or dx / 2)
     local spot = surface.find_non_colliding_position("character", {x, c.y + EDGE - 1}, 4, 0.25)
     driver.teleport(spot or {x, c.y + EDGE - 1}, surface)
   end
@@ -985,7 +1052,7 @@ local function crush(transfer, target)
         ahead = other
       end
     end
-    wreck(target, last, last.position)
+    wreck(target, last, last.position, transfer.dx)
     last = ahead
   end
   transfer.last = last
@@ -1002,11 +1069,11 @@ end
 local function crash(transfer, target, car)
   crush(transfer, target)
   local last = transfer.last
-  local position = spawn_position(target, car.name)
+  local position = spawn_position(target, transfer.dx, car.name)
   if last and last.valid then
     position.y = last.bounding_box.left_top.y - 1
   end
-  wreck(target, car, position)
+  wreck(target, car, position, transfer.dx)
 end
 
 -- The saved schedule with the gate's own stop passed (unless `keep_gate_stop` is set, for carriages
@@ -1439,9 +1506,12 @@ function Railway.update()
   for index = #storage.rail_transfers, 1, -1 do
     local transfer = storage.rail_transfers[index]
     local record, target = Gate.get(transfer.from), Gate.get(transfer.to)
-    if not (record and target and layout(record) and layout(target)) then
+    if not (record and target and layout(record) and (layout(target) or transfer.void)) then
       abort(index, transfer)
     else
+      -- A transfer saved before trains came out on the mirrored lane goes on as it began, on the
+      -- partner's arrival lane.
+      transfer.dx = transfer.dx or layout(target).arrive
       if not transfer.cut and record.partner ~= transfer.to then
         cut(transfer, record)
       end
@@ -1522,13 +1592,13 @@ function Railway.update()
         end
         if flashed < 2 and rear <= c.y + RING_PLANE + lead then
           flashed = 2
-          splash(target, layout(target).arrive, "bte-sgn-car-out")
+          splash(target, transfer.dx, "bte-sgn-car-out")
         end
         transfer.flashed[front.unit_number] = flashed
         local ready = rear <= c.y + RING_PLANE
         -- Behind a far iris that is not fully open there is no room to check: the carriage is destroyed
         -- at the iris (send), never wrecked through to the far side.
-        local fits = ready and (transfer.iris_hit or not Gate.iris_open(target) or room(transfer, target, front.name))
+        local fits = ready and (transfer.iris_hit or transfer.void or not Gate.iris_open(target) or room(transfer, target, front.name))
         if ready and (fits or not handed and blocked(transfer)) then
           local rest = front.get_connected_rolling_stock(defines.rail_direction.front)
           if not rest or rest == front then

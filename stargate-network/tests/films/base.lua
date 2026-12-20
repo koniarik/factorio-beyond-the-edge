@@ -1,4 +1,4 @@
--- Shared by the scratch film scenes (not in the repository).
+-- Shared by the film scenes in this folder (lib.sh copies it into each scene).
 local S = {}
 function S.prepare()
   if remote.interfaces.freeplay and remote.interfaces.freeplay.set_skip_intro then remote.call("freeplay", "set_skip_intro", true) end
@@ -7,6 +7,8 @@ function S.prepare()
     if player.character then player.character.teleport({-60, 60}) end
   end
   for _, tech in pairs(game.forces.player.technologies) do tech.researched = true end
+  -- At normal speed: a screenshot is drawn on the next rendered frame, so a faster game photographs
+  -- some ticks twice (docs/dev/testing-and-probes.md, "Filming the Game").
 end
 function S.floor(surface, w, h, tile)
   surface.request_to_generate_chunks({0, 0}, 4)

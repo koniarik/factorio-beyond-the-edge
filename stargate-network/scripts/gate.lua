@@ -460,7 +460,7 @@ end
 -- Removes station mode's rails and stop (scripts/railway.lua), and any carriage on those rails first:
 -- a rail cannot be removed from under one.
 function Gate.remove_railway(record)
-  record.exit_missing = nil
+  record.exit_missing, record.exit_no_lane = nil, nil
   for _, rail in pairs(record.rails or {}) do
     if rail.valid then
       for _, car in pairs(rail.surface.find_entities_filtered({type = {"locomotive", "cargo-wagon", "fluid-wagon",
