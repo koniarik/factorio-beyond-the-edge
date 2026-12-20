@@ -57,13 +57,13 @@ To check, insert an empty step (`{N, function() end},`) at the start of `steps` 
 - The character keeps partial health, armor equipment shield and battery charge, rare quality items, spoilage, item tags, partial ammo magazines, and tool durability.
 - Deleting an origin surface while a traveller is in limbo recovers cleanly onto a valid surface.
 - A completely blocked arrival at the receiving gate falls back to the dialing gate. It never forces placement onto water or obstacles.
-- A car, a biter, and a pentapod strafer travel A to B and are inactive in limbo. The car triggers by its centre, even when hugging the side barrier. A car whose centre sits just outside stays. The car arrives facing south with its fuel and drives out. It runs over a character standing where walkers stop, as any car does.
+- A car, a biter, and a pentapod strafer travel A to B and are inactive in limbo. The car triggers by its centre, even when hugging the side barrier. A car whose centre sits just outside stays. The car arrives facing south with its fuel, at the mirror image of where it went in (2.2 tiles east in, on the west side out, kept a margin from the side blocks), and drives out. It runs over a character standing where walkers stop, as any car does.
 - A crewed tank and a piloted spidertron cross to another surface with everyone seated. The spidertron walks out.
 - An arriving spidertron cannot re-enter the gate it came out of for 60 ticks. It may enter other gates, another spidertron may enter that gate, and a tank is never held. The hold's end is checked in the last step.
 - Direct-mode gates cut short of power return to the adaptive request. The once-a-second check finds the shortage within 60 ticks, at a moment that depends on the tick the case starts on. From then, the factory dips for about five ticks (seen: 0.91, 0.59, 0.73, 0.89, 0.94). It must be fully fed again within 10 ticks and lose under 1.5 ticks of its draw. An average over the whole step depended on that start tick and failed when earlier steps moved it.
 - Gates off the grid, or on a network with no generation, stand unlit (body variations 13 to 16). Once power arrives the gate charges with red lights. Lamps are yellow while the gate dials and while the veil forms, and aqua once it settles. The discharge takes 60 ticks: about half the ignition cost is spent after 30 ticks.
 - New gates are named after their planet with distinct numbers (`Nauvis gate N`). The GUI, including the station's train stop window being replaced by the Stargate window, is untested because headless runs have no player.
-- Characters and vehicles still travel through station-mode gates, even with wagons on the rails. On a single-track gate they step out beside the rail. On a double-track gate they walk down the clear centre strip between the rails.
+- Characters and vehicles still travel through station-mode gates, even with wagons on the rails. On a single-track gate they step out beside the rail, on the side opposite to the one they went in on (west for one that went in on the centre line). On a double-track gate they walk down the clear centre strip between the rails.
 - Construction sites cannot be placed by hand on a zero-gravity surface. A scripted zero-gravity gate refuses a car.
 
 **Trains** ([railway.md](railway.md))
@@ -153,10 +153,10 @@ Its pass marker is `STARGATE_IRIS_TEST_PASS`, and failures use `error("STARGATE_
 
 The runner then runs `stargate-network/tests/mods/bte-stargate-network-belt-test`, for up to 3,000 ticks, with the runtime test's small capacitor and 63-tick dial and the shipped kawoosh. Two gates on lab surfaces each have belts at their front. It checks:
 
-- A turbo belt into slot 1 makes it send at the turbo tier, a fast belt out of the far gate's slot 1 makes it receive, and an express underground belt's exit sends at the express tier. Each slot gets a run.
+- A turbo belt into slot 1 makes it send at the turbo tier, a fast belt out of the far gate's slot 6, its mirror image, makes it receive, and an express underground belt's exit sends at the express tier. Each slot gets a run.
 - Before the connection, the feed belt backs up and nothing arrives.
 - The kawoosh destroys the player's belt at the slot, but the slot and its run remain. The test then revives the ghosts, as robots would.
-- Open, the slots are linked and items arrive at the far gate. A sending slot with nothing opposite stays unlinked.
+- Open, the slots are linked and items arrive at the far gate's mirrored slot, each lane's items on the same lane (iron on the left, copper on the right). A sending slot with nothing opposite stays unlinked.
 - A closed far iris unlinks them and stops the items; opened, they are linked again; switched off, the gate unlinks them.
 - Each slot in use draws four belt tiles, the top one stretched to the deck.
 - The receiving gate's sending slot stays unlinked: travel is one way. An underground belt's entrance pointing in sets up no slot.

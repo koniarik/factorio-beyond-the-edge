@@ -50,7 +50,7 @@ A character's trip has three steps:
    - The reversed `bte-sgn-arrival` shimmer converges on the exit spot.
    - Arrival audio (`bte-sgn-arrive`) plays a few ticks after the camera switch, once Factorio's audio listener has settled on the new surface.
 3. **Run-out (`5` tiles south):**
-   - The character appears in front of the arrival gate.
+   - The character appears in front of the arrival gate, at the mirror image of where it went in (`Gate.arrival`, from the entry's offset east of the gate's centre kept in `transfer.origin.dx`): what went in on the east comes out on the west, within the portal. On a single-track station gate it comes out beside the rail, on the side opposite to the one it went in on (west when it went in on the centre line); on a two-track one, on the clear strip between the rails, all of its width clear of them. A traveller turned back out of its own gate (the far gate gone or blocked) comes out where it went in, not mirrored.
    - It walks south through per-tick `walking_state` updates under a tracking cutscene, so held movement keys cannot cut the walk short.
 
 ### Cutscene safety invariants

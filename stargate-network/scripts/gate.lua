@@ -2134,13 +2134,40 @@ local function extent(name)
 end
 
 -- Where a gate receives a traveller (a prototype name, "character" by default): in front of its
--- portal (and west of the centre rail on a single-track station gate), its box just clear of the
--- zone, at the nearest free spot for its kind. Third result is true when a non-colliding spot fit.
-function Gate.arrival(target, name)
+-- portal, its box just clear of the zone, at the nearest free spot for its kind. Third result is true
+-- when a non-colliding spot fit. `dx` is how far east of the centre it comes out: the mirror image of
+-- where it went in at the far gate, as someone walking through sees it (what went in on the east comes
+-- out on the west), kept within the portal. On a single-track station gate it comes out beside the
+-- centre rail, east of it for a positive dx and west of it otherwise; on a two-track one, on the clear
+-- strip between the rails, all of the traveller clear of them.
+-- Half the traveller's width (its collision box across x), for keeping it clear of rails and side blocks.
+local widths = {}
+local function half_width(name)
+  local cached = widths[name]
+  if not cached then
+    local box = prototypes.entity[name].collision_box
+    cached = math.max(-box.left_top.x, box.right_bottom.x)
+    widths[name] = cached
+  end
+  return cached
+end
+-- The two-track gate's clear strip: its rails run from 1 to 3 tiles either side of the centre.
+local DOUBLE_CLEAR = 1
+function Gate.arrival(target, name, dx)
   name = name or "character"
   geometry(target)
   local surface = target.surface
-  local dx = target.railway == "single" and SINGLE_ARRIVAL_DX or 0
+  dx = dx or 0
+  if target.railway == "single" then
+    dx = dx > 0.05 and -SINGLE_ARRIVAL_DX or SINGLE_ARRIVAL_DX
+  elseif target.railway then
+    local reach = math.max(0, DOUBLE_CLEAR - half_width(name) - 0.1)
+    dx = math.max(-reach, math.min(reach, dx))
+  else
+    -- A margin from the side blocks at the portal's edges, so the free-spot search keeps the spot.
+    local reach = math.max(0, PORTAL_HALF_WIDTH - half_width(name) - 0.4)
+    dx = math.max(-reach, math.min(reach, dx))
+  end
   local front = {x = target.cx + dx, y = target.cy + RING_Z + PORTAL_FRONT + extent(name) + ARRIVAL_MARGIN}
   local position = surface.find_non_colliding_position(name, front, 8, 0.1)
     or surface.find_non_colliding_position(name, front, 24, 0.5)
@@ -2155,7 +2182,7 @@ function Gate.destination(record, position)
   if not (record.open and Gate.iris_open(record) and partner and inside and front) then
     return nil
   end
-  return Gate.arrival(partner)
+  return Gate.arrival(partner, nil, record.cx - position.x)
 end
 
 -- How long a traveller that came out of a gate is safe from that gate's horizon: while it runs out,

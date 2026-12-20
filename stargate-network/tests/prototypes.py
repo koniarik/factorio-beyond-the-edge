@@ -504,7 +504,8 @@ def check_graphics(t):
         heat_layers = heat.get("layers", [])
         t.check("the gate's heat glow has the heat and the glyphs, each with its light", len(heat_layers), 4)
         t.check("half its layers are light", sum(1 for layer in heat_layers if layer.get("draw_as_light")), 2)
-        t.check("tinted as the game's heated pipes", heat_layers[0].get("tint") if heat_layers else None, [0.5, 0.4, 0.3, 0.5])
+        # Warmer than the heated pipe's own tint, to match one beside the gate (prototypes/entities.lua).
+        t.check("tinted to match the game's heated pipes", heat_layers[0].get("tint") if heat_layers else None, [0.6, 0.52, 0.25, 0.6])
     thermometer = t.prototype("assembling-machine", "bte-sgn-thermometer")
     if thermometer:
         t.check("thermometer needs the gate's heating", thermometer.get("heating_energy"), "5MW")
@@ -675,8 +676,17 @@ def check_technology(t):
         t.check(f"the {belt} slot is hidden and cannot be mined", (run.get("hidden"), link.get("hidden"), run.get("minable"), link.get("minable")),
                 (True, True, None, None))
         t.check(f"the {belt} slot needs no heat, out of a heat pipe's reach", run.get("heating_energy"), None)
-        for way in ("north", "south"):
-            t.check(f"the {belt} slot's {way} picture exists", t.prototype("animation", f"bte-sgn-belt-{way}-{belt}") is not None, True)
+    # One gate conveyor for every tier (tools/sprites/models/sgn-belt.js): its frames move it one tile,
+    # so the script plays it at belt_speed * frames to keep pace with the items.
+    conveyor = t.prototype("animation", "bte-sgn-belt-conveyor") or {}
+    layer = (conveyor.get("layers") or [{}])[0]
+    frames = (t.prototype("mod-data", "bte-sgn-belt-conveyor") or {}).get("data", {}).get("frames")
+    t.check("the gate conveyor plays its frames over one tile", (layer.get("frame_count"), frames), (32, 32))
+    light = (t.prototype("animation", "bte-sgn-belt-conveyor-light") or {}).get("layers") or [{}]
+    t.check("its light is an animation of its own, as glow", (light[0].get("frame_count"), light[0].get("draw_as_glow")), (32, True))
+    for name in ("bte-sgn-belt-edge", "bte-sgn-belt-edge-light", "bte-sgn-belt-frozen-north", "bte-sgn-belt-frozen-south"):
+        t.check(f"{name} exists", t.prototype("sprite", name) is not None, True)
+    t.check("no picture per tier remains", [n for n in t.names("animation", "bte-sgn-belt-") if n not in ("bte-sgn-belt-conveyor", "bte-sgn-belt-conveyor-light")], [])
     for name in ("iris", "iris-closed", "idc"):
         t.check(f"the {name} signal exists", t.prototype("virtual-signal", "bte-sgn-" + name) is not None, True)
     t.check("all stargate technologies", t.names("technology", "bte-sgn-"), [

@@ -169,7 +169,11 @@ function floorHeight(x, z, { trench = true, sunk = false } = {}) {
   const edge = HALF - Math.max(Math.abs(x), Math.abs(z));
   const y = lerp(GROUND, DECK, (edge - 0.75) / 1.5);
   if (!trench || Math.abs(x) >= TRENCH_X || z > TRENCH_Z[1]) return y;
-  if ((SUNK || sunk) && z >= RING_Z - RING_DEPTH / 2) return y;
+  // Stargate Network's deck runs on at its own height behind the ring as well: dropping into Stargate's
+  // trench there, the floor seen through the ring's opening was lower than the deck in front, and its
+  // bricks, raised up the screen by their height, did not line up with the deck's (marked on game
+  // screenshots). The ring's lower arc and the pit's grating lie under it, hidden.
+  if (SUNK || sunk) return y;
   // Ease into both ends of the long rear slope: a sudden change in its normal reads as a
   // horizontal stripe through the portal. Blend back into the side decks outside the rail lanes.
   const bed = z < TRENCH_Z[0]

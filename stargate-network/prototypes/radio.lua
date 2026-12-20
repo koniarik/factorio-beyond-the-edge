@@ -15,7 +15,13 @@ local function points(red, green)
   end
   return list
 end
-local POINTS = points({-0.03, -0.97}, {0.03, -0.97})
+-- Each colour attaches at one fixed point of an entity, wherever its wire runs to. A vanilla
+-- combinator's two terminals stand at its outer edges, so its wires seem to leave towards where they go.
+-- The posts' points are therefore on the side facing out of the gate, at the coloured collar, where
+-- players' wires come from: west on the gate's own unit, east on the radio (marked on game screenshots;
+-- at the knob's centre a wire seemed to come out of the post's middle).
+local WEST = points({-0.075, -0.97}, {-0.075, -0.93})
+local EAST = points({0.075, -0.97}, {0.075, -0.93})
 
 local function radio_end(name, glyph, tint, wire_points)
   local entity = table.deepcopy(data.raw["constant-combinator"]["constant-combinator"])
@@ -47,8 +53,8 @@ end
 data:extend({
   -- Icons: glyph 32 (signal) for the radio, glyph 17 (node) for the gate's own, tinted red for the
   -- inputs and green for the outputs, as their posts' caps.
-  radio_end("bte-sgn-gate-control", 17, {r = 1, g = 0.35, b = 0.3}, POINTS),
-  radio_end("bte-sgn-gate-status", 17, {r = 0.35, g = 0.9, b = 0.4}, POINTS),
-  radio_end("bte-sgn-radio-transmit", 32, {r = 1, g = 0.35, b = 0.3}, POINTS),
-  radio_end("bte-sgn-radio-receive", 32, {r = 0.35, g = 0.9, b = 0.4}, POINTS),
+  radio_end("bte-sgn-gate-control", 17, {r = 1, g = 0.35, b = 0.3}, WEST),
+  radio_end("bte-sgn-gate-status", 17, {r = 0.35, g = 0.9, b = 0.4}, WEST),
+  radio_end("bte-sgn-radio-transmit", 32, {r = 1, g = 0.35, b = 0.3}, EAST),
+  radio_end("bte-sgn-radio-receive", 32, {r = 0.35, g = 0.9, b = 0.4}, EAST),
 })

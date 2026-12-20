@@ -44,38 +44,41 @@ for name, belt in pairs(data.raw["transport-belt"]) do
 end
 table.sort(tiers, function(a, b) return a.name < b.name end)
 
--- The belt's picture running north (sending) or south (receiving), as an animation the gate draws over
--- its own floor on each slot in use (scripts/belts.lua): the hidden runs lie under the floor, which
--- hides belts but not the items on them. Read from the belt's sheet: one row (or line_length block)
--- of frame_count frames per direction, in the order of the animation set's direction indices.
-local function belt_animation(belt, way)
-  local set = belt.belt_animation_set and belt.belt_animation_set.animation_set
-  if not (set and set.filename and (set.size or set.width)) then
-    return nil
-  end
-  local width, height = set.width or set.size, set.height or set.size
-  if type(set.size) == "table" then
-    width, height = set.size[1], set.size[2]
-  end
-  local index = belt.belt_animation_set[way .. "_index"] or (way == "north" and 3 or 4)
-  local line_length = set.line_length or set.frame_count
-  local rows = math.ceil(set.frame_count / line_length)
-  return {
-    type = "animation",
-    name = "bte-sgn-belt-" .. way .. "-" .. belt.name,
-    filename = set.filename,
-    width = width,
-    height = height,
-    scale = set.scale,
-    frame_count = set.frame_count,
-    line_length = line_length,
-    y = (index - 1) * rows * height,
-    priority = "extra-high"
-  }
+-- The gate conveyor (tools/sprites/models/sgn-belt.js), drawn over the gate's floor on each tile of a
+-- slot in use in place of the belt (scripts/belts.lua): the hidden runs lie under the floor, which
+-- hides belts but not the items on them. One design for every tier: its FRAMES frames move it one tile,
+-- and the script plays them at the slot's belt_speed * FRAMES frames a tick, so it keeps pace with the
+-- items. Its chevrons' light is an animation of its own, so a frozen gate can put it out; the studded
+-- edge strips beside it (models/sgn-belt-edge.js) likewise.
+local CONVEYOR_FRAMES = 32
+local belt_sprites = "__bte-stargate-network__/graphics/entity/belt/"
+local glow = {blend_mode = "additive", draw_as_glow = true}
+local function belt_sheet(name, options)
+  return util.sprite_load(belt_sprites .. name, util.merge({{scale = 0.5, priority = "extra-high"}, options or {}}))
 end
+data:extend({
+  {type = "animation", name = "bte-sgn-belt-conveyor",
+    layers = {belt_sheet("gate-belt-main", {frame_count = CONVEYOR_FRAMES})}},
+  {type = "animation", name = "bte-sgn-belt-conveyor-light",
+    layers = {belt_sheet("gate-belt-glow-lights", util.merge({glow, {frame_count = CONVEYOR_FRAMES}}))}},
+  {type = "sprite", name = "bte-sgn-belt-edge", layers = {belt_sheet("gate-belt-edge-main")}},
+  {type = "sprite", name = "bte-sgn-belt-edge-light", layers = {belt_sheet("gate-belt-edge-glow-lights", glow)}},
+  -- Each vanilla tier's arrows sit somewhere else in its tile, so the conveyor is drawn that many frames
+  -- ahead, its chevrons' tips in line with the tips of the arrows of the belt feeding the slot (2 pixels a
+  -- frame at 64 a tile). Measured from the belts' sheets in frame 0, in pixels down the tile: arrow tips at
+  -- 30 (transport, every half tile), -2 (fast), -1 (express), and 47 (turbo) going north; 33, 65, 64, and
+  -- 16 going south (tips down); the chevron's tip at 26, or 38 turned half round. Turbo going north, 21.5
+  -- by those numbers, is one frame later: by eye in the browser mock-up it lagged its arrows by 3 pixels.
+  -- Tiers from other mods start at 0.
+  {type = "mod-data", name = "bte-sgn-belt-conveyor", data = {frames = CONVEYOR_FRAMES, offsets = {
+    north = {["transport-belt"] = 30, ["fast-transport-belt"] = 14, ["express-transport-belt"] = 14, ["turbo-transport-belt"] = 23},
+    south = {["transport-belt"] = 30, ["fast-transport-belt"] = 14, ["express-transport-belt"] = 13, ["turbo-transport-belt"] = 21},
+  }}},
+})
 
--- The belt's frost on Aquilo (Space Age's belt_animation_set.frozen_patch, one cell per direction in the
--- animation set's direction order), drawn over each tile of a slot while its gate is frozen: the
+-- The conveyor's frost on Aquilo: the fast transport belt's (Space Age's belt_animation_set.frozen_patch,
+-- one cell per direction in the animation set's direction order), one design for every tier as the
+-- conveyor is, drawn over each tile of a slot while its gate is frozen: the
 -- hidden runs never freeze themselves (hide(), heating_energy), and without it a frozen gate's slots
 -- showed bare, moving belt (seen in game screenshots).
 local function belt_frost(belt, way)
@@ -93,7 +96,7 @@ local function belt_frost(belt, way)
   local line_length = patch.line_length or 1
   return {
     type = "sprite",
-    name = "bte-sgn-belt-frozen-" .. way .. "-" .. belt.name,
+    name = "bte-sgn-belt-frozen-" .. way,
     filename = patch.filename,
     width = width,
     height = height,
@@ -119,9 +122,11 @@ for _, belt in ipairs(tiers) do
     direction_out_side_loading = EMPTY, back_patch = EMPTY, front_patch = EMPTY}
   link.allow_side_loading = false
   new[#new + 1] = link
+end
+local frost_source = data.raw["transport-belt"]["fast-transport-belt"]
+if frost_source then
   for _, way in pairs({"north", "south"}) do
-    new[#new + 1] = belt_animation(belt, way)
-    new[#new + 1] = belt_frost(belt, way)
+    new[#new + 1] = belt_frost(frost_source, way)
   end
 end
 data:extend(new)

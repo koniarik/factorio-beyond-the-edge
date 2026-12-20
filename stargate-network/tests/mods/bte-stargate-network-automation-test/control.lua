@@ -27,7 +27,11 @@ local OPEN_TICKS, KAWOOSH, CHEVRONS, CONNECTED = signal("open-ticks"), signal("k
 local IRIS = signal("iris")
 local CHECK = {type = "virtual", name = "signal-check"}
 -- Slot x positions on a gate at {0, 0} (centre {1, 1}), and the tile just outside its front.
+-- A slot's belt x on a gate at {0, 0} (centre x 1), and the slot it feeds on the far gate: its mirror
+-- image, as someone walking through sees it (scripts/belts.lua, Belts.sync).
 local SLOT_X, OUTSIDE_Y, FAR_Y = 0.5, 8.5, 30.5
+local function mirrored(x) return 2 - x end
+local FAR_SLOT_X = mirrored(SLOT_X)
 -- In the kawoosh's zone in front of a gate at {0, 0} (x -2 to 4, 3 tiles either side of its centre), clear of the slot's belts.
 local IN_ZONE = {{-1.5, 11.5}, {2.5, 11.5}}
 
@@ -363,7 +367,7 @@ local steps = {
       decider(gate, {-6.5, 9.5}, DANGER, IRIS, post(gate, "control"), GREEN, GREEN)
     end
     local sending = line(nauvis, SLOT_X, defines.direction.north)
-    line(fulgora, SLOT_X, defines.direction.south)
+    line(fulgora, FAR_SLOT_X, defines.direction.south)
     for _, belt in pairs(sending) do
       belt.get_transport_line(1).insert_at_back({name = "iron-plate", count = 1})
       belt.get_transport_line(2).insert_at_back({name = "iron-plate", count = 1})
@@ -389,8 +393,8 @@ local steps = {
     return out(storage.a, KAWOOSH) == 0 and test("iris", storage.a.unit_number) == 0 and test("iris", storage.b.unit_number) == 0
   end},
   {1, function()
-    storage.arrived = items(game.planets.fulgora.surface, SLOT_X)
-  end, ready = function() return items(game.planets.fulgora.surface, SLOT_X) > 0 end},
+    storage.arrived = items(game.planets.fulgora.surface, FAR_SLOT_X)
+  end, ready = function() return items(game.planets.fulgora.surface, FAR_SLOT_X) > 0 end},
   -- Closed by its condition, then switched off so it does not dial again. Its sending run under the
   -- floor takes items until it backs up, and items already through roll out on Fulgora's side.
   {1, function()
@@ -398,11 +402,11 @@ local steps = {
   end, ready = function() return test("state", storage.a.unit_number).partner == nil end},
   {240, function()
     storage.left = items(game.surfaces.nauvis, SLOT_X)
-    storage.arrived = items(game.planets.fulgora.surface, SLOT_X)
+    storage.arrived = items(game.planets.fulgora.surface, FAR_SLOT_X)
   end},
   {120, function()
     expect("closed, the gate takes nothing more from its sending belt", items(game.surfaces.nauvis, SLOT_X), storage.left)
-    expect("and nothing more arrives at the far gate", items(game.planets.fulgora.surface, SLOT_X), storage.arrived)
+    expect("and nothing more arrives at the far gate", items(game.planets.fulgora.surface, FAR_SLOT_X), storage.arrived)
     expect("and it never went critical", test("state", storage.a.unit_number).critical, nil)
     remove_gates()
   end},
@@ -549,9 +553,10 @@ local steps = {
       wire(dial, GREEN, post(gate, "control"), GREEN)
       dial.get_or_create_control_behavior().add_section()
       m.gates[name] = {gate = gate, dial = dial.get_control_behavior().get_section(1)}
-      -- Nauvis sends on x -1.5 and receives on 2.5; the others the other way round.
-      local out_x, in_x = -1.5, 2.5
-      if name ~= "nauvis" then out_x, in_x = 2.5, -1.5 end
+      -- Nauvis sends on x -1.5 and receives on -0.5; the others send on 2.5 and receive on 3.5: each
+      -- slot feeds its mirror image on the far gate.
+      local out_x, in_x = -1.5, mirrored(2.5)
+      if name ~= "nauvis" then out_x, in_x = 2.5, mirrored(-1.5) end
       for _, belt in pairs(line(surface, out_x, defines.direction.north)) do
         belt.get_transport_line(1).insert_at_back({name = "iron-plate", count = 1})
         belt.get_transport_line(2).insert_at_back({name = "iron-plate", count = 1})

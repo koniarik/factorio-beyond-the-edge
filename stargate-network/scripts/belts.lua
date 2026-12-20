@@ -9,8 +9,8 @@
 -- on the far gate, across surfaces; otherwise the belts back up.
 --
 -- record.belts[slot] = {send = true or false, tier = the player's belt tier, run = {entities, edge
--- first}, link = the linked belt, fx = the belt drawn over the gate's floor (its frost included),
--- frost = the frost alone, frozen = whether it shows, belt = the player's belt that set it up,
+-- first}, link = the linked belt, fx = the gate conveyor drawn over the gate's floor (its light and frost
+-- included), lights = its light, frost = its frost, frozen = whether the frost shows, belt = the player's belt that set it up,
 -- direction = that belt's direction then}. storage.belt_gates lists the gates with a
 -- slot, for the sync and the upkeep.
 local Gate = require("scripts.gate")
@@ -91,6 +91,45 @@ local function centre(record)
   return position.x + CENTER, position.y + CENTER
 end
 
+-- The studded edge strips (prototypes/belts.lua, bte-sgn-belt-edge) on both sides of every slot in use,
+-- one on each tile down to the gate's edge, so two slots side by side share the strip between them, and
+-- their studs' light, out while the gate is frozen. record.belt_edges = {strips, lights}; redrawn
+-- whenever a slot is laid or cleared.
+local function draw_edges(record)
+  local edges = record.belt_edges
+  if edges then
+    for _, list in pairs(edges) do
+      for _, object in pairs(list) do
+        if object.valid then object.destroy() end
+      end
+    end
+    record.belt_edges = nil
+  end
+  if not (record.belts and next(record.belts) and record.entity.valid) then
+    return
+  end
+  local cx, cy = centre(record)
+  local xs = {}
+  for slot in pairs(record.belts) do
+    xs[Belts.SLOTS[slot] - 0.5] = true
+    xs[Belts.SLOTS[slot] + 0.5] = true
+  end
+  local surface = record.entity.surface
+  local frozen = record.frozen == true
+  edges = {strips = {}, lights = {}}
+  for dx in pairs(xs) do
+    for y = TOP_Y, EDGE_Y do
+      local top = y == TOP_Y and (y + 0.5 - DECK_LINE) or 1
+      local target = {cx + dx, cy + y + 0.5 - top / 2}
+      edges.strips[#edges.strips + 1] = rendering.draw_sprite({sprite = "bte-sgn-belt-edge", target = target, surface = surface,
+        render_layer = "floor-mechanics", y_scale = top})
+      edges.lights[#edges.lights + 1] = rendering.draw_sprite({sprite = "bte-sgn-belt-edge-light", target = target,
+        surface = surface, render_layer = "floor-mechanics", y_scale = top, visible = not frozen})
+    end
+  end
+  record.belt_edges = edges
+end
+
 -- Spills what is on a run's belts beside the gate's edge, so nothing is lost with it.
 local function clear(record, slot)
   local entry = record.belts and record.belts[slot]
@@ -122,6 +161,7 @@ local function clear(record, slot)
       gates()[record.entity.unit_number] = nil
     end
   end
+  draw_edges(record)
 end
 
 -- Lays slot's run for a sending or receiving belt of `tier`, replacing any it had.
@@ -154,36 +194,45 @@ local function lay(record, slot, send, tier, belt)
   for _, entity in pairs(run) do
     entity.destructible = false
   end
-  -- The belt over the gate's floor, one tile at a time, moving at the tier's pace: belt pictures
-  -- advance speed * animation_speed_coefficient frames a tick.
-  local fx, frost = {}, {}
+  -- The gate conveyor over the gate's floor (prototypes/belts.lua), one tile at a time, keeping pace
+  -- with the items: its frames move it a tile, played at belt_speed * frames a tick. A receiving slot
+  -- draws it turned half round, running south with its chevrons pointing south. Its light goes out
+  -- and the frost shows while the gate is frozen (Belts.maintain).
+  local fx, frost, lights = {}, {}, {}
   local way = send and "north" or "south"
-  local animation = "bte-sgn-belt-" .. way .. "-" .. tier
-  -- Its frost (prototypes/belts.lua, belt_frost), drawn over it while the gate is frozen (Belts.maintain).
-  local frozen = "bte-sgn-belt-frozen-" .. way .. "-" .. tier
-  local has_frost = helpers.is_valid_sprite_path(frozen)
-  if helpers.is_valid_animation_path(animation) then
-    local prototype = prototypes.entity[tier]
-    local pace = prototype.belt_speed * prototype.animation_speed_coefficient
-    for y = TOP_Y, EDGE_Y do
-      local top = y == TOP_Y and (y + 0.5 - DECK_LINE) or 1
-      local target = {x, cy + y + 0.5 - top / 2}
-      fx[#fx + 1] = rendering.draw_animation({animation = animation, target = target, surface = surface,
-        render_layer = "floor-mechanics", animation_speed = pace, y_scale = top})
-      if has_frost then
-        frost[#frost + 1] = rendering.draw_sprite({sprite = frozen, target = target, surface = surface,
-          render_layer = "floor-mechanics", y_scale = top, visible = record.frozen == true})
-      end
+  local frozen = record.frozen == true
+  local conveyor = prototypes.mod_data["bte-sgn-belt-conveyor"].data
+  local pace = prototypes.entity[tier].belt_speed * conveyor.frames
+  -- Frames counted from game tick 0, as the game counts a belt's, so the chevrons stay in line with the
+  -- feeding belt's arrows (prototypes/belts.lua, offsets).
+  local offset = conveyor.offsets[way][tier] or 0
+  local orientation = send and 0 or 0.5
+  local frost_sprite = "bte-sgn-belt-frozen-" .. way
+  local has_frost = helpers.is_valid_sprite_path(frost_sprite)
+  for y = TOP_Y, EDGE_Y do
+    local top = y == TOP_Y and (y + 0.5 - DECK_LINE) or 1
+    local target = {x, cy + y + 0.5 - top / 2}
+    fx[#fx + 1] = rendering.draw_animation({animation = "bte-sgn-belt-conveyor", target = target, surface = surface,
+      render_layer = "floor-mechanics", animation_speed = pace, animation_offset = offset, orientation = orientation, y_scale = top})
+    lights[#lights + 1] = rendering.draw_animation({animation = "bte-sgn-belt-conveyor-light", target = target, surface = surface,
+      render_layer = "floor-mechanics", animation_speed = pace, animation_offset = offset, orientation = orientation, y_scale = top,
+      visible = not frozen})
+    if has_frost then
+      frost[#frost + 1] = rendering.draw_sprite({sprite = frost_sprite, target = target, surface = surface,
+        render_layer = "floor-mechanics", y_scale = top, visible = frozen})
     end
   end
-  for _, object in pairs(frost) do
-    fx[#fx + 1] = object
+  for _, list in pairs({lights, frost}) do
+    for _, object in pairs(list) do
+      fx[#fx + 1] = object
+    end
   end
   record.belts = record.belts or {}
-  entry = {send = send, tier = tier, run = run, link = link, fx = fx, frost = frost, frozen = record.frozen == true,
+  entry = {send = send, tier = tier, run = run, link = link, fx = fx, frost = frost, lights = lights, frozen = frozen,
     belt = belt, direction = belt.direction}
   record.belts[slot] = entry
   gates()[record.entity.unit_number] = true
+  draw_edges(record)
   return entry
 end
 
@@ -318,6 +367,11 @@ function Belts.maintain()
           for _, object in pairs(entry.fx or {}) do
             broken = broken or not object.valid
           end
+          for _, list in pairs(record.belt_edges or {}) do
+            for _, object in pairs(list) do
+              broken = broken or not object.valid
+            end
+          end
           if broken then
             clear(record, slot)
             read(record, slot)
@@ -330,7 +384,13 @@ function Belts.maintain()
           if entry and (record.frozen == true) ~= entry.frozen then
             entry.frozen = record.frozen == true
             for _, object in pairs(entry.frost or {}) do
-              object.visible = entry.frozen
+              if object.valid then object.visible = entry.frozen end
+            end
+            for _, object in pairs(entry.lights or {}) do
+              if object.valid then object.visible = not entry.frozen end
+            end
+            for _, object in pairs(record.belt_edges and record.belt_edges.lights or {}) do
+              if object.valid then object.visible = not entry.frozen end
             end
           end
         end
@@ -339,7 +399,8 @@ function Belts.maintain()
   end
 end
 
--- Links each open dialing gate's sending slots to its partner's receiving slots, and unlinks them
+-- Links each open dialing gate's sending slots to its partner's receiving slots, each to the mirrored
+-- slot (slot 1 to slot 6), and unlinks them
 -- when the connection closes or an iris is not fully open (every Gate.TRANSFER_TICKS).
 function Belts.sync()
   for id in pairs(gates()) do
@@ -351,7 +412,9 @@ function Belts.sync()
       local through = partner and partner.entity.valid and Gate.iris_open(record) and Gate.iris_open(partner)
       for slot, entry in pairs(record.belts or {}) do
         if entry.send and entry.link.valid then
-          local far = through and partner.belts and partner.belts[slot]
+          -- The mirrored slot, as someone walking through sees it: what goes in on the west comes out on
+          -- the east. A linked belt keeps each lane relative to its direction, so the lanes swap too.
+          local far = through and partner.belts and partner.belts[#Belts.SLOTS + 1 - slot]
           local target = far and not far.send and far.link.valid and far.link or nil
           local current = entry.link.linked_belt_neighbour
           if target and current ~= target then

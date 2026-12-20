@@ -24,7 +24,8 @@ Date: 2026-12-19
     - A gate with the Primary signal on its circuit input is its planet's primary gate, so a planet with several gates picks which one receives.
     - Belts go through the gate: six belt slots across its front, each set up by the player's belt to send or receive at that belt's speed. While a connection is open, the dialing gate's sending slots feed the far gate's receiving slots. The belts back up while the gate is closed or an iris is shut. Station mode's rails take some slots.
     - A gate catches lightning near it, drawn to its top chevron, as a lightning collector does. Each strike adds its whole 1 GJ to the gate's capacitor bank, and the gate takes no electric damage.
-    - The belts in a frozen gate's slots show frost.
+    - Inside the gate, the belt slots run the gate's own conveyor: dark steel slats with a cyan chevron every tile and studded edge strips, the same for every tier, at the speed of the belt that feeds each slot. On a frozen gate it shows frost and its lights go out.
+    - Everything comes out of the far gate mirrored, as someone walking through would see it: travellers at the mirror image of where they went in, and each belt slot into the mirrored slot.
     - Travel is one way: only the dialing gate sends, through the front of its ring. Whatever enters the receiving gate is destroyed. Both gates show their veils.
   Changes:
     - Removed the electric arcs: a gate no longer sparks while charging, dialing, or opening.

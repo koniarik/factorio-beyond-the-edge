@@ -61,7 +61,7 @@ local stage_pictures = {}
 for stage, path in ipairs(stage_sprites) do
   stage_pictures[stage] = picture(path, false)
 end
--- The same stages frozen (Aquilo, unheated; tools/sprites/lib/frost.js), as variations stages + 1
+-- The same stages frozen (Aquilo, unheated; tools/sprites/lib/sgn-frost.js, the finished gate's frost), as variations stages + 1
 -- to 2 * stages: scripts/construction.lua shows these while the site's thermometer is frozen.
 for stage, path in ipairs(stage_sprites) do
   stage_pictures[#stage_sprites + stage] = {layers = {
@@ -527,9 +527,14 @@ end
 data:extend({{
   type = "sprite",
   name = "bte-sgn-gate-heat",
+  -- Warmer and more solid than the heated pipe's own {0.5, 0.4, 0.3, 0.5}: half see-through, that
+  -- tint lies over the gate's blue-grey steel, not over copper, and read pink beside a heated pipe.
+  -- Matched to a vanilla heat pipe at 1,000 °C beside the gate, sampled on graphics screenshots: by
+  -- day 183, 132, 93 against the pipe's 190, 133, 97, by night 160, 84, 65 against 164, 98, 70. A
+  -- tinted light layer changed nothing at night.
   -- The glyphs again on top, untinted, with their own light: their thin strokes glowed too little at
   -- the pipes' tint alone (seen in graphics screenshots).
-  layers = {heat_layer({0.5, 0.4, 0.3, 0.5}), heat_layer({1, 1, 1, 1}, true),
+  layers = {heat_layer({0.6, 0.52, 0.25, 0.6}), heat_layer({1, 1, 1, 1}, true),
     heat_layer({1, 1, 1, 1}, false, "heat-glyphs"), heat_layer({1, 1, 1, 1}, true, "heat-glyphs")}
 }})
 

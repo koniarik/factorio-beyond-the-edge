@@ -325,7 +325,8 @@ function Transfer.start(entity, record)
   if VEHICLES[entity.type] then
     release_remote(entity)
   end
-  local origin = {surface = surface.index, position = entity.position}
+  -- How far east of the gate's centre it went in: it comes out at the mirror image (Gate.arrival).
+  local origin = {surface = surface.index, position = entity.position, dx = entity.position.x - (gate.x + 1)}
   entity = move(entity, parking(id, entity), limbo())
   if entity.type ~= "character" then
     entity.disabled_by_script = true
@@ -359,15 +360,19 @@ end
 -- with a random destination (transfer.random) comes out at its sending gate.
 local function landing(transfer)
   local name = transfer.entity.valid and transfer.entity.name or "character"
+  -- At the far gate, the mirror image of where it went in; turned back out of its own gate, where it
+  -- went in (transfers saved before this have no dx: the centre).
+  local entered = transfer.origin and transfer.origin.dx or 0
+  local mirrored = -entered
   local target = Gate.get(transfer.to)
   if target then
-    local surface, position, ok = Gate.arrival(target, name)
+    local surface, position, ok = Gate.arrival(target, name, mirrored)
     if ok then
       return surface, position, target.entity, false
     end
     local source = Gate.get(transfer.from)
     if source and source ~= target then
-      local src_surface, src_position, src_ok = Gate.arrival(source, name)
+      local src_surface, src_position, src_ok = Gate.arrival(source, name, entered)
       if src_ok then
         return src_surface, src_position, source.entity, false
       end
@@ -376,7 +381,7 @@ local function landing(transfer)
   end
   local source = Gate.get(transfer.from)
   if source then
-    local surface, position = Gate.arrival(source, name)
+    local surface, position = Gate.arrival(source, name, entered)
     return surface, position, source.entity, false
   end
   local origin = game.get_surface(transfer.origin.surface)

@@ -1,7 +1,9 @@
 // Frost for Stargate Network's frozen gate (Aquilo, unheated), after vanilla's frozen machines: snow
 // lies on what faces the sky, hangs from the upper edges as a crust with icicles, drifts against the
 // walls, and leaves the dark machinery showing on the sides. Stargate keeps lib/frost.js; this module
-// is used by models/sgn-gate.js alone, through models/stargate.js buildGate({frost}).
+// is used by models/sgn-gate.js, through models/stargate.js buildGate({frost}), and by Stargate
+// Network's construction site and assembly stages (models/sgn-site.js, sgn-stage1.js to
+// sgn-stage5.js), through sgnStage() at the end of this file.
 //
 // The snow needs to know where the building is, which a material's shader cannot see. sgnFrost()
 // therefore draws the model from straight above into one map (frostMap) before anything is rendered:
@@ -176,6 +178,25 @@ function twin(cache, source, kind, map) {
   return byKind[kind] = material;
 }
 
+// What the bare track's marker studs still show of their light: the frozen gate's lamps are dark, and
+// the studs show only a trace of their cyan.
+const SCRAPED_LIGHT = 0.3;
+
+/**
+ * The twin of `source` for a part of the station track, which takes no frost (sgnFrost()): the bare
+ * material, its light turned down. It has no shader hook,
+ * so Blender takes it as an ordinary material.
+ */
+function scrapedTwin(cache, source) {
+  let byKind = cache.get(source);
+  if (!byKind) cache.set(source, byKind = {});
+  if (byKind.scraped) return byKind.scraped;
+  const material = source.clone();
+  material.userData = { ...source.userData };
+  if ("emissiveIntensity" in material) material.emissiveIntensity *= SCRAPED_LIGHT;
+  return byKind.scraped = material;
+}
+
 // Parts left out of the map: the veil, and the station layouts' track and arrows, which only some
 // pictures show.
 const mapped = (mesh) => !mesh.material.transparent && mesh.userData.track === undefined && mesh.userData.chevrons === undefined;
@@ -287,9 +308,14 @@ function frostMap(root) {
 /**
  * Icicles under the ring's upper arch, at its front and back edges, where meltwater would run to:
  * real geometry, since they hang in the open. Longest at the crown, none where the arch turns steep.
- * Leaned like the rest of the model (lib/stargate-parts.js lean()).
+ * Leaned like the rest of the model (lib/stargate-parts.js lean()). `arcs` lists the parts of the
+ * ring that stand, as lib/stargate-parts.js STATES does ([from, to] in degrees, counter-clockwise from
+ * east): a gate under assembly hangs only the icicles of the arch it has, and each of those is the
+ * finished gate's, since every one is drawn from the same random sequence whether it is kept or not.
+ * Null when none is kept.
  */
-function icicles() {
+function icicles(arcs = [[0, 360]]) {
+  const stands = (degrees) => arcs.some(([from, to]) => [0, 360].some((turn) => degrees + turn >= from && degrees + turn <= to));
   const rnd = random(4127);
   const cones = [];
   for (const [z, share] of [[RING_Z + RING_DEPTH * 0.42, 1], [RING_Z - RING_DEPTH * 0.42, 0.6], [RING_Z + RING_DEPTH * 0.1, 0.35]]) {
@@ -305,9 +331,10 @@ function icicles() {
       cone.translate(Math.cos(a) * (RING.inner - 0.02), RING.cy + Math.sin(a) * (RING.inner - 0.02) - length / 2 + 0.03, z + (rnd() - 0.5) * 0.08);
       const position = cone.attributes.position;
       for (let i = 0; i < position.count; i++) position.setX(i, position.getX(i) * (1 - LEAN * Math.max(0, position.getY(i))));
-      cones.push(cone);
+      if (stands(degrees)) cones.push(cone);
     }
   }
+  if (!cones.length) return null;
   const mesh = new THREE.Mesh(mergeGeometries(cones), new THREE.MeshStandardMaterial({ color: new THREE.Color(...SHARED.ice).multiplyScalar(1.25), roughness: 0.3, metalness: 0 }));
   mesh.userData.frozenOnly = true;
   return mesh;
@@ -316,17 +343,56 @@ function icicles() {
 /**
  * Prepares `root` (the finished gate, before any picture is rendered) for its frozen pictures: maps
  * it, hangs the icicles (`userData.frozenOnly`, which models/stargate.js shows in the frozen
- * pictures alone), and returns the function that frosts a mesh's material.
+ * pictures alone), and returns the function that frosts a mesh's material. `arch` is for a gate
+ * under assembly: the arcs of the ring that stand (icicles()).
+ *
+ * The station track (`userData.track`) takes no frost at all, as vanilla rails never freeze and a
+ * frozen gate still receives trains; only its marker studs' light is turned down with the gate's
+ * other lamps (the user's choice, after rail heads alone left bare looked odd beside vanilla rails).
  */
-export function sgnFrost(root) {
+export function sgnFrost(root, { arch } = {}) {
   const map = frostMap(root);
-  root.add(icicles());
+  const hanging = icicles(arch);
+  if (hanging) root.add(hanging);
   const cache = new Map();
   const bounds = new THREE.Box3();
   return (material, mesh) => {
     if (mesh.userData.frozenOnly) return material;
+    if (mesh.userData.track !== undefined) return scrapedTwin(cache, material);
     // The deck, the track, and the plates lying on them take the floor's drifts.
     mesh.userData.frostKind ??= mesh.userData.floor || mesh.userData.track !== undefined || bounds.setFromObject(mesh).max.y < 0.3 ? "floor" : "machine";
     return twin(cache, material, mesh.userData.frostKind, map);
   };
+}
+
+// The construction site and the assembly stages (models/sgn-site.js, sgn-stage1.js to sgn-stage5.js)
+// have one extra layer, `frozen`: the whole building frosted as the finished gate is, which the game
+// shows in place of the main picture while the site is unheated on Aquilo. Every other pass sees it
+// as built, without the icicles.
+export const SGN_FROZEN_LAYER = { name: "frozen", tag: "frozen", variant: "frozen", frames: 1 };
+
+/** Prepares a built site or stage for its frozen picture; `arch` as for sgnFrost(). Returns `root`. */
+export function sgnStage(root, arch) {
+  root.userData.frost = sgnFrost(root, { arch });
+  sgnStageVariant(root, null);
+  return root;
+}
+
+/** setVariant for those models: "frozen" frosts every mesh and shows the icicles. */
+export function sgnStageVariant(root, name) {
+  const frozen = name === "frozen";
+  root.traverse((mesh) => {
+    if (!mesh.isMesh) return;
+    const source = mesh.userData.unfrozen ??= mesh.material;
+    if (mesh.userData.frozenOnly) {
+      mesh.visible = frozen;
+      source.userData.tag = SGN_FROZEN_LAYER.tag;
+      return;
+    }
+    mesh.material = source;
+    if (!frozen) return;
+    const material = root.userData.frost(source, mesh);
+    material.userData.tag = SGN_FROZEN_LAYER.tag;
+    mesh.material = material;
+  });
 }

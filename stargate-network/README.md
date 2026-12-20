@@ -241,8 +241,9 @@ A gate carries items on belts as well as travellers. It has six **belt slots**, 
   - **Sending:** a belt pointing into the gate, or an underground belt's exit pointing in.
   - **Receiving:** a belt leading away from it, or an underground belt's entrance leading away.
   - **Speed:** the slot runs at the speed of that belt, from the transport belt to the turbo transport belt. An underground belt counts as the belt of its speed.
+  - **Look:** inside the gate the belt is the gate's own conveyor, dark steel slats with a cyan chevron every tile showing the way it runs, between studded edge strips. It looks the same for every tier and moves at the speed of the belt that feeds the slot.
   - **Turning the belt round** turns the slot round. What was on the slot's run is spilled beside the gate's front corner.
-- **Carrying items:** while a connection is open, each sending slot of the dialing gate feeds the receiving slot at the same place on the far gate. Travel is one way, so the receiving gate's sending slots carry nothing.
+- **Carrying items:** while a connection is open, each sending slot of the dialing gate feeds the mirrored slot on the far gate, as someone walking through would see it: the westmost slot feeds the far gate's eastmost slot, and each belt's left lane stays its left lane. Travel is one way, so the receiving gate's sending slots carry nothing.
 - **Backing up:** a slot with nothing opposite it, a closed connection, and an iris that is not fully open at either gate all stop the items, and the belt backs up. Nothing is lost.
 - **Frost:** on a frozen gate, frost covers the belts in its slots too.
 - **Rails:** the rails of station mode take slots. One lane in the middle leaves four slots, two on each side. Two lanes leave the two slots between them.
@@ -253,6 +254,8 @@ A gate carries items on belts as well as travellers. It has six **belt slots**, 
 ### Characters, vehicles, and wildlife
 
 ![An engineer walks and a car drives into the open Nauvis gate, and both come out at Vulcanus](docs/travel.gif)
+
+Everything comes out mirrored, as someone walking through would see it: what goes in on the east side of the ring comes out on the west side of the far one.
 
 - **On foot:** The jump takes about 3 seconds, during which the camera follows the character to the destination. The character then walks five tiles south, clear of the gate. Cancelling the cutscene skips the wait.
 - **Vehicles:** Cars, tanks, and Spidertrons jump once their center enters the ring. This works with a crew, with passengers, with no one aboard, or with a remote driver. Crew, cargo, fuel, ammunition, and equipment grids travel with the vehicle.
@@ -343,9 +346,13 @@ The gate's 14-tile width is split into 4 tiles of side platform, a 2-tile rail l
 - **Single track, bidirectional:** One central lane carries both departures (northbound) and arrivals (southbound). It is simple to connect. However, a train cannot enter while another train is on the receiving gate's track.
 - **Double track, right-hand or left-hand running:** Separate departure and arrival lanes, each two tiles from the center line (4 tiles apart). Travel is one way, so a connection carries trains in one direction at a time; the other lane takes trains when the far gate dials back.
 
+A single-track gate keeps four belt slots beside its rail, so one connection carries a train and four belts at once:
+
+![A single-track gate on Nauvis sends a train and four belts of plates to Vulcanus through one connection](docs/station.gif)
+
 Clicking a station gate, or its station on the map, opens the Stargate window. Renaming the gate renames its station.
 
-Characters, vehicles, and units can still use a station gate. They emerge along the center median on double-track gates, or beside the rail on single-track gates.
+Characters, vehicles, and units can still use a station gate. They emerge along the center median on double-track gates, or beside the rail on single-track gates, on the side opposite to the one they went in on.
 
 ### Cross-planet train schedules
 

@@ -746,7 +746,9 @@ local steps = {
     local car = storage.car
     local p = car.position
     -- B's ring is at y 3; the car's box (1 tile from its centre) arrives clear of the zone's front, 4.5.
-    expect("the car arrives in front of the partner (" .. serpent.line(p) .. ")", math.abs(p.x - 21) < 2 and p.y > 5.4 and p.y < 12, true)
+    -- At the mirror image of where it went in, as someone walking through would see it: in 2.2 tiles
+    -- east of A's centre, out on the west side of B's (21), kept a margin from its side blocks.
+    expect("the car arrives in front of the partner, mirrored (" .. serpent.line(p) .. ")", p.x > 18.2 and p.x < 19.6 and p.y > 5.4 and p.y < 12, true)
     expect("the car faces south", car.orientation, 0.5)
     expect("the car is active again", car.active, true)
     expect("the car keeps its fuel", car.get_item_count("coal"), 7)
@@ -1763,6 +1765,8 @@ local steps = {
   {330, function()
     local w = storage.walkway
     w.walker = w.ws.create_entity({name = "character", position = {-23, 3}, force = "player"})
+    -- One going in west of the rail comes out east of it, mirrored.
+    w.west = w.ws.create_entity({name = "character", position = {-25, 3}, force = "player"})
     w.tank = w.ws.create_entity({name = "tank", position = {-23, 27}, force = "player"})
     w.tank.insert({name = "coal", count = 5})
   end},
@@ -1772,6 +1776,9 @@ local steps = {
     -- Single-track destination centre is (1, 1): rail is at x = 1, walkway at dx = -2.5 -> x = -1.5.
     expect("character arrives off a single-track station's rail and walks south (" .. serpent.line(w.walker.position) .. ")",
       w.walker.surface == w.ws and math.abs(w.walker.position.x - (-1.5)) < 0.3 and w.walker.position.y > 9.5, true)
+    -- Mirrored: in west of the source's rail (2 tiles west of its centre), out east of the destination's.
+    expect("a character going in west of the rail arrives east of it (" .. serpent.line(w.west.position) .. ")",
+      w.west.surface == w.ws and math.abs(w.west.position.x - 3.5) < 0.3 and w.west.position.y > 9.5, true)
     -- Double-track destination centre is (25, 1): rails are at x = 23 and 27, so the centre x = 25 is clear.
     expect("tank arrives between a double-track station's rails and drives south (" .. serpent.line(w.tank.position) .. ")",
       w.tank.surface == w.ws and math.abs(w.tank.position.x - 25) < 0.3 and w.tank.position.y > 9.5, true)
