@@ -61,6 +61,8 @@ export function createBlenderBridge({ THREE, scene, meshes, sun, sky, W, H, half
   function materialId(material) {
     if (!materials.has(material.uuid)) {
       const frost = /^bte-frost-([\d.]+)$/.exec(material.customProgramCacheKey?.() ?? "");
+      // lib/sgn-frost.js leaves its frost on the shader hook: the kind, the map, and the numbers.
+      const sgnFrost = material.onBeforeCompile?.sgnFrost;
       materials.set(material.uuid, {
         id: `m${materials.size}`,
         type: material.type,
@@ -80,6 +82,7 @@ export function createBlenderBridge({ THREE, scene, meshes, sun, sky, W, H, half
         emissiveMap: textureId(material.emissiveMap),
         alphaMap: textureId(material.alphaMap),
         frost: frost ? Number(frost[1]) : null,
+        sgnFrost: sgnFrost ? { kind: sgnFrost.kind, map: textureId(sgnFrost.map), params: sgnFrost.params } : undefined,
         clip: planes(material)
       });
     }

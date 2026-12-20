@@ -1,6 +1,6 @@
 // Keep the placed gate's layout but draw its major shapes at inventory scale.
 import * as THREE from "three";
-import { batteredBox, floor, RING, RING_Z, sector, veilValue } from "../lib/stargate-parts.js";
+import { batteredBox, disc, floor, RING, RING_Z, sector, veilValue } from "../lib/stargate-parts.js";
 
 /** One still of the building's open veil, coloured for an icon's self-lit, opaque surface. */
 export function veilTexture() {
@@ -32,7 +32,8 @@ export function veilTexture() {
   return texture;
 }
 
-export function buildIcon({ veil = true } = {}) {
+// `sunk`: Stargate Network's gate, its ring sunk into the deck (lib/stargate-parts.js, SUNK).
+export function buildIcon({ veil = true, sunk = false } = {}) {
   const root = new THREE.Group();
   const metal = color => new THREE.MeshStandardMaterial({color, metalness: 0.32, roughness: 0.55});
   const graphite = metal(0x252e38), steel = metal(0x8295a3), silver = metal(0xc2cdd1);
@@ -46,7 +47,7 @@ export function buildIcon({ veil = true } = {}) {
   }
   const box = (x,y,z,w,h,d,m) => add(new THREE.BoxGeometry(w,h,d),m,x,y,z);
   const drum = (x,y,z,r,h,m) => add(new THREE.CylinderGeometry(r,r,h,12),m,x,y,z);
-  floor(root, metal(0x697078), {rim: graphite});
+  floor(root, metal(0x697078), {rim: graphite, sunk});
 
   // Mass the capacitor rows into three large cells per bank. Keep the fan,
   // radiator and cryostat as the three identifying shapes on each pylon.
@@ -87,7 +88,7 @@ export function buildIcon({ veil = true } = {}) {
     lock.add(lens);
   }
   if (veil) {
-    add(new THREE.CircleGeometry(RING.inner,64), new THREE.MeshBasicMaterial({map: veilTexture(),
+    add(sunk ? disc(RING.inner, true) : new THREE.CircleGeometry(RING.inner,64), new THREE.MeshBasicMaterial({map: veilTexture(),
       toneMapped: false}), 0,RING.cy,RING_Z+0.37);
     const glow = new THREE.PointLight(0x2fd2ff, 14, 14, 1.4);
     glow.position.set(0, RING.cy, 4.2);

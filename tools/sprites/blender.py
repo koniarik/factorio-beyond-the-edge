@@ -5,9 +5,9 @@
 # Reads <work dir>/scene.json and writes job-<i>.png per pass: straight-alpha sRGB, the size of the
 # WebGL canvas, tone mapped with three.js's ACES curve so the pictures sit beside the WebGL glow
 # layers as the old ones did. Materials are rebuilt from the three.js ones: colour, roughness,
-# metalness, bump, emissive and alpha maps, clipping planes, front-side culling, and lib/frost.js's
-# frost, as shader nodes. Occluded passes draw their occluders as holdouts; the shadow pass catches
-# the sun's shadow alone on a ground plane.
+# metalness, bump, emissive and alpha maps, clipping planes, front-side culling, and the frost of
+# lib/frost.js and lib/sgn-frost.js, as shader nodes. Occluded passes draw their occluders as
+# holdouts; the shadow pass catches the sun's shadow alone on a ground plane.
 import base64
 import json
 import math
@@ -199,6 +199,102 @@ def channel(t, texture_node_, index):
     return s.outputs[index]
 
 
+def sgn_frost(t, f, base, roughness, metalness):
+    """lib/sgn-frost.js frostCode(), node for node and in three.js axes (x east, y up, z south).
+    Returns the frosted base colour, roughness, and metalness, and the snow's height for a bump."""
+    c = f["params"]
+    floor = f["kind"] == "floor"
+    geometry = t.node("ShaderNodeNewGeometry")
+
+    def three(vector):
+        # Blender (x, y, z) is three.js (x, -z, y).
+        s = t.node("ShaderNodeSeparateXYZ")
+        t.link(vector, s.inputs[0])
+        return s.outputs[0], s.outputs[2], t.math("MULTIPLY", s.outputs[1], -1.0)
+
+    def vec(x, y, z):
+        n = t.node("ShaderNodeCombineXYZ")
+        for socket, value in zip(n.inputs, (x, y, z)):
+            if isinstance(value, (int, float)):
+                socket.default_value = value
+            else:
+                t.link(value, socket)
+        return n.outputs[0]
+
+    def turn(vector, m):
+        # A three.js Matrix3's elements are column-major.
+        return vec(*[t.vmath("DOT_PRODUCT", vector, (m[i], m[i + 3], m[i + 6])) for i in range(3)])
+
+    def noise(vector, scale, offset=0.0):
+        scaled = t.vmath("SCALE", vector, scale=scale)
+        # Blender's own gradient noise, one octave, spread as lib/sgn-frost.js frostNoise() is.
+        n = t.node("ShaderNodeTexNoise", noise_dimensions="3D", normalize=True)
+        t.link(t.vmath("ADD", scaled, (offset, offset, offset)) if offset else scaled, n.inputs["Vector"])
+        n.inputs["Scale"].default_value = 1.0
+        n.inputs["Detail"].default_value = 0.0
+        n.inputs["Distortion"].default_value = 0.0
+        return t.math("ADD", t.math("MULTIPLY", t.math("SUBTRACT", n.outputs[0], 0.5), 2.0), 0.5, clamp=True)
+
+    def add(*terms):
+        total = terms[0]
+        for term in terms[1:]:
+            total = t.math("ADD", total, term)
+        return total
+
+    mul = lambda a, b: t.math("MULTIPLY", a, b)
+    px, py, pz = three(geometry.outputs["Position"])
+    nx, ny, nz = three(geometry.outputs["Normal"])
+    p = vec(px, py, pz)
+    pa, pb = turn(p, c["FA"]), turn(p, c["FB"])
+    fine = add(mul(noise(pa, 3.0), 0.5), mul(noise(pb, 8.0), 0.3), mul(noise(pa, 22.0), 0.2))
+    broad = add(mul(noise(pb, 0.9), 0.6), mul(noise(pa, 2.6), 0.4))
+    grain = noise(pb, 40.0)
+    # The map, read a little behind a wall and in place on a level face.
+    qx = t.math("SUBTRACT", px, mul(nx, c["inset"]))
+    qz = t.math("SUBTRACT", pz, mul(nz, c["inset"]))
+    lookup = texture_node(t, f["map"], vec(t.math("ADD", mul(qx, 1 / c["span"]), 0.5), t.math("SUBTRACT", 0.5, mul(qz, 1 / c["span"])), 0.0))
+    lookup.interpolation = "Closest"
+    packed = t.math("ADD", mul(channel(t, lookup, 0), 65280.0), mul(channel(t, lookup, 1), 255.0))
+    below = t.math("SUBTRACT", t.math("ADD", mul(packed, c["range"] / 65535.0), c["base"]), py)
+    drift = channel(t, lookup, 2)
+    up = t.smoothstep(c["up"][0], c["up"][1], ny)
+    side = t.math("SUBTRACT", 1.0, t.smoothstep(0.15, 0.5, t.math("ABSOLUTE", ny)))
+    sheltered = t.smoothstep(0.08, 0.3, below)
+    if floor:
+        wx, wz = c["wind"]
+        along = t.math("ADD", mul(px, wx), mul(pz, wz))
+        across = t.math("ADD", mul(px, -wz), mul(pz, wx))
+        along = t.math("ADD", along, t.math("SUBTRACT", noise(pa, 0.6), 0.5))
+        across = t.math("ADD", across, mul(t.math("SUBTRACT", noise(pb, 0.8), 0.5), 0.5))
+        pw = vec(mul(along, c["stretch"][0]), py, mul(across, c["stretch"][1]))
+        field = add(mul(noise(pw, c["streak"][0]), c["field"][0]), mul(noise(pw, c["streak"][1], 7.0), c["field"][1]), mul(fine, c["field"][2]))
+        depth = add(field, mul(drift, c["drift"]), mul(sheltered, -c["shelter"]), -c["level"])
+        snow = mul(up, t.smoothstep(0.0, c["edge"], depth))
+    else:
+        field = add(mul(fine, c["field"][0]), mul(broad, c["field"][1]))
+        lie = t.math("ADD", mul(up, t.math("SUBTRACT", 1.0, mul(sheltered, c["shelter"]))), mul(mul(drift, c["drift"]), up), clamp=True)
+        depth = t.math("SUBTRACT", field, t.mix(lie, c["bare"], c["level"]))
+        snow = t.smoothstep(0.0, c["edge"], depth)
+    # The crust and its icicles.
+    ph = vec(px, 0.0, pz)
+    s1 = noise(turn(ph, c["FA"]), 7.0)
+    s2 = noise(turn(ph, c["FB"]), 19.0)
+    reach = add(mul(mul(mul(s1, s1), s1), c["icicle"]), mul(s2, 0.08), c["crust"])
+    hang = t.math("DIVIDE", t.math("SUBTRACT", reach, below), mul(reach, 0.3), clamp=True)
+    drape = mul(mul(side, t.math("GREATER_THAN", below, -0.03)), hang)
+    cover = t.math("MAXIMUM", snow, drape)
+    deep = mul(snow, t.smoothstep(0.0, 0.15, depth))
+    patches = t.smoothstep(0.45, 0.75, t.math("ADD", mul(noise(pb, 2.2), 0.65), mul(noise(pa, 7.0), 0.35)))
+    rime = mul(t.math("SUBTRACT", 1.0, cover), t.math("ADD", mul(patches, c["rime"][1]), c["rime"][0]))
+    lum = t.vmath("DOT_PRODUCT", base, (0.3, 0.55, 0.15))
+    cold = t.vmath("MULTIPLY", t.mix(c["chill"], base, vec(lum, lum, lum), "VECTOR"), tuple(c["cold"]))
+    ice = t.vmath("SCALE", t.mix(deep, tuple(c["ice"]), tuple(c["snow"]), "VECTOR"), scale=t.math("ADD", 0.94, mul(grain, 0.12)))
+    base = t.mix(cover, t.mix(rime, cold, tuple(c["rimeColor"]), "VECTOR"), ice, "VECTOR")
+    frosted = t.math("MAXIMUM", cover, rime)
+    height = mul(mul(cover, c["thick"]), add(mul(deep, 0.45), mul(grain, 0.04), 0.55))
+    return base, t.mix(frosted, roughness, c["roughness"]), t.mix(frosted, metalness, 0.0), height
+
+
 def clip_keep(t, planes):
     """1 where every clipping plane keeps the point (three.js clips where n . p + c < 0)."""
     if not planes:
@@ -301,6 +397,11 @@ def lit_material(spec):
         metalness = t.mix(cover, metalness, 0.0)
         emissive = t.vmath("SCALE", emissive, scale=0.0)
 
+    snow_height = None
+    if spec.get("sgnFrost"):
+        base, roughness, metalness, snow_height = sgn_frost(t, spec["sgnFrost"], base, roughness, metalness)
+        emissive = t.vmath("SCALE", emissive, scale=0.0)
+
     bsdf = t.node("ShaderNodeBsdfPrincipled")
     t.link(base, bsdf.inputs["Base Color"])
     t.link(roughness, bsdf.inputs["Roughness"])
@@ -313,6 +414,15 @@ def lit_material(spec):
         bump.inputs["Distance"].default_value = spec["bumpScale"] / PIXELS_PER_TILE
         t.link(channel(t, texture_node(t, spec["bumpMap"], uv), 0), bump.inputs["Height"])
         t.link(bump.outputs["Normal"], bsdf.inputs["Normal"])
+    if snow_height is not None:
+        # The snow's thickness, in tiles, over the material's own bump.
+        relief = t.node("ShaderNodeBump")
+        relief.inputs["Strength"].default_value = 1.0
+        relief.inputs["Distance"].default_value = 1.0
+        t.link(snow_height, relief.inputs["Height"])
+        if spec["bumpMap"]:
+            t.link(bump.outputs["Normal"], relief.inputs["Normal"])
+        t.link(relief.outputs["Normal"], bsdf.inputs["Normal"])
     finish(t, bsdf.outputs[0], keep, spec["side"], alpha)
     return mat
 

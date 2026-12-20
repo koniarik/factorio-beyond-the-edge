@@ -38,16 +38,19 @@ function setBase(root, name) {
       if (mesh.visible) mesh.material = tagged(source, "chevrons");
     } else if (track !== undefined) {
       mesh.visible = (TRACK_LANES[mode] ?? []).includes(track);
-      if (pass === "base" || ramp) mesh.material = tagged(source, pass);
+      // Stargate Network's frozen ramp is frosted like its deck (lib/sgn-frost.js); Stargate's is not.
+      if (pass === "base" || ramp) mesh.material = tagged(ramp && root.userData.frost ? root.userData.frost(source, mesh) : source, pass);
     } else if (source.userData.tag === "veil") {
       mesh.visible = VEILS.includes(name) || name === "opening" || name === "passage" || name === "splash";
       mesh.material = name === "opening" ? root.userData.veil.bakedMaterial : source;
     } else if (source.userData.tag?.startsWith("veil-")) {
       // The cover and forming wave have their own visibility below.
     } else {
+      // Stargate Network's icicles (lib/sgn-frost.js) hang in its frozen pictures alone.
+      if (mesh.userData.frozenOnly) mesh.visible = frozen || ramp;
       const lock = source === root.userData.amber || source === root.userData.sideAmber;
       let material = lock || source === root.userData.lights ? root.userData.darkLamp : source;
-      if (frozen) material = frostMaterial(material, floor ? FLOOR : MACHINE);
+      if (frozen) material = root.userData.frost ? root.userData.frost(material, mesh) : frostMaterial(material, floor ? FLOOR : MACHINE);
       if (top) mesh.material = tagged(material, name, topClip);
       else if (name === "frost" || pass === "base") mesh.material = tagged(material, frozen ? "frost" : "base");
       else if (lamps && source === root.userData.lights) mesh.material = tagged(root.userData.whiteLamp, name, name === "lamps-high" ? topClip : lowClip);
@@ -58,6 +61,20 @@ function setBase(root, name) {
   root.userData.veil.part = VEILS.includes(name) ? name : null;
   root.userData.veil.baked = name === "opening";
   root.userData.veil.depth.visible = VEILS.includes(name);
+}
+
+// The finished gate with every track layout. Both options are Stargate Network's (models/sgn-gate.js):
+// `sunk` sinks the ring into the deck (lib/stargate-parts.js, SUNK), and `frost` (lib/sgn-frost.js
+// sgnFrost) prepares the model and returns the function that frosts a mesh's material in the frozen
+// pictures, in place of lib/frost.js.
+export async function buildGate({ sunk = false, frost = null } = {}) {
+  const root = await build({ state: "complete", tracks: [...TRACK_LANES.single, ...TRACK_LANES.double], sunk });
+  const lamp = root.userData.lights;
+  root.userData.darkLamp = new THREE.MeshStandardMaterial({color: 0x15191c, roughness: 1, metalness: 0, envMapIntensity: 0});
+  root.userData.whiteLamp = new THREE.MeshStandardMaterial({emissive: 0xffffff, emissiveIntensity: lamp.emissiveIntensity, emissiveMap: lamp.emissiveMap});
+  if (frost) root.userData.frost = frost(root);
+  setBase(root, null);
+  return root;
 }
 
 export default {
@@ -145,14 +162,7 @@ export default {
     }
   ],
 
-  async build() {
-    const root = await build({ state: "complete", tracks: [...TRACK_LANES.single, ...TRACK_LANES.double] });
-    const lamp = root.userData.lights;
-    root.userData.darkLamp = new THREE.MeshStandardMaterial({color: 0x15191c, roughness: 1, metalness: 0, envMapIntensity: 0});
-    root.userData.whiteLamp = new THREE.MeshStandardMaterial({emissive: 0xffffff, emissiveIntensity: lamp.emissiveIntensity, emissiveMap: lamp.emissiveMap});
-    setBase(root, null);
-    return root;
-  },
+  build: () => buildGate(),
   setVariant: setBase,
 
   animate(root, t) {

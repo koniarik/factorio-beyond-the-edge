@@ -32,6 +32,8 @@ export const HALF = 7;
 // Floor heights: the border, the basin floor the lanes cross, and the bottom of the trench.
 const GROUND = 0.08;
 const DECK = -0.6;
+// The deck's height, for Stargate Network's effect painters, which cut at it where the ring is sunk.
+export const DECK_HEIGHT = DECK;
 const TRENCH = -2.9;
 // The ring stands this far south of the platform's centre, so its height does not pile up over the
 // back of the building on screen. The low bed under the ring rises to the north rim over the full
@@ -41,7 +43,7 @@ const TRENCH_Z = [RING_Z - 1.25, RING_Z + 2.5];
 const TRENCH_X = 5.75;
 // The ring's inner edge is 3.1 tiles from its axis at deck level, clearing both lanes (to x = +-3).
 export const RING = { cy: 2.8, inner: 4.6, mid: 5.05, outer: 5.5 };
-const RING_DEPTH = 1.0;
+export const RING_DEPTH = 1.0;
 const TOWER = { x: 6.3, width: 1.3, depth: 2.6, top: 4.4 };
 const CLAMPS = 9;
 const CYAN = 0x2fd2ff;
@@ -153,11 +155,18 @@ const inArc = (degrees, [from, to]) => (((degrees - from) % 360) + 360) % 360 <=
 const inAnyArc = (degrees, arcs) => arcs.some((arc) => inArc(degrees, arc));
 const lerp = (a, b, t) => a + (b - a) * Math.min(1, Math.max(0, t));
 
+// Stargate Network's gate (build({sunk: true})): the deck runs on at its own height through the ring
+// and in front of it, over the trench, so the ring's lower arc is sunk below the deck and its opening
+// meets the deck on one straight line, where belts run in (stargate-network/PLAN.md, "Belts Through
+// the Gate"). Set by build only while it builds that model; Stargate's gate keeps its open trench.
+let SUNK = false;
+
 /** The floor height at (x, z): level at the border, sloping into the basin, with the trench under the ring. */
-function floorHeight(x, z, { trench = true } = {}) {
+function floorHeight(x, z, { trench = true, sunk = false } = {}) {
   const edge = HALF - Math.max(Math.abs(x), Math.abs(z));
   const y = lerp(GROUND, DECK, (edge - 0.75) / 1.5);
   if (!trench || Math.abs(x) >= TRENCH_X || z > TRENCH_Z[1]) return y;
+  if ((SUNK || sunk) && z >= RING_Z - RING_DEPTH / 2) return y;
   // Ease into both ends of the long rear slope: a sudden change in its normal reads as a
   // horizontal stripe through the portal. Blend back into the side decks outside the rail lanes.
   const bed = z < TRENCH_Z[0]
@@ -488,7 +497,9 @@ function flanks(root, m, spec) {
       // The short straight entries set the bend direction through the strain reliefs.
       const z = front - 0.05;
       part(root, batteredBox(0.65, 0.28, 0.60, 0.28, 0.40), m.plate, [side * 6.18, 2.45, z]);
-      for (let k = 0; k < 2; k++) {
+      // The sunk ring (SUNK) keeps only the upper hose: the lower one plugged into the ring below the
+      // deck.
+      for (let k = 0; k < (SUNK ? 1 : 2); k++) {
         const x = side * (6.05 + 0.26 * k);
         // Anchor on the ring plate halfway along each gap, clear of the lit V faces.
         const deg = k === 0 ? (50 + 10) / 2 : (-30 - 70) / 2;
@@ -726,7 +737,8 @@ function trench(root, m) {
   for (const x of [-2.8, -1.0, 1.0, 2.8]) {
     part(root, new THREE.BoxGeometry(0.22, 0.28, 2.3), m.castDark, [x, TRENCH + 0.14, RING_Z]);
   }
-  const lipZ = 4.42;
+  // The sill: at the front of the open trench, or right in front of the ring when it is sunk.
+  const lipZ = SUNK ? RING_Z + RING_DEPTH / 2 + 0.24 : 4.42;
   part(root, batteredBox(9.2, 0.48, 9.0, 0.32, 0.28), m.castDark, [0, DECK - 0.08, lipZ]);
   // Grated cable channels run beside the tread plates.
   for (const sx of [-1, 1]) {
@@ -752,7 +764,7 @@ function trench(root, m) {
 
 function capacitorCan(parent, m, x, z, base, height) {
   const r = 0.30;
-  // Squash round cans slightly front-to-back (0.84) like Warp Drive so they don't stretch tall
+  // Squash round cans slightly front-to-back (0.84) like the former Warp Drive so they don't stretch tall
   const round = (g) => g.scale(1, 1, 0.84);
   part(parent, round(new THREE.CylinderGeometry(r + 0.05, r + 0.09, 0.18, 16)), m.castDark, [x, base + 0.09, z]);
   part(parent, round(new THREE.CylinderGeometry(r, r, height, 16)), m.steel, [x, base + height / 2, z]);
@@ -886,9 +898,31 @@ function veil(root) {
     map: texture, transparent: true, depthWrite: false, side: THREE.DoubleSide
   });
   bakedMaterial.userData.tag = "veil";
-  const mesh = part(root, new THREE.CircleGeometry(RING.inner + 0.05, 96), material, [0, RING.cy, VEIL_Z + 0.02]);
+  const mesh = part(root, disc(RING.inner + 0.05), material, [0, RING.cy, VEIL_Z + 0.02]);
   mesh.visible = false;
   root.userData.veil = { canvas, texture, material, bakedMaterial, mesh, depth: veilDepth(root) };
+}
+
+/**
+ * The veil's disc of radius R, centred on the ring. With the ring sunk, it is cut straight along the
+ * deck, which hides the rest, and trimmed to the opening; its UVs stay those of the whole disc
+ * (CircleGeometry's), so the painted canvases line up as before.
+ */
+export function disc(R, sunk = SUNK) {
+  if (!sunk) return new THREE.CircleGeometry(R, 96);
+  // Its edge trimmed to the ring core's inner edge: the core's segments leave thin seams, and a disc
+  // reaching in under the core showed through each of them as a speck on the lip (seen on the
+  // exported sheets). The UVs stay those of the whole disc of radius R.
+  const r = Math.min(R, RING.inner - 0.02);
+  const a = Math.asin(Math.max(-1, Math.min(1, (DECK - RING.cy) / r)));
+  const shape = new THREE.Shape();
+  shape.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+  shape.absarc(0, 0, r, a, Math.PI - a, false);
+  shape.closePath();
+  const geometry = new THREE.ShapeGeometry(shape, 96);
+  const position = geometry.attributes.position, uv = geometry.attributes.uv;
+  for (let i = 0; i < position.count; i++) uv.setXY(i, position.getX(i) / (2 * R) + 0.5, position.getY(i) / (2 * R) + 0.5);
+  return geometry;
 }
 
 // The veil's cover colour, its deep pool, and the back veil's opacity.
@@ -928,7 +962,7 @@ function veilDepth(root) {
     color: VEIL_COVER_COLOR, alphaMap, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false
   });
   material.userData.tag = "veil-depth";
-  const mesh = part(root, new THREE.CircleGeometry(R, 96), material, [0, RING.cy, VEIL_Z + 0.01]);
+  const mesh = part(root, disc(R), material, [0, RING.cy, VEIL_Z + 0.01]);
   mesh.visible = false;
   mesh.userData.canvas = canvas;
   return mesh;
@@ -1412,7 +1446,7 @@ function ruin(root, m) {
 }
 
 // How far parts lean in towards the centre line per tile of height, as a fraction of their distance from it.
-const LEAN = 0.0055;
+export const LEAN = 0.0055;
 
 /**
  * Fakes the slight perspective of vanilla building renders, which an orthographic camera lacks:
@@ -1446,13 +1480,26 @@ function lean(root) {
  * Builds the gate in `state` ("site", "stage1" to "stage5", or "complete"). `tracks` lists the lanes
  * (x offsets) to lay station-mode track along, each tagged with its lane (laneTrack()).
  */
-export async function build({ state = "complete", tracks: lanes = null } = {}) {
+export async function build({ sunk = false, ...options } = {}) {
+  // Set only once the materials are loaded and reset after, so neither a build awaiting them nor the
+  // models that call floor() or the icon builders directly (stargate-icon.js and the map sprites,
+  // later in the same page) ever see it.
+  const lit = await materials();
+  SUNK = sunk;
+  try {
+    return buildModel(options, lit);
+  } finally {
+    SUNK = false;
+  }
+}
+
+// Synchronous, so no other build can run while SUNK is set for this one.
+function buildModel({ state = "complete", tracks: lanes = null } = {}, lit) {
   const spec = STATES[state];
   if (!spec) throw new Error(`unknown Stargate state ${state}`);
   const root = new THREE.Group();
   const finished = state === "complete";
   const ruined = state === "ruin";
-  const lit = await materials();
   // Unfinished, the lamps are dark and export no glow layer.
   const m = finished ? lit : { ...lit, glow: lit.rubber, amber: lit.rubber, sideAmber: lit.rubber };
   floor(root, ruined ? m.charred : m.concrete, { ruin: ruined, rim: m.plate });
