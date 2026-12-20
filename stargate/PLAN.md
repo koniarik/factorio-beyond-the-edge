@@ -6,6 +6,8 @@ The **Asked** column counts players who asked for an item after the 0.1 launch, 
 
 Lore framing for the restrictions below: the engineer did not copy the show's gate. He built his own from references found in Fulgoran ruins, and the Fulgorans were not the original builders either. That is why the first gates follow the old limits, and why late research can lift them.
 
+The show-accurate redesign (dialing, a DHD, chevrons, the kawoosh, one-way travel, and the 38-minute limit) continues as a separate mod, Stargate Network: see [`../stargate-network/PLAN.md`](../stargate-network/PLAN.md). Its plan answers sections 2 to 5 below differently (for example, the 38-minute limit makes the gate explode there, and the rules are always on rather than a lore mode). `bte-stargate` stays on its 0.1 line, so those sections remain only as the record of what players asked for.
+
 ---
 
 ## 1. Fixes and Quick Wins
