@@ -483,6 +483,20 @@ def check_graphics(t):
         t.check("the heat store's capacity and top", (buffer.get("specific_heat"), buffer.get("max_temperature")), ("1.4GJ", 1000))
         t.check("it burns nothing", store.get("energy_source", {}).get("type"), "void")
         t.check("one patch for each port", len(store.get("heat_connection_patches_connected", [])), 12)
+    if gate:
+        resist = {r["type"]: r.get("percent") for r in gate.get("resistances", [])}
+        t.check("lightning never harms a gate", resist.get("electric"), 100)
+    bolt = t.prototype("lightning-attractor", "bte-sgn-lightning")
+    if bolt:
+        # It keeps all of each strike (1 GJ) for the gate's bank, which takes it (scripts/gate.lua,
+        # Gate.update_lightning), and draws the bolt onto the top chevron from 12 tiles behind the centre.
+        t.check("the gate's attractor keeps the whole strike", (bolt.get("efficiency"), bolt["energy_source"].get("drain")), (1, "0J"))
+        t.check("its buffer holds ten strikes", bolt["energy_source"].get("buffer_capacity"), "10000MJ")
+        t.check("it gives nothing to an electric network", bolt["energy_source"].get("output_flow_limit"), "0W")
+        t.check("it makes no sound", bolt.get("working_sound"), None)
+        t.check("the bolt lands on the top chevron", bolt.get("lightning_strike_offset"), [0, 7.3])
+        t.check("the attractor collides with nothing", bolt.get("collision_mask", {}).get("layers"), {})
+        t.check("the attractor is hidden", bolt.get("hidden"), True)
     heat = t.prototype("sprite", "bte-sgn-gate-heat")
     if heat:
         # Drawn as the game draws a heated pipe: tinted, with a copy as light; then the glyphs again.

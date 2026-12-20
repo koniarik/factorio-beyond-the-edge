@@ -23,6 +23,7 @@ Date: 2026-12-19
     - Each gate has two circuit units by its front: the gate's own, with a Control post for its circuit input and a Status post for its outputs, and a radio, whose Transmit and Receive posts pass signals through an open wormhole both ways, through a closed iris too.
     - A gate with the Primary signal on its circuit input is its planet's primary gate, so a planet with several gates picks which one receives.
     - Belts go through the gate: six belt slots across its front, each set up by the player's belt to send or receive at that belt's speed. While a connection is open, the dialing gate's sending slots feed the far gate's receiving slots. The belts back up while the gate is closed or an iris is shut. Station mode's rails take some slots.
+    - A gate catches lightning near it, drawn to its top chevron, as a lightning collector does. Each strike adds its whole 1 GJ to the gate's capacitor bank, and the gate takes no electric damage.
     - Travel is one way: only the dialing gate sends, through the front of its ring. Whatever enters the receiving gate is destroyed. Both gates show their veils.
   Changes:
     - Removed the electric arcs: a gate no longer sparks while charging, dialing, or opening.

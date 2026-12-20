@@ -500,6 +500,10 @@ local function remove_companions(record)
     record.heat_store.destroy()
   end
   record.heat_store, record.heat_tick = nil, nil
+  if record.lightning and record.lightning.valid then
+    record.lightning.destroy()
+  end
+  record.lightning = nil
   -- An empty fitting site goes with its gate; one holding materials stays, an ordinary chest, so they
   -- are not lost.
   if record.iris_site and record.iris_site.valid and record.iris_site.get_inventory(defines.inventory.chest).is_empty() then
@@ -724,6 +728,53 @@ function Gate.collect()
       collect(id, record, active)
     else
       active[id] = nil
+    end
+  end
+end
+
+-- Lightning (prototypes/lightning.lua): a hidden attractor takes the strikes near the gate and keeps
+-- all of each one, 1 GJ from Space Age's lightning. It stands LIGHTNING_BACK tiles behind the gate's
+-- centre, so the bolt's ground sparks fall behind the gate, and the prototype's strike offset draws the
+-- bolt down onto the top chevron. It is on no electric network: every UPDATE_TICKS this moves what it
+-- caught into the capacitor bank, up to full; a full or frozen bank takes nothing and the rest is lost. Placed
+-- on demand on every planet, so gates from older versions get one, and any planet with lightning works.
+local LIGHTNING = "bte-sgn-lightning"
+local LIGHTNING_BACK = 12
+local function attractor(record)
+  local unit = record.lightning
+  if not (unit and unit.valid) then
+    local gate = record.entity
+    local c = center(record)
+    unit = gate.surface.create_entity({name = LIGHTNING, position = {c.x, c.y - LIGHTNING_BACK},
+      force = gate.force, create_build_effect_smoke = false})
+    if not unit then
+      return nil
+    end
+    unit.destructible = false
+    record.lightning = unit
+  end
+  return unit
+end
+
+function Gate.update_lightning()
+  for id, record in pairs(storage.gates or {}) do
+    if record.entity.valid then
+      local unit = attractor(record)
+      local caught = unit and unit.energy or 0
+      if caught > 0 then
+        unit.energy = 0
+        local store = bank(record)
+        -- A bank in direct mode is full (PowerBank.enter_direct). A frozen gate does not charge, from
+        -- lightning or the grid (collect).
+        if not store.direct and not record.frozen then
+          local cap = capacity()
+          store.charge = math.min(cap, (store.charge or 0) + caught)
+          -- An idle gate's charge decays analytically from decay_from (sync_decay, already run by bank).
+          if not active_gates()[id] then
+            store.decay_from = game.tick
+          end
+        end
+      end
     end
   end
 end

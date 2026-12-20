@@ -185,6 +185,18 @@ The engine behaviour it relies on is in [`docs/dev/factorio-runtime.md`](../../d
 
 Its markers are `STARGATE_AUTOMATION_TEST_PASS` and `STARGATE_AUTOMATION_TEST_FAIL`.
 
+## Lightning test
+
+The runner then runs `stargate-network/tests/mods/bte-stargate-network-lightning-test`, for 600 ticks, on Fulgora with its storms turned off (`lightnings_per_chunk_per_tick` 0), so that only the strikes it calls with `execute_lightning` fall. `execute_lightning` needs a surface with a lightning generator, which only a planet with `lightning_properties` has. It checks:
+
+- that the gate gets one attractor, 12 tiles behind its centre, which cannot be destroyed;
+- that a strike called on a small electric pole beside the gate goes to the attractor: the pole (100 health) stands unharmed, and the gate takes no damage. A probe without the attractor saw the same strike destroy the pole;
+- that the attractor's buffer is emptied and the bank gains the whole 1 GJ, within the leak, although a substation's supply area covers the attractor and a consumer on it takes any power offered. Before the attractor's `output_flow_limit` was 0, that network took the strike within a tick;
+- that a strike on the gate's front edge, 18 tiles from the attractor, is caught too, and fills a bank 0.4 GJ short of full to its capacity and no further;
+- that the attractor is destroyed with its gate.
+
+Its markers are `STARGATE_LIGHTNING_TEST_PASS` and `STARGATE_LIGHTNING_TEST_FAIL`.
+
 ## Address test
 
 The runner runs `stargate-network/tests/mods/bte-stargate-network-address-test` with the three test planets, for 600 ticks. It checks:

@@ -25,6 +25,7 @@ SCENES=(
   "build|4000|360|25|80|1|Building a gate (timelapse)|"
   "freeze|5000|400|20|80|1|Aquilo - a frozen gate warmed through its ports|"
   "heat|900|400|20|80|1|Nauvis at night - a gate heated from cold to 1,000 °C|"
+  "lightning|260|360|30|80|1|Fulgora at night - lightning charges a gate|"
 )
 WANTED=("$@")
 # Whether GIF $1 is to be made: every one when no names were given.

@@ -75,7 +75,7 @@ When all slots are full, the site consumes the materials and becomes an **Assemb
 | --- | --- | --- | --- |
 | **Dimensions** | 14×14 (2×2 rail grid) | 14×14 (2×2 rail grid) | 14×14 (2×2 rail grid) |
 | **Health** | 3,000 | 5,000 | 20,000 |
-| **Resistances** | 100% impact, 80% fire, 50% acid | 100% impact, 80% fire, 50% acid | 100% impact, 80% fire, 50% acid |
+| **Resistances** | 100% impact, 100% electric, 80% fire, 50% acid | 100% impact, 100% electric, 80% fire, 50% acid | 100% impact, 100% electric, 80% fire, 50% acid |
 | **Placement** | Planetary surfaces (gravity ≥ 0.1 m/s²) | Automatic (60 s assembly) | Permanent (not minable or blueprintable) |
 | **Heat** | Accepts materials while cold | Continues assembly while cold | 12 heat ports; on Aquilo warm at 30 °C (one reactor: 10 minutes) |
 | **Power bank** | None | None | 10 GJ capacitor (1 GW active upkeep) |
@@ -317,6 +317,18 @@ Accumulators on the grid still discharge into an open gate if generators fall be
 Status lights are cyan in normal operation. They turn yellow during activation and veil formation, and back to cyan once the gate is open. They turn red while charging, or when an open gate receives less than **1 GW**. A closed gate with no power reaching it (off the grid, or on a network with no generation) stays unlit.
 
 Formulas, decay curves, and sharing charts: [Power bank mechanics](../docs/power.md). That page describes Stargate's one-second activation; here the same 80 % is spread over the dial.
+
+### Lightning
+
+A finished gate catches lightning, as a lightning collector does. In the Stargate shows a gate takes in electrical energy, and one was once dialed on the power of a lightning bolt.
+
+- **Strikes:** a strike that falls near the gate is drawn to its top chevron. It spares the buildings around the gate, and the gate itself takes no electric damage.
+- **Charge:** each strike adds its whole 1 GJ to the capacitor bank, a tenth of its 10 GJ. Ten strikes fill an empty bank. A full bank takes no more.
+- **Off the grid:** lightning charges a gate with no power connection too. That charge leaks at the usual 0.5 % a second.
+
+Lightning comes only on planets that have it, such as Fulgora in a storm. It does not replace the grid: an open gate needs 1 GW without a break.
+
+![A gate on Fulgora at night: two strikes, one beside it and one on its front, are drawn to its top chevron](docs/lightning.gif)
 
 ## Train station mode
 

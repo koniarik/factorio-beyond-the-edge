@@ -103,7 +103,7 @@ Run the relevant validation suites after changes, and run `git diff --check` bef
 ```sh
 ./tests/run-prototype-tests.sh          # resolved data.raw and locale for vanilla and each mod alone
 ./stargate/tests/run-runtime-tests.sh   # Stargate runtime suite (STARGATE_TEST_PASS / STARGATE_TEST_FAIL)
-./stargate-network/tests/run-runtime-tests.sh # Stargate Network runtime suites (STARGATE_TEST_*, STARGATE_ADDRESS_TEST_*, STARGATE_DIALING_TEST_*, STARGATE_OVERLOAD_TEST_*, STARGATE_KAWOOSH_TEST_*, STARGATE_IRIS_TEST_*, STARGATE_BELT_TEST_*, STARGATE_AUTOMATION_TEST_*; Space Age only)
+./stargate-network/tests/run-runtime-tests.sh # Stargate Network runtime suites (STARGATE_TEST_*, STARGATE_ADDRESS_TEST_*, STARGATE_DIALING_TEST_*, STARGATE_OVERLOAD_TEST_*, STARGATE_KAWOOSH_TEST_*, STARGATE_IRIS_TEST_*, STARGATE_BELT_TEST_*, STARGATE_AUTOMATION_TEST_*, STARGATE_LIGHTNING_TEST_*; Space Age only)
 ./stargate/tests/run-ltn-tests.sh       # after changes to scripts/ltn.lua, routes.lua, or railway.lua
 ./stargate/tests/run-cybersyn-tests.sh  # after changes to scripts/cybersyn.lua, routes.lua, or railway.lua
 ```

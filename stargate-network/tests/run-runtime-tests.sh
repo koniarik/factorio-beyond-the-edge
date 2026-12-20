@@ -89,4 +89,10 @@ if ! grep -q 'STARGATE_AUTOMATION_TEST_PASS: a circuit timeout, robots kept out 
   printf 'Stargate Network automation test did not emit its pass marker\n' >&2
   exit 1
 fi
+# Lightning: strikes near a gate go to its hidden attractor and charge its bank.
+"$RUN" run 600 "$PACKAGE" "$ROOT_DIR/tests/mods/bte-stargate-network-lightning-test" | tee "$TEST_ROOT/lightning.log"
+if ! grep -q 'STARGATE_LIGHTNING_TEST_PASS: strikes caught beside and on the gate, no damage, the bank charged, a full bank, and removal' "$TEST_ROOT/lightning.log"; then
+  printf 'Stargate Network lightning test did not emit its pass marker\n' >&2
+  exit 1
+fi
 printf 'STARGATE_TEST_PASS: all runtime tests\n'

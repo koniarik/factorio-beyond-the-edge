@@ -110,6 +110,8 @@ local function building(properties)
   properties.impact_category = "stone"
   properties.resistances = {
     {type = "impact", percent = 100},
+    -- A gate takes in electrical energy (scripts/gate.lua, Gate.update_lightning): lightning never harms it.
+    {type = "electric", percent = 100},
     {type = "fire", percent = 80},
     {type = "acid", percent = 50}
   }

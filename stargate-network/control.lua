@@ -26,7 +26,8 @@ local COMPANIONS = {
   "bte-sgn-rail", "bte-sgn-rail-hidden", "bte-sgn-station",
   "bte-sgn-exit-signal", "bte-sgn-entry-signal", "bte-sgn-entry-control",
   "bte-sgn-tug", "bte-sgn-output", "bte-sgn-iris-site", "bte-sgn-heat-store",
-  "bte-sgn-radio-transmit", "bte-sgn-radio-receive"
+  "bte-sgn-radio-transmit", "bte-sgn-radio-receive", "bte-sgn-gate-control", "bte-sgn-gate-status",
+  "bte-sgn-lightning"
 }
 -- The belt slots' hidden runs and linked belts, one pair for every belt tier (prototypes/belts.lua).
 for name in pairs(prototypes.get_entity_filtered({{filter = "type", type = {"transport-belt", "linked-belt"}}})) do
@@ -174,6 +175,7 @@ script.on_nth_tick(UPDATE_TICKS, function()
   Dhd.update()
   Belts.maintain()
   Gate.update_glow()
+  Gate.update_lightning()
   Radio.maintain()
   Gui.update()
 end)
@@ -263,7 +265,8 @@ if script.active_mods["bte-stargate-network-runtime-test"] or script.active_mods
     or script.active_mods["bte-stargate-network-kawoosh-test"]
     or script.active_mods["bte-stargate-network-iris-test"]
     or script.active_mods["bte-stargate-network-belt-test"]
-    or script.active_mods["bte-stargate-network-automation-test"] or (function()
+    or script.active_mods["bte-stargate-network-automation-test"]
+    or script.active_mods["bte-stargate-network-lightning-test"] or (function()
       -- The film scenes (tests/films/), one helper mod each.
       for name in pairs(script.active_mods) do
         if name:find("^bte%-stargate%-network%-film%-") then
