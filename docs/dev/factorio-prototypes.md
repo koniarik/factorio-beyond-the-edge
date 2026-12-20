@@ -56,10 +56,7 @@ The dump is written to `~/Library/Application Support/factorio/script-output/dat
 
 ## Mod-Specific Prototype Constraints
 
-- **Space Lab:** Load science-pack surface overrides through `data-final-fixes.lua` so they run after other data-stage changes, and mutate existing vanilla recipes rather than adding duplicates. Each growth recipe owns one of the four `crafting_machine_tint` channels, so a new growth recipe needs a free channel ([`spacelab/docs/growth-facility.md`](../../spacelab/docs/growth-facility.md)).
-- **Warp Drive:** State overlay frame counts are duplicated in `warp-drive/prototypes/entities.lua` and `warp-drive/scripts/visuals.lua`, and the circuit wire points follow the 3D model's terminal. Change them together ([`warp-drive/docs/architecture.md`](../../warp-drive/docs/architecture.md)).
 - **Stargate:** The construction bills (Space Age and base game) are written only in `stargate/prototypes/construction.lua` (mirrored by `stargate/README.md` and `stargate/tests/prototypes.py`). `data.lua` publishes the chosen bill as the `bte-stargate-construction-bill` mod-data so other mods can replace it, and `data-final-fixes.lua` rounds every amount up to whole stacks so a delivery cannot overshoot. The gate's 14x14 footprint is offset so its centre is its position plus `(1, 1)` (`CENTER`), and every sprite shift follows the boxes. The complete body and ramp draw under the back veil and travellers; only the upper arch and front veil draw above travellers. Each lamp belongs to one neutral glow mask tinted cyan or red. Power figures live in the `bte-stargate-power` mod-data ([`stargate/docs/architecture.md`](../../stargate/docs/architecture.md), [`docs/power.md`](../power.md)).
-- **Round geometry foreshortening:** Round parts of the Growth Facility and Warp Drive are squashed front to back by `ROUND_DEPTH = 0.78`; see [`docs/dev/generated-assets.md`](generated-assets.md#round-geometry-foreshortening).
 
 ## Sound Prototypes
 
@@ -76,3 +73,12 @@ Found while adding Stargate Network's belt slots (December 2026, 2.1.25, prototy
 - Every belt type (`transport-belt`, `underground-belt`, `splitter`, `linked-belt`, and the rest) must collide with the others. A `linked-belt` copy given an empty `collision_mask` fails to load: "collision_mask must collide with entity prototype transport-belt". Keep the copied belt's mask, and place the copy by script (`create_entity` does not check collisions) where a building would otherwise block it.
 - A `linked-belt` copy can take a transport belt's `speed` and `belt_animation_set`, so it runs and looks like that tier. Its `structure` sprites accept `__core__/graphics/empty.png` (size 1) for each direction, which leaves only the belt drawn.
 - Space Age gives every transport belt `heating_energy` (10 kW), and a deep copy keeps it. On Aquilo a copy placed where no heat pipe reaches, such as inside a building's footprint, freezes and stops its items. Set `heating_energy = nil` on such copies (seen in the prototype data; `space-age/base-data-updates.lua`).
+
+## A Hidden Reactor as a Heat Store
+
+Found while giving Stargate Network's gate heat ports (December 2026, 2.1.25, headless probes on Aquilo):
+
+- A `reactor` prototype takes `energy_source = {type = "void"}`: it burns nothing, and adds only its `consumption` (set to 1 W) as heat. Its `heat_buffer.connections` can sit anywhere on its edge, and heat pipes connect only there, as to a nuclear reactor.
+- Its `heating_radius` heats entities beside it on a planet that needs heating, as any heat source does. It also heated a building whose footprint it lay inside, so a heat source placed inside a building keeps that building warm.
+- The vanilla reactor's `connection_patches_*` are a `sheet` of 12 variations, three a side in the order north, east, south, west. `heat_connection_patches_*` are a sheet with two `layers` (the glow, and its light), so cutting one variation out means cutting each layer.
+- With a fuelled nuclear reactor joined to such a store by one heat pipe, the reactor and pipe warmed with it (10 MJ and 1 MJ a degree), so a warm-up time measured at the store includes them.
