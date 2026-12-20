@@ -14,7 +14,10 @@ import { batteredBox } from "./stargate-parts.js";
 
 // In tiles from the gate's centre (x east, z south). Kept in step with scripts/radio.lua: SIDE_X, and
 // its ends at CENTER_Z - END and CENTER_Z + END.
-export const SIDE_X = 6.5, CENTER_Z = 4.9, END = 0.68;
+// Half a tile further forward than first drawn: its back end met the connection stub of the side's
+// front heat port (prototypes/entities.lua, at 3.5 south of the centre) on a heated gate (marked on
+// game screenshots), and the console's hoses pass behind it (lib/stargate-parts.js).
+export const SIDE_X = 6.5, CENTER_Z = 5.4, END = 0.68;
 const RED = 0xc8281e, GREEN = 0x2fa83a;
 
 function insulator(colour) {

@@ -69,6 +69,18 @@ local function pictures(surface)
   return drawn, stretched
 end
 
+-- The frost a gate draws over its slots' belts on `surface`: how many, and how many show.
+local function frost(surface)
+  local drawn, shown = 0, 0
+  for _, object in pairs(rendering.get_all_objects("bte-stargate-network")) do
+    if object.type == "sprite" and object.surface == surface and object.sprite:find("^bte%-sgn%-belt%-frozen%-") then
+      drawn = drawn + 1
+      shown = shown + (object.visible and 1 or 0)
+    end
+  end
+  return drawn, shown
+end
+
 local function revive(surface)
   for _, ghost in pairs(surface.find_entities_filtered({name = "entity-ghost"})) do
     ghost.revive({raise_revive = true})
@@ -217,7 +229,39 @@ local steps = {
   {40, function()
     local k = storage.b
     expect("its ghost removed, the slot is cleared", slot(k.b, 1), {})
-    log("STARGATE_BELT_TEST_PASS: slots from belts, tiers, backing up, linking, the kawoosh, the iris, mining, and rails")
+    -- Frost: a gate on Aquilo, cold, with a belt at its first slot.
+    storage.phase = "frost"
+    local aquilo = game.planets.aquilo.create_surface()
+    aquilo.request_to_generate_chunks({0, 16}, 3)
+    aquilo.force_generate_chunk_requests()
+    local tiles = {}
+    for x = -20, 20 do for y = -16, 36 do tiles[#tiles + 1] = {name = "refined-concrete", position = {x, y}} end end
+    aquilo.set_tiles(tiles)
+    for _, entity in pairs(aquilo.find_entities_filtered({area = {{-20, -16}, {20, 36}}})) do
+      if entity.valid and entity.type ~= "character" then entity.destroy() end
+    end
+    storage.aquilo = aquilo
+    storage.cold = aquilo.create_entity({name = GATE, position = {0, 0}, force = "player", raise_built = true})
+    line(aquilo, "fast-transport-belt", SLOT_X[1], N)
+  end},
+  {60, function()
+    expect("the cold gate on Aquilo is frozen", test("state", storage.cold.unit_number).frozen, true)
+    expect("its slot is set up", slot(storage.cold, 1)[1], "send")
+    local drawn, shown = frost(storage.aquilo)
+    expect("frost is drawn over each of the slot's four tiles", drawn, 4)
+    expect("and shows while the gate is frozen", shown, 4)
+    for _, store in pairs(storage.aquilo.find_entities_filtered({name = "bte-sgn-heat-store"})) do
+      store.temperature = 100
+    end
+  end},
+  {1, function()
+    local drawn, shown = frost(storage.aquilo)
+    expect("the frost stays drawn", drawn, 4)
+    expect("but no longer shows once the gate is warm", shown, 0)
+    log("STARGATE_BELT_TEST_PASS: slots from belts, tiers, backing up, linking, the kawoosh, the iris, mining, rails, and frost")
+  end, ready = function()
+    local _, shown = frost(storage.aquilo)
+    return test("state", storage.cold.unit_number).frozen == false and shown == 0
   end},
 }
 

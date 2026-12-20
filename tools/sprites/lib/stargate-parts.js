@@ -520,7 +520,11 @@ function flanks(root, m, spec) {
         const at = (dx, y, depth) => [side * dx, y, depth];
         // Fan out in front of the cradle first. Only turn back toward the ring
         // once inside the casing's curved edge, above the sloping concrete bed.
-        const bend = k === 0 ? [at(6.11,3.23,z+0.46), at(6.10,4.67,z+0.31), at(5.87,5.32,z+0.09), at(5.30,5.52,z-0.18)]
+        // Into the ring's edge (EDGE_HOSES) the upper hose rises past the socket and arcs over into it:
+        // the face socket's last two points made it climb past the socket's line and fall back in an S
+        // (marked on game screenshots).
+        const bend = k === 0 && EDGE_HOSES ? [at(6.11,3.23,z+0.46), at(6.10,4.67,z+0.31), at(5.98,5.62,z+0.06), at(5.62,6.36,z-0.32)]
+          : k === 0 ? [at(6.11,3.23,z+0.46), at(6.10,4.67,z+0.31), at(5.87,5.32,z+0.09), at(5.30,5.52,z-0.18)]
           : [at(6.12,2.00,z+0.56), at(5.75,1.22,z+0.57), at(5.22,0.55,z+0.48),
              at(4.59,-0.20,z+0.39), at(3.96,-0.87,z+0.18)];
         const points = [[x,2.45,z+0.07],[x,2.45,z+0.37],...bend,
@@ -739,12 +743,28 @@ function finishDeck(root, m) {
   }
   // Corner bollards with status beacons
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    // Stargate Network's front corners hold its console, its buffer rack, and its circuit units
+    // (lib/sgn-radio.js), into which the front bollards cut (marked on game screenshots).
+    if (SUNK && sz > 0) continue;
     const inset = 0.66;
     const x = sx * (HALF - inset), z = sz * (HALF - inset);
     part(root, batteredBox(0.66, 0.66, 0.48, 0.48, 0.26), m.castDark, [x, GROUND + 0.13, z]);
     part(root, new THREE.BoxGeometry(0.50, 0.04, 0.50), m.steel, [x, GROUND + 0.27, z]);
     part(root, new THREE.BoxGeometry(0.30, 0.06, 0.30), m.glow, [x, GROUND + 0.31, z]);
   }
+}
+
+// A slab laid on the floor (floorHeight), `lift` above it: on Stargate Network's sunk deck the front
+// details reach the slope up to the kerb, where flat slabs sank into it (marked on game screenshots).
+function draped(root, w, h, d, material, x, z, lift) {
+  const geometry = new THREE.BoxGeometry(w, h, d, Math.max(1, Math.ceil(w / 0.125)), 1, Math.max(1, Math.ceil(d / 0.125)));
+  const position = geometry.attributes.position;
+  for (let i = 0; i < position.count; i++) {
+    const px = position.getX(i) + x, pz = position.getZ(i) + z;
+    position.setXYZ(i, px, position.getY(i) + floorHeight(px, pz) + lift + h / 2, pz);
+  }
+  geometry.computeVertexNormals();
+  return part(root, geometry, material);
 }
 
 function trench(root, m) {
@@ -759,6 +779,15 @@ function trench(root, m) {
   part(root, batteredBox(9.2, 0.48, 9.0, 0.32, 0.28), m.castDark, [0, DECK - 0.08, lipZ]);
   // Grated cable channels run beside the tread plates.
   for (const sx of [-1, 1]) {
+    if (SUNK) {
+      // Laid on the deck, up its slope to the kerb (draped()); each sits as high above it as above
+      // the flat deck below.
+      draped(root, 1.35, 0.05, 2.4, m.tread, sx * 3.85, 5.2, 0.015);
+      draped(root, 0.34, 0.06, 2.2, m.castDark, sx * 3.35, 5.2, 0.0);
+      draped(root, 0.12, 0.04, 2.05, m.glow, sx * 3.35, 5.2, 0.04);
+      draped(root, 0.28, 0.05, 2.08, m.grating, sx * 3.35, 5.2, 0.045);
+      continue;
+    }
     part(root, new THREE.BoxGeometry(1.35, 0.05, 2.4), m.tread, [sx * 3.85, DECK + 0.04, 5.2]);
     // Recessed glowing bus trench from front/side gear into the ring pit
     part(root, new THREE.BoxGeometry(0.34, 0.06, 2.2), m.castDark, [sx * 3.35, DECK + 0.03, 5.2]);
@@ -773,6 +802,11 @@ function trench(root, m) {
   }
   // Flush steel deck hatches in the center embarkation apron
   for (const x of [-1.6, 1.6]) {
+    if (SUNK) {
+      draped(root, 0.95, 0.04, 0.75, m.plate, x, 5.4, 0.0);
+      draped(root, 0.82, 0.05, 0.62, m.grating, x, 5.4, 0.005);
+      continue;
+    }
     const y = floorHeight(x, 5.4);
     part(root, new THREE.BoxGeometry(0.95, 0.04, 0.75), m.plate, [x, y + 0.02, 5.4]);
     part(root, new THREE.BoxGeometry(0.82, 0.05, 0.62), m.grating, [x, y + 0.03, 5.4]);
@@ -873,6 +907,17 @@ function banksAndConsole(root, m, spec) {
   part(root, new THREE.BoxGeometry(0.38, 0.04, trayLen - 0.06), m.grating, [cx, GROUND + 0.13, (cz - 0.5 + RING_Z + 1.38) / 2]);
   if (!spec.towers) return;
   for (const dx of [-0.12, 0.12]) {
+    if (EDGE_HOSES) {
+      // Over the flank's cradle (flanks(), its top 0.6 high), not through its corner, into a socket on
+      // the flank's face above it, and behind the circuit unit (lib/sgn-radio.js), which stands on the
+      // edge column from 4.5 tiles south (marked on game screenshots).
+      const x = -6.15 + dx;
+      tube(root, [[cx + dx, GROUND + 0.35, cz - 0.48], [cx + dx - 0.2, GROUND + 0.4, RING_Z + 2.7], [x + 0.12, 0.88, RING_Z + 2.1],
+        [x, 0.95, RING_Z + 1.72], [x, 0.95, RING_Z + 1.42]], 0.05, m.rubber, 24);
+      const socket = part(root, new THREE.CylinderGeometry(0.075, 0.075, 0.08, 12), m.castDark, [x, 0.95, RING_Z + 1.42]);
+      socket.rotation.x = Math.PI / 2;
+      continue;
+    }
     tube(root, [[cx + dx, GROUND + 0.35, cz - 0.48], [cx + dx - 0.25, GROUND + 0.22, RING_Z + 2.1], [-6.15, 0.95, RING_Z + 1.38]], 0.05, m.rubber, 16);
   }
 }

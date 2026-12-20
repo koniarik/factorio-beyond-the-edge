@@ -74,6 +74,37 @@ local function belt_animation(belt, way)
   }
 end
 
+-- The belt's frost on Aquilo (Space Age's belt_animation_set.frozen_patch, one cell per direction in the
+-- animation set's direction order), drawn over each tile of a slot while its gate is frozen: the
+-- hidden runs never freeze themselves (hide(), heating_energy), and without it a frozen gate's slots
+-- showed bare, moving belt (seen in game screenshots).
+local function belt_frost(belt, way)
+  local set = belt.belt_animation_set
+  local patch = set and set.frozen_patch
+  if not (patch and patch.filename and (patch.size or patch.width)) then
+    return nil
+  end
+  local width, height = patch.width or patch.size, patch.height or patch.size
+  if type(patch.size) == "table" then
+    width, height = patch.size[1], patch.size[2]
+  end
+  -- Cell index - 1 in a sheet of line_length cells a row (Space Age's: one a row).
+  local index = set[way .. "_index"] or (way == "north" and 3 or 4)
+  local line_length = patch.line_length or 1
+  return {
+    type = "sprite",
+    name = "bte-sgn-belt-frozen-" .. way .. "-" .. belt.name,
+    filename = patch.filename,
+    width = width,
+    height = height,
+    scale = patch.scale,
+    shift = patch.shift,
+    x = ((index - 1) % line_length) * width,
+    y = math.floor((index - 1) / line_length) * height,
+    priority = "extra-high"
+  }
+end
+
 local base_link = data.raw["linked-belt"]["linked-belt"]
 local new = {}
 for _, belt in ipairs(tiers) do
@@ -90,6 +121,7 @@ for _, belt in ipairs(tiers) do
   new[#new + 1] = link
   for _, way in pairs({"north", "south"}) do
     new[#new + 1] = belt_animation(belt, way)
+    new[#new + 1] = belt_frost(belt, way)
   end
 end
 data:extend(new)

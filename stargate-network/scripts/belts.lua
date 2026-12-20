@@ -9,8 +9,9 @@
 -- on the far gate, across surfaces; otherwise the belts back up.
 --
 -- record.belts[slot] = {send = true or false, tier = the player's belt tier, run = {entities, edge
--- first}, link = the linked belt, fx = the belt drawn over the gate's floor, belt = the player's belt
--- that set it up, direction = that belt's direction then}. storage.belt_gates lists the gates with a
+-- first}, link = the linked belt, fx = the belt drawn over the gate's floor (its frost included),
+-- frost = the frost alone, frozen = whether it shows, belt = the player's belt that set it up,
+-- direction = that belt's direction then}. storage.belt_gates lists the gates with a
 -- slot, for the sync and the upkeep.
 local Gate = require("scripts.gate")
 
@@ -155,19 +156,32 @@ local function lay(record, slot, send, tier, belt)
   end
   -- The belt over the gate's floor, one tile at a time, moving at the tier's pace: belt pictures
   -- advance speed * animation_speed_coefficient frames a tick.
-  local fx = {}
-  local animation = "bte-sgn-belt-" .. (send and "north" or "south") .. "-" .. tier
+  local fx, frost = {}, {}
+  local way = send and "north" or "south"
+  local animation = "bte-sgn-belt-" .. way .. "-" .. tier
+  -- Its frost (prototypes/belts.lua, belt_frost), drawn over it while the gate is frozen (Belts.maintain).
+  local frozen = "bte-sgn-belt-frozen-" .. way .. "-" .. tier
+  local has_frost = helpers.is_valid_sprite_path(frozen)
   if helpers.is_valid_animation_path(animation) then
     local prototype = prototypes.entity[tier]
     local pace = prototype.belt_speed * prototype.animation_speed_coefficient
     for y = TOP_Y, EDGE_Y do
       local top = y == TOP_Y and (y + 0.5 - DECK_LINE) or 1
-      fx[#fx + 1] = rendering.draw_animation({animation = animation, target = {x, cy + y + 0.5 - top / 2}, surface = surface,
+      local target = {x, cy + y + 0.5 - top / 2}
+      fx[#fx + 1] = rendering.draw_animation({animation = animation, target = target, surface = surface,
         render_layer = "floor-mechanics", animation_speed = pace, y_scale = top})
+      if has_frost then
+        frost[#frost + 1] = rendering.draw_sprite({sprite = frozen, target = target, surface = surface,
+          render_layer = "floor-mechanics", y_scale = top, visible = record.frozen == true})
+      end
     end
   end
+  for _, object in pairs(frost) do
+    fx[#fx + 1] = object
+  end
   record.belts = record.belts or {}
-  entry = {send = send, tier = tier, run = run, link = link, fx = fx, belt = belt, direction = belt.direction}
+  entry = {send = send, tier = tier, run = run, link = link, fx = fx, frost = frost, frozen = record.frozen == true,
+    belt = belt, direction = belt.direction}
   record.belts[slot] = entry
   gates()[record.entity.unit_number] = true
   return entry
@@ -285,6 +299,7 @@ end
 -- Every 30 ticks: re-reads each slot whose player's belt is gone (destroyed, its ghost removed or
 -- never left) or faces another way (flipped, or turned by a script or with its underground pair,
 -- which raise no rotation event), and lays again one whose run or picture another script destroyed.
+-- Shows each slot's frost while its gate is frozen, and hides it once the gate is warm.
 function Belts.maintain()
   local ids = {}
   for id in pairs(gates()) do
@@ -308,6 +323,15 @@ function Belts.maintain()
             read(record, slot)
           elseif not (entry.belt and entry.belt.valid and entry.belt.direction == entry.direction) then
             read(record, slot)
+          end
+          -- Frost shows on the slot's belt while the gate is frozen, also while its belt waits as a
+          -- ghost (read() keeps the entry then).
+          entry = record.belts and record.belts[slot]
+          if entry and (record.frozen == true) ~= entry.frozen then
+            entry.frozen = record.frozen == true
+            for _, object in pairs(entry.frost or {}) do
+              object.visible = entry.frozen
+            end
           end
         end
       end

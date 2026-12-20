@@ -78,7 +78,7 @@ if ! grep -q 'STARGATE_IRIS_TEST_PASS: building, closing, the kawoosh blocked, s
 fi
 # Belts through the gate: slots set up from belts, linked while open, and the kawoosh, iris, and rails.
 "$RUN" run 3000 "$PACKAGE" "$ROOT_DIR/tests/mods/bte-stargate-network-belt-test" | tee "$TEST_ROOT/belt.log"
-if ! grep -q 'STARGATE_BELT_TEST_PASS: slots from belts, tiers, backing up, linking, the kawoosh, the iris, mining, and rails' "$TEST_ROOT/belt.log"; then
+if ! grep -q 'STARGATE_BELT_TEST_PASS: slots from belts, tiers, backing up, linking, the kawoosh, the iris, mining, rails, and frost' "$TEST_ROOT/belt.log"; then
   printf 'Stargate Network belt test did not emit its pass marker\n' >&2
   exit 1
 fi

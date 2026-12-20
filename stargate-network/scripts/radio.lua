@@ -22,7 +22,7 @@ local NAMES = {control = "bte-sgn-gate-control", status = "bte-sgn-gate-status",
 -- Each post, in tiles from the gate's centre (one tile south-east of its position): on the side's edge
 -- column, the red post at the unit's back end and the green post at its front end. Kept in step with
 -- tools/sprites/lib/sgn-radio.js.
-local SIDE_X, BACK_Z, FRONT_Z, CENTER = 6.5, 4.22, 5.58, 1
+local SIDE_X, BACK_Z, FRONT_Z, CENTER = 6.5, 4.72, 6.08, 1
 local PLACES = {control = {-SIDE_X, BACK_Z}, status = {-SIDE_X, FRONT_Z}, transmit = {SIDE_X, BACK_Z}, receive = {SIDE_X, FRONT_Z}}
 local RED, GREEN = defines.wire_connector_id.circuit_red, defines.wire_connector_id.circuit_green
 local SCRIPT = defines.wire_origin.script

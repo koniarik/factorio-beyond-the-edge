@@ -244,6 +244,7 @@ A gate carries items on belts as well as travellers. It has six **belt slots**, 
   - **Turning the belt round** turns the slot round. What was on the slot's run is spilled beside the gate's front corner.
 - **Carrying items:** while a connection is open, each sending slot of the dialing gate feeds the receiving slot at the same place on the far gate. Travel is one way, so the receiving gate's sending slots carry nothing.
 - **Backing up:** a slot with nothing opposite it, a closed connection, and an iris that is not fully open at either gate all stop the items, and the belt backs up. Nothing is lost.
+- **Frost:** on a frozen gate, frost covers the belts in its slots too.
 - **Rails:** the rails of station mode take slots. One lane in the middle leaves four slots, two on each side. Two lanes leave the two slots between them.
 - **The kawoosh:** belts in front of a gate lie in its zone and are destroyed at every lock, with the items on them, unless the gate's iris is closed. A slot keeps its setting while its belt waits as a ghost for robots to rebuild it. Mining the belt, or removing its ghost, clears the slot, and what was on its run is spilled beside the gate's front corner, clear of the kawoosh.
 

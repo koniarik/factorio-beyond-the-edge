@@ -162,8 +162,9 @@ The runner then runs `stargate-network/tests/mods/bte-stargate-network-belt-test
 - The receiving gate's sending slot stays unlinked: travel is one way. An underground belt's entrance pointing in sets up no slot.
 - A mined belt clears its slot and run, spilling what was on it. One lane of station mode takes the middle slots and leaves slot 6; station mode off gives slot 3 back. A belt turned by a script turns its slot round within 30 ticks.
 - A gate removed takes its runs and pictures. At the far gate, a belt destroyed with no ghost clears its slot, and one that leaves a ghost keeps it until the ghost is removed.
+- On Aquilo, a cold gate's slot draws the belt's frost (Space Age's frozen belt patch) over its four tiles while the gate is frozen. Warmed, the frost is hidden. Without it, a frozen gate's slots showed bare belt.
 
-Not covered: a slot rotated, flipped, or fast-replaced by a player, a lane splitter, belt tiers from other mods, both irises closed at the lock, a configuration change, and many gates with belts at once.
+Not covered: frost on a slot laid while the gate is already frozen, and on a slot whose belt waits as a ghost; a slot rotated, flipped, or fast-replaced by a player, a lane splitter, belt tiers from other mods, both irises closed at the lock, a configuration change, and many gates with belts at once.
 
 Its pass marker is `STARGATE_BELT_TEST_PASS`, and failures use `error("STARGATE_BELT_TEST_FAIL [phase]: ...")`.
 
