@@ -1,4 +1,4 @@
-"""Draws the charts in docs/power/ from the power bank's rules (warp-drive/scripts/power_bank.lua).
+"""Draws the charts in docs/power/ from the power bank's rules (stargate-network/scripts/power_bank.lua).
 
 Run: python3 tools/power-charts.py
 
@@ -77,29 +77,6 @@ def stargate_cycle():
         _, (got,) = share(1.5e9 + 300e6, 300e6, [ask])
         bank.receive(capacity, load, got, tick)
         rows.append((tick / TPS, got / 1e6, bank.charge / capacity * 100, opened))
-    return rows
-
-
-def warp_cycle():
-    """A 10,000 t ship (1 GJ reserve, 100 MW a level) with ample power: charge, jump, climb to Warp-5."""
-    mass = 10_000_000
-    capacity, per_level, refill = 100 * mass, 10 * mass, 10 * mass
-    bank, state, level, jump = Bank(), "charging", 0.0, None
-    rows = []
-    for tick in range(int(45 * TPS)):
-        if tick % 10 == 0 and state == "charging" and bank.charge + 1 >= capacity:
-            bank.charge = capacity * (1 - ACTIVATION)
-            bank.step, bank.hold = MAX_STEP, 0
-            state, level, jump = "warp", 1.0, tick
-        # The drive holds Warp-1 for its two stabilizing updates, then climbs half a level a second.
-        elif tick % 10 == 0 and state == "warp" and tick >= jump + 20:
-            level = min(5.0, level + 10 / TPS / 2)
-        load = per_level * level if state == "warp" else 0
-        top = per_level * min(5.0, level + 10 / TPS / 2) if state == "warp" else 0
-        ask = bank.ask(capacity, load, (top + capacity * LEAK + refill))
-        _, (got,) = share(2e9, 0, [ask])
-        bank.receive(capacity, load, got, tick)
-        rows.append((tick / TPS, got / 1e6, bank.charge / capacity * 100, level))
     return rows
 
 
@@ -199,18 +176,6 @@ def main():
     chart.panel(75, 100, "Store (%)", [("store charge", [(t, c) for t, _, c, _ in rows], False)],
                 bands=bands, x_label="Seconds", x_step=5)
     chart.write("stargate-cycle.svg")
-
-    rows = warp_cycle()
-    jumped = next(t for t, _, _, lvl in rows if lvl >= 1)
-    chart = Chart("Warp Drive, 10,000 t ship: charge, jump, climb to Warp-5 (ample power)")
-    bands = [(0, jumped, "charging"), (jumped, 45, "warp: level support from the store")]
-    chart.panel(45, 700, "Draw (MW)", [
-        ("draw from the network", [(t, d) for t, d, _, _ in rows], False),
-        ("level support (load)", [(t, lvl * 100) for t, _, _, lvl in rows], True)],
-        bands=bands, y_ticks=[0, 105, 200, 300, 400, 505, 700], x_step=5)
-    chart.panel(45, 100, "Reserve (%)", [("reserve charge", [(t, c) for t, _, c, _ in rows], False)],
-                bands=bands, x_label="Seconds", x_step=5)
-    chart.write("warp-drive-cycle.svg")
 
     rows = shared_gates()
     chart = Chart("Three gates charging beside a 300 MW factory with 200 MW to spare")

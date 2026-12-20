@@ -4,7 +4,6 @@
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"; ROOT="$HERE/../.."; SRC="$HERE/../video-demo-output"
 FF=/opt/homebrew/opt/ffmpeg-full/bin/ffmpeg
-SL_VIDEO="$SRC/spacelab/master-1440p-pointer.mp4"; WD_VIDEO="$SRC/warp-drive/warp-drive-demo-youtube-1440p.mp4"
 SG_VIDEO="$SRC/stargate/stage1/journey.mov" # the Stargate edit before captions
 
 # The 144x144 mod thumbnails are made by mod-thumbnails.py.
@@ -15,17 +14,6 @@ shot() { # video-or-image seconds output
   if [[ "$2" == - ]]; then "$FF" -loglevel error -y -i "$1" -vf scale=1920:1080:flags=lanczos -q:v 2 "$d"
   else "$FF" -loglevel error -y -ss "$2" -i "$1" -frames:v 1 -vf scale=1920:1080:flags=lanczos -q:v 2 "$d"; fi
 }
-shot "$SRC/spacelab/thumb/growth-close.png" - spacelab/mod-portal/gallery/1-growth-facilities.jpg
-shot "$SL_VIDEO" 60 spacelab/mod-portal/gallery/2-biter-egg-incubation.jpg
-shot "$SL_VIDEO" 27 spacelab/mod-portal/gallery/3-shattered-synthesis.jpg
-shot "$SL_VIDEO" 39 spacelab/mod-portal/gallery/4-flurolite-condensation.jpg
-shot "$SRC/spacelab/thumb/labs-close.png" - spacelab/mod-portal/gallery/5-labs-in-orbit.jpg
-shot "$SRC/warp-drive/thumbnail-frames/frame-57.0.png" - warp-drive/mod-portal/gallery/1-warp-jump.jpg
-shot "$WD_VIDEO" 62 warp-drive/mod-portal/gallery/2-subspace.jpg
-shot "$WD_VIDEO" 90 warp-drive/mod-portal/gallery/3-warp-drive.jpg
-shot "$WD_VIDEO" 45 warp-drive/mod-portal/gallery/4-charging.jpg
-shot "$WD_VIDEO" 75 warp-drive/mod-portal/gallery/5-warp-status.jpg
-shot "$WD_VIDEO" 115 warp-drive/mod-portal/gallery/6-space-map.jpg
 shot "$SG_VIDEO" 7 stargate/mod-portal/gallery/1-trains-between-planets.jpg
 shot "$SG_VIDEO" 84 stargate/mod-portal/gallery/2-gleba-gate.jpg
 shot "$SG_VIDEO" 115 stargate/mod-portal/gallery/3-fulgora-at-night.jpg

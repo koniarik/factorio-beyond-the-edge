@@ -318,7 +318,7 @@ local function remove_companions(record)
   record.veil, record.veil_top, record.veil_light, record.map = nil, nil, nil, nil
 end
 
--- The gate's store is a power bank (scripts/power_bank.lua, a copy of Warp Drive's; see
+-- The gate's store is a power bank (scripts/power_bank.lua, a copy of Stargate Network's; see
 -- docs/power.md): charged through the capacitor, leaking 0.5 % of its size a second, with an
 -- adaptive request. Opening spends 80 % of a full store; the rest is the reserve the upkeep runs
 -- from while the network refills it. While a closed gate is not charging, its capacitor is zeroed

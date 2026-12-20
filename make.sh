@@ -5,7 +5,7 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 MODS_DIR="${FACTORIO_MODS_DIR:-$HOME/Library/Application Support/factorio/mods}"
 # Installed when no mod is named. Stargate Network (stargate-network) is declared incompatible with
 # Stargate, so it is only built when named: ./make.sh stargate-network
-ALL_MODS=(spacelab warp-drive stargate)
+ALL_MODS=(stargate)
 KNOWN_MODS=("${ALL_MODS[@]}" stargate-network)
 
 if [[ $# -eq 0 ]]; then

@@ -90,7 +90,7 @@ Not planned: pollution and logistic robots crossing gates.
 
 ## 8. Homecoming Journey Integration Boundary (`S4`)
 
-This work is owned jointly with [Homecoming Journey](../homecoming-journey/PLAN.md) once the campaign mod is implemented. `bte-stargate` stays standalone. It has no hard dependency on [Mechanoids](../mechanoids/PLAN.md), Warp Drive, Space Lab, or Homecoming Journey.
+The planned Homecoming Journey campaign that this section was meant for has been dropped from the repository (December 2026); the section stays as a record. `bte-stargate` stays standalone. It has no hard dependency on [Mechanoids](../mechanoids/PLAN.md), Warp Drive, Space Lab, or Homecoming Journey.
 
 - **Versioned `remote` interface and custom events:**
   - Register campaign-owned ancient gate anchors and unrestored receivers by a stable ID owned by the caller. Registration is idempotent across reloads.

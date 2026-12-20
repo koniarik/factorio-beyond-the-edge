@@ -5,8 +5,6 @@ Browser pages that show each mod's building as the game draws it, with the game'
 | Page | Shows |
 | --- | --- |
 | [`stargate/`](stargate/index.html) | Construction stages, opening and closing, the open veil, a walk through, a train passing, freezing, and the ruin. |
-| [`warp-drive/`](warp-drive/index.html) | The drive's states, the warp field effects, and its sounds. |
-| [`spacelab/`](spacelab/index.html) | The Growth Facility with each specimen, idle and working. No sound, because it only uses vanilla sounds. |
 
 ## Running locally
 

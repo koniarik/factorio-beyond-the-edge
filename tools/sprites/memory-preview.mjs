@@ -4,9 +4,9 @@ import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { relative, resolve } from 'node:path';
 
-const name = process.argv[2] ?? 'growth-facility';
-if (!['growth-facility','warp-drive','stargate'].includes(name)) throw new Error(`Unknown building: ${name}`);
-const source = name==='stargate'?'out':'out/blender-revised', dest = name==='growth-facility'?'out/lab-memory-48':'out/memory-preview';
+const name = process.argv[2] ?? 'stargate';
+if (!['stargate'].includes(name)) throw new Error(`Unknown building: ${name}`);
+const source = 'out', dest = 'out/memory-preview';
 const original = relative(dest,source)+'/';
 const meta = JSON.parse(readFileSync(`${source}/${name}.json`));
 const prefix = 'window.SPRITE_META = ';
@@ -18,7 +18,7 @@ try {
   await page.goto(pathToFileURL(resolve(source, `${name}.json`)).href);
   for (const [layer, sheet] of Object.entries(meta.sheets)) {
     const file = `${name}-${layer}.png`, old = sheet.frame_count;
-    const count = layer.startsWith('fan-') ? old : old === 64 && name==='growth-facility' ? 48 : Math.ceil(old/2);
+    const count = layer.startsWith('fan-') ? old : Math.ceil(old/2);
     if (count === old) copyFileSync(`${source}/${file}`, `${dest}/${file}`);
     else {
       const oneShot = /activation|opening|closing|splash|glow-passage/.test(layer);

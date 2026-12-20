@@ -31,7 +31,7 @@ REPO = Path(__file__).resolve().parent.parent
 FACTORIO_BIN = os.environ.get("FACTORIO_BIN", "/Applications/factorio.app/Contents/MacOS/factorio")
 FACTORIO_DATA = Path(os.environ.get("FACTORIO_DATA", "/Applications/factorio.app/Contents/data"))
 # Mods that can load together; each set is dumped on its own.
-MOD_SETS = [["spacelab", "warp-drive", "stargate"], ["stargate-network"]]
+MOD_SETS = [["stargate"], ["stargate-network"]]
 MODS = [mod for mod_set in MOD_SETS for mod in mod_set]
 REFERENCE = re.compile(r"docs/icons/((?:technology/)?[a-z0-9-]+)\.png")
 # kind: (expected_icon_size, output size)

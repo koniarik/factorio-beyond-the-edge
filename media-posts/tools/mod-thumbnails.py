@@ -2,18 +2,15 @@
 """Thumbnails in the style of the Stargate video thumbnail: Titillium Web Bold, letter-spaced white
 capitals, an orange accent bar, and a soft dark glow under the text.
 
-- Space Lab YouTube thumbnail (1280x720): spacelab/video/thumbnail.jpg
-- Warp Drive YouTube thumbnail (1280x720): warp-drive/video/thumbnail.jpg (the shockwave rings of the first jump)
-- Mod Portal thumbnails (144x144, packaged as <mod>/thumbnail.png): Space Lab, Warp Drive, and Stargate
+- The Mod Portal thumbnail (144x144, packaged as stargate/thumbnail.png)
 - Small video thumbnails for forum and Reddit posts (416x234, <mod>/video/thumbnail-small.jpg): each
   YouTube thumbnail reduced, with a play button over it, so it reads as a link to the video
 
-Frames come from the git-ignored video-demo-output/ (the Space Lab v3 and Stargate stage 1 edits).
+Frames come from the git-ignored video-demo-output/ (the Stargate stage 1 edit).
 Needs Pillow and ffmpeg:
 
     ../video-demo-output/venv/bin/python mod-thumbnails.py          all of them
     ../video-demo-output/venv/bin/python mod-thumbnails.py small    only the small video thumbnails
-    ../video-demo-output/venv/bin/python mod-thumbnails.py warp     the Warp Drive thumbnails
 """
 import sys
 import subprocess
@@ -87,9 +84,6 @@ def vignette(img, inner=90):
     return Image.composite(img, Image.new("RGB", img.size), vig.point(lambda v: inner + v * (255 - inner) // 255))
 
 
-def warm_vats(r, g, b):
-    return r > 200 and g > 150 and b < 140
-
 
 def title_block(d, title, lines, big, sub, step, sp, x=70):
     """The YouTube text block: the three tagline lines (the first in orange), then the big title
@@ -106,49 +100,10 @@ def title_block(d, title, lines, big, sub, step, sp, x=70):
     d.rectangle((x, y + cap_top, x + 12, y + cap_top + height), fill=ORANGE + (255,))
 
 
-def youtube_spacelab():
-    img = frame(OUT / "spacelab" / "v3" / "stage1.mov", 4, "spacelab-hero.png")
-    img = img.crop((212, 110, 1312, 729)).resize((1280, 720), Image.LANCZOS)
-    img = ImageEnhance.Contrast(ImageEnhance.Color(img).enhance(1.25)).enhance(1.1)
-    img = glow(img, warm_vats, (255, 170, 60))
-    shade = Image.linear_gradient("L").rotate(90, expand=True).resize(img.size)
-    shade = shade.point(lambda v: 255 - min(255, int(v * 0.75)))
-    img = Image.composite(Image.new("RGB", img.size), img, shade.point(lambda v: v * 170 // 255))
-    img = vignette(img).convert("RGBA")
-
-    layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    d = ImageDraw.Draw(layer)
-    title_block(d, "SPACE LAB", ["EVERY SCIENCE", "PACK FROM", "ASTEROIDS"], 104, 60, 74, 9)
-    img.alpha_composite(glowed(layer, 16))
-    out = ROOT / "media-posts" / "spacelab" / "video" / "thumbnail.jpg"
-    img.convert("RGB").save(out, quality=92)
-    print(out)
-
 
 def arcs(r, g, b):
     return b > 200 and g > 170 and r > 140
 
-
-def youtube_warp():
-    """The shockwave rings sweeping the asteroids aside as warp engages for the first jump (take 12), text on the right."""
-    img = frame(OUT / "warp-drive" / "v2" / "stage1.mov", 74.206, "warp-drive-hero.png")
-    # Clear of the surface list (left) and the platform panel (top right).
-    img = img.crop((330, 186, 1920, 1080)).resize((1280, 720), Image.LANCZOS)
-    img = ImageEnhance.Contrast(ImageEnhance.Color(img).enhance(1.3)).enhance(1.12)
-    # The layout of the Space Lab and Stargate thumbnails: the text block on the left over a
-    # darkened side, the drive and its rings to the right of it.
-    shade = Image.linear_gradient("L").rotate(90, expand=True).resize(img.size)
-    shade = shade.point(lambda v: 255 - min(255, int(v * 1.6)))
-    img = Image.composite(Image.new("RGB", img.size), img, shade.point(lambda v: v * 200 // 255))
-    img = vignette(img).convert("RGBA")
-
-    layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    d = ImageDraw.Draw(layer)
-    title_block(d, "WARP DRIVE", ["12,500 KM/S", "THROUGH", "SUBSPACE"], 104, 60, 74, 9)
-    img.alpha_composite(glowed(layer, 16))
-    out = ROOT / "media-posts" / "warp-drive" / "video" / "thumbnail.jpg"
-    img.convert("RGB").save(out, quality=92)
-    print(out)
 
 
 def portal(img, box, title, out, test=None, colour=None, size=120):
@@ -183,36 +138,9 @@ def portal(img, box, title, out, test=None, colour=None, size=120):
     print(out)
 
 
-def portal_warp(at=2, box=(60, 10, 300, 250), out=None):
-    """A frame of the README warp GIF (warp-drive/docs/warp-drive-warp.gif): the drive at warp
-    with its blue rings. The title is left-aligned in two lines at the Stargate title's size, with
-    a vertical orange bar beside it as in the YouTube thumbnails, over a light shade in the
-    lower-left corner only."""
-    s = 576
-    gif = Image.open(ROOT / "warp-drive" / "docs" / "warp-drive-warp.gif")
-    gif.seek(at)
-    img = gif.convert("RGB").crop(box).resize((s, s), Image.LANCZOS)
-    img = ImageEnhance.Contrast(ImageEnhance.Color(img).enhance(1.3)).enhance(1.12)
-    corner = Image.new("L", (s, s), 0)
-    ImageDraw.Draw(corner).ellipse((-260, 250, 380, 820), fill=150)
-    img = Image.composite(Image.new("RGB", img.size), img, corner.filter(ImageFilter.GaussianBlur(70)))
-    img = vignette(img, 120).convert("RGBA")
-
-    layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    d = ImageDraw.Draw(layer)
-    f, x, y = font(98), 62, 318
-    spaced(d, (x, y), "WARP", f, (255, 255, 255, 255), 10)
-    spaced(d, (x, y + 103), "DRIVE", f, (255, 255, 255, 255), 10)
-    d.rectangle((30, y + 34, 44, y + 103 + 122), fill=ORANGE + (255,))
-    img.alpha_composite(glowed(layer, 10, 3))
-    out = out or ROOT / "warp-drive" / "thumbnail.png"
-    img.convert("RGB").resize((144, 144), Image.LANCZOS).save(out)
-    img.convert("RGB").save(OUT / "thumbs" / (out.parent.name + "-576.png"))
-    print(out)
-
 
 # Where the play button sits (fraction of width and height): over the picture, clear of the title.
-PLAY_AT = {"warp-drive": (0.72, 0.5), "spacelab": (0.73, 0.5), "stargate": (0.8, 0.5)}
+PLAY_AT = {"stargate": (0.8, 0.5)}
 
 
 def small(mod):
@@ -236,23 +164,12 @@ def small(mod):
 
 
 def main():
-    if sys.argv[1:] == ["warp"]:
-        youtube_warp()
-        small("warp-drive")
-        portal_warp()
-        return
-    for mod in ("warp-drive", "spacelab", "stargate"):
-        small(mod)
+    small("stargate")
     if sys.argv[1:] == ["small"]:
         return
-    youtube_spacelab()
-    hero = Image.open(OUT / "thumbs" / "spacelab-hero.png").convert("RGB")
-    portal(hero, (600, 40, 1320, 760), "SPACE LAB", ROOT / "spacelab" / "thumbnail.png", warm_vats, (255, 170, 60))
     gate = frame(OUT / "stargate" / "stage1" / "journey.mov", 104.6, "stargate-gate.png")
     portal(gate, (500, 20, 1100, 620), "STARGATE", ROOT / "stargate" / "thumbnail.png",
            lambda r, g, b: b > 170 and b > r + 80, (40, 150, 255))
-    portal_warp()
-
 
 if __name__ == "__main__":
     main()

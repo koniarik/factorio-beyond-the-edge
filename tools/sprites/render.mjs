@@ -4,7 +4,7 @@
 //   cd tools/sprites && npm install
 //   node render.mjs                     every model
 //   node render.mjs --export            every model, exported into the mods
-//   node render.mjs growth-facility     just these
+//   node render.mjs stargate            just these
 //     [--out=dir] (default: out/) [--elevation=60] (camera degrees above the ground)
 //     [--frames=n] (override the model's frame count) [--channel=chrome]
 //     [--layer=name] (refresh a WebGL extra layer in an existing render)

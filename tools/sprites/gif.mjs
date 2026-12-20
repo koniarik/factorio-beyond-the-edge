@@ -2,8 +2,8 @@
 // span among that variant's own layers), on the preview's real space platform floor, cropped to
 // the building, its shadow, and its overlays.
 //
-//   node render.mjs growth-facility           (the preview must exist first)
-//   node gif.mjs growth-facility --out=../../spacelab/docs
+//   node render.mjs stargate                  (the preview must exist first)
+//   node gif.mjs stargate --out=../../stargate/docs
 //   node gif.mjs stargate --showcase=blender --variants=active --step=1 --scale=0.4 --out=../../stargate/docs
 //     --showcase records tools/html-emulator/<name>/ instead, with ?out=<value>; its --server must be
 //     rooted at the repository, not at tools/sprites.
