@@ -515,11 +515,18 @@ local steps = {
   end},
   {1, function()
     storage.start_charge, storage.dial_start = test("charge", g().n2.unit_number), game.tick
+    -- What the DHD window's call-out line shows (Dhd.callout_text) through the dial, each change once
+    -- (on_tick). The window itself needs a player, which headless runs lack.
+    storage.dhd_seen = {}
   end, ready = function()
     return state(g().n2).dial_planet == "gleba"
   end},
   {1, function()
     near("a DHD dial locks after seven chevrons of 0.75 s", game.tick - storage.dial_start, DHD_TICKS, 6)
+    expect("the DHD window calls out each chevron", serpent.line(storage.dhd_seen),
+      serpent.line({"bte-sgn-callout.encoded-1", "bte-sgn-callout.encoded-2", "bte-sgn-callout.encoded-3",
+        "bte-sgn-callout.encoded-4", "bte-sgn-callout.encoded-5", "bte-sgn-callout.encoded-6", "bte-sgn-callout.locked-7"}))
+    storage.dhd_seen = nil
     near("and draws 10 % less", test("charge", g().n2.unit_number), after_dial(DHD_TICKS, storage.start_charge, DHD_SHARE, DHD_TICKS), 0.01)
     expect("the connection reaches Gleba's primary gate", state(g().n2).partner, g().g1.unit_number)
     -- A DHD dial spins and rumbles for short chevrons and, too fast for the voice, speaks only the lock.
@@ -600,6 +607,14 @@ local steps = {
 }
 
 script.on_event(defines.events.on_tick, function()
+  local seen = storage.dhd_seen
+  if seen then
+    -- From "Chevron one encoded" on: a call-out from an earlier step may still be floating.
+    local callout = test("dhd", storage.dhd1.unit_number).callout
+    if callout and callout ~= seen[#seen] and (#seen > 0 or callout == "bte-sgn-callout.encoded-1") then
+      seen[#seen + 1] = callout
+    end
+  end
   storage.step = storage.step or 1
   storage.wait = (storage.wait or 0) + 1
   local step = steps[storage.step]

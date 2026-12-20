@@ -9,6 +9,7 @@
 -- The gate's record holds the link back as record.dhd.
 local Gate = require("scripts.gate")
 local Addresses = require("scripts.addresses")
+local Gui = require("scripts.gui")
 
 local Dhd = {}
 
@@ -20,7 +21,7 @@ local LINK_RANGE = 6
 local GATE_HALF = 7
 local WINDOW = "bte_sgn_dhd_window"
 -- Bumped when the window's layout changes, so a window saved open is rebuilt (docs/dev/factorio-gui.md).
-local LAYOUT_VERSION = 1
+local LAYOUT_VERSION = 4
 
 function Dhd.init_storage()
   storage.dhds = storage.dhds or {}
@@ -202,24 +203,58 @@ local function find(element, name)
   end
 end
 
--- The entered glyphs, then the gate's own point of origin, as rich text.
-local function entered_caption(player, record)
-  local glyphs = entered(player.index)
-  if #glyphs == 0 then
-    return {"bte-sgn-dhd.nothing-entered"}
-  end
+-- The planet the DHD stands on (its gate's too) and its address, for the point of origin, the
+-- address line, and the book's first entry: there even while the DHD is unlinked.
+local function own_address(entry)
+  return Addresses.of_surface(entry.entity.surface)
+end
+
+-- What the window was built for (its tags): the linked gate (0 for none) and how many planets the
+-- force knows. A change in either rebuilds it.
+local function built_for(entry, record)
+  return record and record.entity.unit_number or 0, #Addresses.known(entry.entity.force)
+end
+
+-- An address dialed from here as rich text: six coordinates, then this planet's point of origin.
+local function dialed_rich_text(coordinates, own)
   local parts = {}
-  for _, number in ipairs(glyphs) do
+  for _, number in ipairs(coordinates) do
     parts[#parts + 1] = "[virtual-signal=" .. Addresses.glyph_signal(number) .. "]"
   end
-  local _, own = Addresses.of_surface(record and record.entity.surface)
-  if #glyphs == 6 and own then
+  if own then
     parts[#parts + 1] = " [virtual-signal=" .. own.origin_signal .. "]"
   end
   return table.concat(parts)
 end
 
+-- The call-out floating above `entry`'s gate now (Gate.callout_text), shown on the window's top
+-- line, or nil.
+function Dhd.callout_text(entry)
+  local record = entry.gate and Gate.get(entry.gate)
+  return record and Gate.callout_text(record)
+end
+
 local open
+
+-- The window's top line: the call-out while one floats above the gate (in the chevrons' colour), else
+-- the gate's own status with its lamp, as in the gate window (Gui.status).
+local CALLOUT_COLOR = {1, 0.55, 0.15}
+-- The address book's width, in pixels at 100 % UI scale.
+local BOOK_WIDTH = 320
+local function show_status_line(window, entry, record)
+  local lamp, label = find(window, "bte_sgn_dhd_lamp"), find(window, "bte_sgn_dhd_status")
+  local callout = Dhd.callout_text(entry)
+  if callout then
+    local failed = callout[1] == "bte-sgn-callout.will-not-lock"
+    lamp.sprite = failed and "utility/status_not_working" or "utility/status_working"
+    label.caption, label.style.font_color = callout, CALLOUT_COLOR
+  elseif record then
+    local text, sprite = Gui.status(record)
+    lamp.sprite, label.caption, label.style.font_color = sprite, text, {1, 1, 1}
+  else
+    lamp.sprite, label.caption, label.style.font_color = "utility/status_not_working", {"bte-sgn-dhd.unlinked"}, {1, 1, 1}
+  end
+end
 
 local function refresh(player)
   local window = window_of(player)
@@ -232,13 +267,18 @@ local function refresh(player)
     close(player)
     return
   end
-  if window.tags.layout_version ~= LAYOUT_VERSION then
-    open(player, entry)
+  local record = entry.gate and Gate.get(entry.gate)
+  local gate, known = built_for(entry, record)
+  if window.tags.layout_version ~= LAYOUT_VERSION or window.tags.gate ~= gate or window.tags.known ~= known then
+    -- A new layout, a new gate, or a planet learned: built afresh, keeping the glyphs entered and
+    -- where the player dragged the window.
+    open(player, entry, true)
     return
   end
-  local record = entry.gate and Gate.get(entry.gate)
+  -- Refreshed every half second (Dhd.update): a DHD chevron lasts 0.75 s and its call-out 100 ticks,
+  -- so every call-out shows.
+  show_status_line(window, entry, record)
   find(window, "bte_sgn_dhd_gate").caption = record and {"bte-sgn-dhd.linked", record.name} or {"bte-sgn-dhd.unlinked"}
-  find(window, "bte_sgn_dhd_entered").caption = entered_caption(player, record)
   -- What the gate really dials: a wired gate's circuit input overrides its window and this keypad.
   local target = record and Gate.dial_target(record)
   local location = target and prototypes.space_location[target]
@@ -247,12 +287,28 @@ local function refresh(player)
     caption = {"", caption, " ", {"bte-sgn-dhd.by-circuit"}}
   end
   find(window, "bte_sgn_dhd_target").caption = caption
+  -- The six glyphs entered so far, in their slots.
+  local glyphs = entered(player.index)
+  for k = 1, 6 do
+    local slot = find(window, "bte_sgn_dhd_slot_" .. k)
+    slot.sprite = glyphs[k] and "virtual-signal/" .. Addresses.glyph_signal(glyphs[k]) or nil
+  end
 end
 
-open = function(player, entry)
+-- The window, in the game's usual layout: a status line in a subheader; the linked gate, its own
+-- address, and its destination; the entered glyphs in six slots and the gate's point of origin; the
+-- keypad, with the address book (each planet's icon and the address that dials it) beside it; and a
+-- footer with Clear and Disengage on the left and the Dial button on the right.
+open = function(player, entry, rebuild)
+  local old = window_of(player)
+  local location = rebuild and old and old.location
+  local glyphs = rebuild and storage.dhd_entered[player.index] or {}
   close(player)
-  local window = player.gui.screen.add({type = "frame", name = WINDOW, direction = "vertical", tags = {layout_version = LAYOUT_VERSION}})
-  storage.dhd_entered[player.index] = {}
+  local record = entry.gate and Gate.get(entry.gate)
+  local gate, known = built_for(entry, record)
+  local window = player.gui.screen.add({type = "frame", name = WINDOW, direction = "vertical",
+    tags = {layout_version = LAYOUT_VERSION, gate = gate, known = known}})
+  storage.dhd_entered[player.index] = glyphs
   local titlebar = window.add({type = "flow", direction = "horizontal"})
   titlebar.drag_target = window
   titlebar.add({type = "label", caption = {"entity-name.bte-sgn-dhd"}, style = "frame_title", ignored_by_interaction = true})
@@ -261,41 +317,115 @@ open = function(player, entry)
   filler.style.horizontally_stretchable = true
   titlebar.add({type = "sprite-button", name = "bte_sgn_dhd_close", style = "frame_action_button",
     sprite = "utility/close", tooltip = {"gui.close-instruction"}})
-  local inner = window.add({type = "frame", style = "inside_shallow_frame_with_padding", direction = "vertical"})
+
+  local body = window.add({type = "frame", style = "inside_shallow_frame", direction = "vertical"})
+  local subheader = body.add({type = "frame", style = "subheader_frame", direction = "horizontal"})
+  subheader.style.horizontally_stretchable = true
+  subheader.style.vertical_align = "center"
+  subheader.add({type = "sprite", name = "bte_sgn_dhd_lamp"}).style.left_margin = 8
+  local status = subheader.add({type = "label", name = "bte_sgn_dhd_status", style = "bold_label"})
+  status.style.left_margin = 4
+
+  local inner = body.add({type = "flow", direction = "vertical"})
+  inner.style.padding = 12
+  inner.style.vertical_spacing = 4
   inner.add({type = "label", name = "bte_sgn_dhd_gate"})
+  local planet, own = own_address(entry)
+  local address_row = inner.add({type = "flow", direction = "horizontal"})
+  address_row.style.vertical_align = "center"
+  address_row.add({type = "label", caption = {"bte-sgn-gui.address"}})
+  address_row.add({type = "label", name = "bte_sgn_dhd_address",
+    caption = own and Addresses.rich_text(own) or {"bte-sgn-gui.no-address"},
+    tooltip = own and Gui.address_tooltip(planet, own) or nil})
   inner.add({type = "label", name = "bte_sgn_dhd_target"})
-  -- The address book: clicking a planet presses its six glyphs.
-  inner.add({type = "label", caption = {"bte-sgn-dhd.address-book"}, style = "caption_label"}).style.top_margin = 8
-  local book = inner.add({type = "table", column_count = 4})
-  local record = entry.gate and Gate.get(entry.gate)
-  local own = record and Gate.planet_of(record)
-  for _, name in ipairs(Addresses.known(entry.entity.force)) do
-    local address = Addresses.of_planet(name)
-    if address and name ~= own then
-      book.add({type = "button", name = "bte_sgn_dhd_planet_" .. name, tags = {planet = name},
-        caption = {"", "[virtual-signal=" .. address.origin_signal .. "] ", prototypes.space_location[name].localised_name}})
-    end
+
+  local columns = inner.add({type = "flow", direction = "horizontal"})
+  columns.style.top_margin = 8
+  columns.style.horizontal_spacing = 16
+  -- The keypad, with the entered glyphs above it.
+  local left = columns.add({type = "flow", direction = "vertical"})
+  left.add({type = "label", caption = {"bte-sgn-dhd.keypad"}, style = "caption_label"})
+  local slots = left.add({type = "flow", direction = "horizontal"})
+  slots.style.vertical_align = "center"
+  slots.style.horizontal_spacing = 0
+  for k = 1, 6 do
+    slots.add({type = "sprite-button", name = "bte_sgn_dhd_slot_" .. k, style = "inventory_slot",
+      ignored_by_interaction = true})
   end
-  -- The keypad: the 32 coordinate glyphs.
-  inner.add({type = "label", caption = {"bte-sgn-dhd.keypad"}, style = "caption_label"}).style.top_margin = 8
-  local keys = inner.add({type = "table", column_count = 8})
+  -- The point of origin, which every dial from here ends with.
+  local origin = slots.add({type = "sprite-button", style = "inventory_slot", ignored_by_interaction = true,
+    sprite = own and "virtual-signal/" .. own.origin_signal or nil})
+  origin.style.left_margin = 8
+  local keys = left.add({type = "table", column_count = 8})
+  keys.style.top_margin = 4
   for n = 1, 32 do
     local signal = Addresses.glyph_signal(n)
     keys.add({type = "sprite-button", name = "bte_sgn_dhd_key_" .. n, tags = {glyph = n},
       sprite = "virtual-signal/" .. signal, tooltip = prototypes.virtual_signal[signal].localised_name})
   end
-  local row = inner.add({type = "flow", direction = "horizontal"})
-  row.style.top_margin = 8
-  row.style.vertical_align = "center"
-  row.add({type = "label", name = "bte_sgn_dhd_entered"})
-  row.add({type = "empty-widget"}).style.horizontally_stretchable = true
-  row.add({type = "button", name = "bte_sgn_dhd_clear", caption = {"bte-sgn-dhd.clear"}})
-  row.add({type = "button", name = "bte_sgn_dhd_disengage", caption = {"bte-sgn-dhd.disengage"},
+  -- The address book: each known planet's icon, name, and the address that dials it from here.
+  -- Clicking one enters its six glyphs.
+  local right = columns.add({type = "flow", direction = "vertical"})
+  right.add({type = "label", caption = {"bte-sgn-dhd.address-book"}, style = "caption_label"})
+  local book = right.add({type = "frame", style = "deep_frame_in_shallow_frame", direction = "vertical"})
+  book.style.minimal_width = BOOK_WIDTH
+  book.style.vertically_stretchable = true
+  -- One entry: the planet's icon, name, and address, inside a button. A button does not grow to fit
+  -- its children: BOOK_WIDTH holds the icon, a name, and seven glyphs, and the addresses sit flush
+  -- right, so they line up on both ends. The children ignore the mouse, so the button takes the click.
+  local function book_entry(name, caption, glyph_text, enabled, tooltip)
+    local button = book.add({type = "button", name = "bte_sgn_dhd_planet_" .. name, tags = {planet = enabled and name or nil},
+      style = "list_box_item", tooltip = tooltip, enabled = enabled})
+    button.style.width = BOOK_WIDTH
+    button.style.height = 36
+    local row = button.add({type = "flow", direction = "horizontal", ignored_by_interaction = true})
+    row.style.vertical_align = "center"
+    row.style.width = BOOK_WIDTH - 16
+    -- Each child ignores the mouse too, so a click anywhere on the entry reaches the button.
+    row.add({type = "sprite", sprite = "space-location/" .. name, resize_to_sprite = false,
+      ignored_by_interaction = true}).style.size = 24
+    local label = row.add({type = "label", caption = caption, ignored_by_interaction = true})
+    label.style.left_margin = 4
+    row.add({type = "empty-widget", ignored_by_interaction = true}).style.horizontally_stretchable = true
+    row.add({type = "label", caption = glyph_text, ignored_by_interaction = true})
+  end
+  -- This planet first, with its own address: a gate cannot dial it, so it is not clickable.
+  if planet and own then
+    local localised = prototypes.space_location[planet].localised_name
+    book_entry(planet, localised, Addresses.rich_text(own), false, {"bte-sgn-dhd.book-here-tooltip"})
+  end
+  local listed = 0
+  for _, name in ipairs(Addresses.known(entry.entity.force)) do
+    local address = Addresses.of_planet(name)
+    if address and name ~= planet then
+      local localised = prototypes.space_location[name].localised_name
+      book_entry(name, localised, dialed_rich_text(address.coordinates, own), true, {"bte-sgn-dhd.book-tooltip", localised})
+      listed = listed + 1
+    end
+  end
+  if listed == 0 then
+    local none = book.add({type = "label", caption = {"bte-sgn-dhd.book-empty"}})
+    none.style.padding = 8
+    none.style.single_line = false
+    none.style.maximal_width = BOOK_WIDTH - 16
+  end
+
+  -- The footer, as in the game's dialogs.
+  local footer = window.add({type = "flow", style = "dialog_buttons_horizontal_flow", direction = "horizontal"})
+  footer.add({type = "button", name = "bte_sgn_dhd_clear", caption = {"bte-sgn-dhd.clear"}})
+  footer.add({type = "button", name = "bte_sgn_dhd_disengage", caption = {"bte-sgn-dhd.disengage"},
     tooltip = {"bte-sgn-dhd.disengage-tooltip"}})
-  row.add({type = "button", name = "bte_sgn_dhd_dome", style = "confirm_button", caption = {"bte-sgn-dhd.dome"},
+  local space = footer.add({type = "empty-widget", style = "draggable_space", ignored_by_interaction = true})
+  space.style.horizontally_stretchable = true
+  space.style.height = 32
+  footer.add({type = "button", name = "bte_sgn_dhd_dome", style = "confirm_button", caption = {"bte-sgn-dhd.dome"},
     tooltip = {"bte-sgn-dhd.dome-tooltip"}})
   storage.dhd_open[player.index] = entry.entity.unit_number
-  window.force_auto_center()
+  if location then
+    window.location = location
+  else
+    window.force_auto_center()
+  end
   player.opened = window
   refresh(player)
 end
@@ -426,7 +556,12 @@ function Dhd.update()
       show_status(entry)
     end
   end
+  -- Indices first: a refresh that rebuilds a window closes and reopens it, which edits dhd_open.
+  local indices = {}
   for index in pairs(storage.dhd_open or {}) do
+    indices[#indices + 1] = index
+  end
+  for _, index in ipairs(indices) do
     local player = game.get_player(index)
     if player and window_of(player) then
       refresh(player)

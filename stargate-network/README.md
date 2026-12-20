@@ -116,7 +116,7 @@ The status line follows the dial: "Dialing Vulcanus: encoding chevron 3", "Chevr
 The ring shows the dial as well:
 
 - **Chevrons:** the seven chevrons light orange one by one, clockwise from the top. The two bottom chevrons stay dark; they are kept for longer addresses. All seven stay lit while the gate is connected, and they go dark when it closes or a dial fails.
-- **Call-outs:** text floats above the ring at each chevron: "Chevron one encoded" up to "Chevron six encoded", then "Chevron seven locked". A failed lock shows "Chevron seven will not lock".
+- **Call-outs:** text floats above the ring at each chevron: "Chevron one encoded" up to "Chevron six encoded", then "Chevron seven locked". A failed lock shows "Chevron seven will not lock". The DHD window shows the same call-out on its top line.
 - **Sounds:** the inner ring clatters round like a heavy ratchet between chevrons, and each chevron drops and seats with a two-part clunk. A rumble rises from chevron four, and chevron seven locks with a heavier clunk and a surge of power. A failed lock slips and winds down.
 - **Voice:** a generated voice speaks the call-outs, heard only near the gate. A dialing-computer dial speaks every chevron. A DHD dial is too fast for its chevrons and speaks only "Chevron seven locked". The gate being dialed speaks "Incoming wormhole" either way.
 - **Receiving gate:** the gate being dialed lights its chevrons in step and clunks with them. At its first chevron it sounds an alarm and shows and speaks "Incoming wormhole". Its seventh chevron locks when the connection opens. It does so only if it is free when the dial starts. If another gate on its planet becomes the primary gate during the dial, the lock still goes to that one.
@@ -152,9 +152,12 @@ A **Dial Home Device** (DHD) is a 2×2 pedestal built beside a gate. It links to
 
 Selecting a DHD opens its keypad:
 
-- The **address book** lists the planets the force knows. Clicking one presses its six glyphs.
+- The **top line** shows the gate's call-out while it dials, and its status otherwise.
+- Below it are the linked gate, its planet's **address**, and its destination.
+- Six **slots** show the glyphs entered so far, followed by the planet's point of origin, which every dial from there ends with.
 - The **glyph keys** press glyphs one by one, six at most and none twice.
-- The **Dial** button, the DHD's dome, sets the entered address as the gate's destination. **Disengage** clears the destination, which closes the connection.
+- The **address book** lists the planets the force knows, each with its icon and the address that dials it from there. Clicking one presses its six glyphs. The planet itself is listed first, with its own address; it cannot be dialed.
+- The **Dial** button, the DHD's dome, sets the entered address as the gate's destination. **Disengage** clears the destination, which closes the connection. **Clear** empties the slots.
 
 A wired gate's circuit input overrides the keypad, as it overrides the gate window; the keypad then shows the destination set by the circuit.
 

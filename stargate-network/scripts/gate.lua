@@ -1923,6 +1923,13 @@ end
 Gate.clear_chevrons = clear_chevrons
 Gate.callout = callout
 
+-- The call-out floating above the gate now, as a localised string, or nil once it has faded (its
+-- time_to_live, CALLOUT_TICKS) or been cleared. The DHD window shows it on its call-out line.
+function Gate.callout_text(record)
+  local object = record.callout
+  return object and object.valid and object.text or nil
+end
+
 -- Chevron seven locks: its call-out, its heavy clunk, and the voice on the dialing gate, on DHD and
 -- computer dials alike. The gate it reached locks its own seventh with the connection (chevron_effects).
 function Gate.chevron_locked(record)

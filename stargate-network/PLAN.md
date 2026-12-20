@@ -80,7 +80,7 @@ Agreed on 2026-12-19. Implementation is in progress: a section marked **Shipped*
 
 ### Dial Sequence, Sound, and Call-Outs
 
-**Partly shipped** in 0.1.0: the chevron order and lights, the removal of every electric arc, the receiving gate lighting in step, and the floating call-out text ([README](README.md#dialing-and-travel), [architecture](docs/architecture.md#chevron-lights-and-call-outs)). The sounds and the voice shipped too. Still to come: the glyph ring and the call-out in the DHD window's status line.
+**Partly shipped** in 0.1.0: the chevron order and lights, the removal of every electric arc, the receiving gate lighting in step, and the floating call-out text ([README](README.md#dialing-and-travel), [architecture](docs/architecture.md#chevron-lights-and-call-outs)). The sounds and the voice shipped too. The DHD window's call-out line shipped too. Still to come: the glyph ring.
 
 - **Inner glyph ring:** a ring of 33 positions holds the 32 shared glyphs and one origin position. The origin position shows the current planet's point-of-origin glyph as an overlay drawn by script, so one ring sprite serves every planet. The ring turns to each glyph and changes direction between chevrons, like a Milky Way gate. This needs new geometry in `tools/sprites/`, an animated sheet, and a probe that checks frames can be stepped by script. The glyphs are rendered from the Noto Sans Tifinagh and Noto Sans Carian fonts.
 - **Chevron order:** chevrons 1 to 7 run clockwise from the top. They skip the two bottom positions, which are kept for chevrons 8 and 9 and are hidden by double track. Each chevron has its own `LuaRendering` light at the tip positions in `scripts/chevron_tips.lua`.

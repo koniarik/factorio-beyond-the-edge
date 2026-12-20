@@ -371,8 +371,9 @@ if script.active_mods["bte-stargate-network-runtime-test"] or script.active_mods
     end,
     dhd = function(id)
       local entry = storage.dhds and storage.dhds[id]
+      local callout = entry and Dhd.callout_text(entry)
       return entry and {gate = entry.gate, status = entry.entity.valid and entry.entity.custom_status
-        and entry.entity.custom_status.label[1]}
+        and entry.entity.custom_status.label[1], callout = callout and callout[1]}
     end,
     press_dome = function(id, glyphs)
       return Dhd.press_dome(storage.dhds[id], glyphs)
