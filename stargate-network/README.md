@@ -93,7 +93,7 @@ Selecting a finished gate opens its control panel:
 - **Name:** A new gate is named after its planet with the next free number, such as *Nauvis gate 1*. It can be renamed.
 - **Destination:** The planet the gate dials. The list holds the planets in the force's address book, except the gate's own planet.
 - **Engage gate:** Turns the gate on or off. Turning a dialing gate off closes its connection.
-- **Engage when:** Appears when a red or green circuit wire is connected to the terminal at the base of the west tower. The gate does not dial, and closes its connection, while the condition is false.
+- **Engage when:** Appears when a red or green circuit wire is connected to the gate's Control post. The gate does not dial, and closes its connection, while the condition is false.
 - **Keep charged when disengaged:** Keeps the capacitor full (**50 MW** trickle) while the gate is disengaged or held closed by the circuit.
 
 A full gate with a destination dials it: **7 chevrons of 2.5 s** (17.5 s in all) with its dialing computer, drawing **8 GJ** (80 % of its capacitor bank) evenly as the chevrons encode. Then both gates form their veils for 2 s. Only a fully formed veil can send travellers or start a train transfer.
@@ -167,7 +167,7 @@ A DHD frozen on Aquilo works like no DHD: the gate dials with its computer and i
 
 ### Dialing by circuit
 
-A finished gate has two **circuit units**, one on each side by its front, each with two posts: a red-capped post at its back and a green-capped post at its front. Wires connect at a post's cap, and every post takes both colours.
+A finished gate has two **circuit units**, one on each side by its front, each with two posts: a red-capped post at its back and a green-capped post at its front. Wires connect at a post's cap, and every post takes both colours. Wires connect only at the posts, not to the rest of the gate.
 
 | Unit | Red post | Green post |
 | --- | --- | --- |

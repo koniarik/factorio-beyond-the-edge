@@ -44,6 +44,7 @@ To check, insert an empty step (`{N, function() end},`) at the start of `steps` 
 - Both connected gates form their veils, show yellow lamps while forming, and are lit while connected. The receiving gate needs no power.
 - A connection ends when the receiving gate is destroyed.
 - Gates open when on, powered, linked, and allowed by their circuit condition.
+- No wire reaches the gate itself: `can_wire_reach` is false from a combinator beside it, and a player-origin `connect_to` with a reach check is refused. The circuit condition is wired at the Control post instead, and a Control post's script wire cut by the test is remade within one update.
 - Power sharing (`SHARE`: three gates beside a 300 MW load with 100 MW spare).
 - Steady-draw mode, on poles and on a global electric network without poles, including the window's power figures. Direct gates and empty switched-off gates leave `storage.active_gates` and rejoin it when power falls short.
 - On Aquilo an unheated gate freezes, stays closed, and does not charge. It shows its shared base frost and frozen upper arch.

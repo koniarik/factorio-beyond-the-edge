@@ -265,7 +265,8 @@ def check_buildings(t):
         t.check("gate is powered through its capacitor", gate.get("energy_source", {}).get("type"), "void")
         t.check("gate runs the portal recipe", gate.get("fixed_recipe"), "bte-sgn-portal")
         t.check("gate takes no modules", gate.get("module_slots", 0), 0)
-        t.check("gate has a circuit connection", "circuit_connector" in gate and gate.get("circuit_wire_max_distance", 0) > 0, True)
+        t.check("gate has a circuit connection, for its Control post", "circuit_connector" in gate, True)
+        t.check("no player wire reaches the gate itself, only its posts", gate.get("circuit_wire_max_distance"), 0)
         t.check("characters can walk into the gate",
                 sorted(set(gate.get("collision_mask", {}).get("layers", {"player": True})) & {"player", "is_object"}), [])
     # The barriers over the machinery stop characters, spidertron legs, and vehicles.

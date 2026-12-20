@@ -67,10 +67,23 @@ function Radio.wire_output(record, output)
   end
 end
 
+-- The script wires joining the Control post to the gate's own connectors, remade if any is missing:
+-- the gate takes no player wire (prototypes/entities.lua, circuit_wire_max_distance), so these are the
+-- only way its input is read, and nothing else would notice them gone.
+local function wire_control(gate, control)
+  for _, id in pairs({RED, GREEN}) do
+    local own, post = gate.get_wire_connector(id, true), control.get_wire_connector(id, true)
+    if not post.is_connected_to(own, SCRIPT) then
+      post.connect_to(own, false, SCRIPT)
+    end
+  end
+end
+
 -- A gate's posts, placed if it has none (or lost one of them), and wired.
 local function ensure(record)
   local radio = record.radio
   if valid(radio) then
+    wire_control(record.entity, radio.control)
     return radio
   end
   destroy(record)
@@ -90,9 +103,7 @@ local function ensure(record)
     entity.destructible, entity.operable = false, false
     radio[key] = entity
   end
-  for _, id in pairs({RED, GREEN}) do
-    radio.control.get_wire_connector(id, true).connect_to(gate.get_wire_connector(id, true), false, SCRIPT)
-  end
+  wire_control(gate, radio.control)
   record.radio = radio
   Radio.wire_output(record, record.output)
   return radio

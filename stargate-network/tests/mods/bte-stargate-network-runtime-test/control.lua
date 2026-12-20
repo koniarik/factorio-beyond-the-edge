@@ -638,10 +638,18 @@ local steps = {
     storage.combinator = combinator
     local wire = combinator.get_wire_connector(defines.wire_connector_id.circuit_red, true)
     local control = remote.call("bte-sgn-test", "posts", a.unit_number).control
+    local own = a.get_wire_connector(defines.wire_connector_id.circuit_red, true)
+    expect("no wire reaches the gate itself", wire.can_wire_reach(own), false)
+    expect("so a player cannot wire it", wire.connect_to(own, true, defines.wire_origin.player), false)
+    -- Its Control post's script wire, if lost, is remade within an update (scripts/radio.lua, wire_control).
+    control.get_wire_connector(defines.wire_connector_id.circuit_red, true).disconnect_from(own, defines.wire_origin.script)
+    storage.own = own
     expect("the combinator wires to the gate's Control post", wire.connect_to(control.get_wire_connector(defines.wire_connector_id.circuit_red, true)), true)
   end},
 
   {30, function()
+    local control = remote.call("bte-sgn-test", "posts", storage.a.unit_number).control
+    expect("a lost Control wire is remade", control.get_wire_connector(defines.wire_connector_id.circuit_red, true).is_connected_to(storage.own, defines.wire_origin.script), true)
     local a = storage.a
     expect("a false condition closes the gate", remote.call("bte-sgn-test", "is_open", a.unit_number), false)
     expect("the closing gate plays its collapse", drawn("bte-sgn-closing") >= 1, true)

@@ -86,7 +86,8 @@ local footprint = {
 local VEIL_FRAMES = 48
 local VEIL_TICKS = 192
 
--- At the foot of the west tower's front face; one per direction, though the gate never rotates.
+-- At the foot of the west tower's front face; one per direction, though the gate never rotates. No
+-- player wire reaches it (circuit_wire_max_distance 0): it anchors the Control post's script wires.
 local connector = {
   variation = 26, main_offset = util.by_pixel(-150, 150), shadow_offset = util.by_pixel(-146, 154), show_shadow = true
 }
@@ -201,7 +202,10 @@ data:extend({
     show_recipe_icon = false,
     show_recipe_icon_on_map = false,
     circuit_connector = gate_connector,
-    circuit_wire_max_distance = 9,
+    -- A player wires the gate at its posts (scripts/radio.lua), not the gate itself: no wire reaches a
+    -- gate, as can_wire_reach and connect_to with a reach check show. The Control post's script wires,
+    -- made without a reach check, still join it to these connectors.
+    circuit_wire_max_distance = 0,
     open_sound = {filename = "__base__/sound/machine-open.ogg", volume = 0.5},
     close_sound = {filename = "__base__/sound/machine-close.ogg", volume = 0.5},
     -- The open gate's hum (resources/audio/generate.py); the machine works exactly while the portal

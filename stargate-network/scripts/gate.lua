@@ -825,7 +825,8 @@ end
 
 -- Whether a red or green wire reaches the gate: the window shows the circuit condition only then.
 -- Whether a player wired the gate: its Control post (scripts/radio.lua), which script wires join to
--- the gate's connectors, or the gate itself. Script wires do not count.
+-- the gate's connectors, or the gate itself, wired before no wire reached it (prototypes/entities.lua,
+-- circuit_wire_max_distance). Script wires do not count.
 function Gate.wired(record)
   if Radio.control_wired(record) then
     return true
