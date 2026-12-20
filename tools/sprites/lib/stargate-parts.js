@@ -160,6 +160,9 @@ const lerp = (a, b, t) => a + (b - a) * Math.min(1, Math.max(0, t));
 // meets the deck on one straight line, where belts run in (stargate-network/PLAN.md, "Belts Through
 // the Gate"). Set by build only while it builds that model; Stargate's gate keeps its open trench.
 let SUNK = false;
+// Stargate Network's hoses (build() `edgeHoses`, and every sunk ring): plugged into the ring's outer
+// edge at the middle of a tile, clear of the glyphs, not into its front face.
+let EDGE_HOSES = false;
 
 /** The floor height at (x, z): level at the border, sloping into the basin, with the trench under the ring. */
 function floorHeight(x, z, { trench = true, sunk = false } = {}) {
@@ -505,13 +508,13 @@ function flanks(root, m, spec) {
         const deg = k === 0 ? (50 + 10) / 2 : (-30 - 70) / 2;
         // Halfway between the chevrons is a joint between two of the ring's 10-degree tiles; plugged
         // into its edge, the sunk ring's hose goes into the middle of the tile beside it instead.
-        const angle = (side > 0 ? 1 : -1) * (SUNK ? deg + 5 : deg) + (side > 0 ? 0 : 180);
-        // The sunk ring's hose (Stargate Network's) plugs into the ring's outer edge, along its radius:
-        // plugged into the front face it crossed the ring's glyphs (models/sgn-gate.js). Stargate's
-        // plugs into the front face.
+        const angle = (side > 0 ? 1 : -1) * (EDGE_HOSES ? deg + 5 : deg) + (side > 0 ? 0 : 180);
+        // Stargate Network's hoses (EDGE_HOSES) plug into the ring's outer edge, along its radius:
+        // plugged into the front face they crossed the ring's glyphs (models/sgn-gate.js). Stargate's
+        // plug into the front face.
         const radial = new THREE.Vector3(Math.cos(angle * DEG), Math.sin(angle * DEG), 0);
-        const end = SUNK ? ringPoint(angle, RING.outer + 0.04, 0) : ringPoint(angle, 5.34, 0.52);
-        const approach = SUNK
+        const end = EDGE_HOSES ? ringPoint(angle, RING.outer + 0.04, 0) : ringPoint(angle, 5.34, 0.52);
+        const approach = EDGE_HOSES
           ? [end.clone().addScaledVector(radial, 0.57).add(new THREE.Vector3(0, 0, 0.12)).toArray(), end.clone().addScaledVector(radial, 0.26).toArray()]
           : [[end.x+side*0.13,end.y+0.10,end.z+0.57],[end.x,end.y,end.z+0.26]];
         const at = (dx, y, depth) => [side * dx, y, depth];
@@ -548,7 +551,7 @@ function flanks(root, m, spec) {
         // The socket fittings, stacked out from each end along its axis: forward from the pylon face,
         // and forward from the ring's face or out along its radius.
         const forward = new THREE.Vector3(0, 0, 1);
-        for (const [at, axis] of [[new THREE.Vector3(x,2.45,z+0.14), forward], [end, SUNK ? radial : forward]]) {
+        for (const [at, axis] of [[new THREE.Vector3(x,2.45,z+0.14), forward], [end, EDGE_HOSES ? radial : forward]]) {
           for (const [dz,r,len,mat,n] of [[0.035,0.154,0.10,m.plate,6],[0.12,0.117,0.09,m.silver,12],[0.20,0.096,0.09,m.castDark,16]]) {
             const fitting = part(root,new THREE.CylinderGeometry(r,r,len,n),mat,at.clone().addScaledVector(axis, dz).toArray());
             fitting.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), axis);
@@ -1494,16 +1497,17 @@ function lean(root) {
  * Builds the gate in `state` ("site", "stage1" to "stage5", or "complete"). `tracks` lists the lanes
  * (x offsets) to lay station-mode track along, each tagged with its lane (laneTrack()).
  */
-export async function build({ sunk = false, ...options } = {}) {
+export async function build({ sunk = false, edgeHoses = false, ...options } = {}) {
   // Set only once the materials are loaded and reset after, so neither a build awaiting them nor the
   // models that call floor() or the icon builders directly (stargate-icon.js and the map sprites,
   // later in the same page) ever see it.
   const lit = await materials();
   SUNK = sunk;
+  EDGE_HOSES = sunk || edgeHoses;
   try {
     return buildModel(options, lit);
   } finally {
-    SUNK = false;
+    SUNK = EDGE_HOSES = false;
   }
 }
 

@@ -24,6 +24,13 @@ trap cleanup EXIT
 
 export FACTORIO_BIN
 
+# Rendered sprites must be current with their models (tools/sprites/stale.mjs): checked first, since it
+# needs no game. Stargate's are frozen on its 0.1 line and only reported.
+if ! node "$REPO_DIR/tools/sprites/stale.mjs"; then
+  printf 'PROTOTYPE_TEST_FAIL: stale sprites; run `node stale.mjs --render` in tools/sprites\n' >&2
+  exit 1
+fi
+
 # dump_data <label> [mod-directory...]; prints the dump path. EXTRA_MODS adds unpackaged test mods.
 dump_data() {
   local label="$1"

@@ -1,0 +1,11 @@
+{
+  "_comment": "Every exported model, grouped as it is rendered (docs/dev/generated-assets.md). stale.mjs re-renders a group's stale models with its arguments. Stargate's are frozen on its 0.1 line: reported, but re-rendered only with --frozen.",
+  "groups": [
+    {"mod": "stargate", "frozen": true, "args": ["--blender", "--samples=64"],
+      "models": ["stargate-ruin", "stargate-site", "stargate-stage1", "stargate-stage2", "stargate-stage3", "stargate-stage4", "stargate-stage5", "stargate"]},
+    {"mod": "stargate", "frozen": true, "args": [], "models": ["stargate-icon", "stargate-kit-icon", "stargate-technology", "stargate-map", "stargate-map-open"]},
+    {"mod": "stargate-network", "args": ["--blender", "--samples=64"], "models": ["sgn-gate", "sgn-ruin", "sgn-stage5"]},
+    {"mod": "stargate-network", "args": [], "models": ["sgn-gate-icon", "sgn-map", "sgn-map-open", "sgn-gate-technology"]},
+    {"mod": "stargate-network", "args": [], "models": ["sgn-kawoosh", "sgn-iris", "sgn-iris-icon", "sgn-iris-technology"]}
+  ]
+}
