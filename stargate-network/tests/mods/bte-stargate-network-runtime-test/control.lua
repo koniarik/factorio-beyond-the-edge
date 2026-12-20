@@ -751,6 +751,9 @@ local steps = {
     expect("the car is active again", car.active, true)
     expect("the car keeps its fuel", car.get_item_count("coal"), 7)
     storage.car_arrival = p.y
+    -- A character who came through first stands where walkers stop (y 9.6 to 10.8, above), in the
+    -- car's path: the arriving car runs the character over, as any car does.
+    storage.bystander = surface().create_entity({name = "character", position = {p.x, p.y + 4.3}, force = "player"})
   end, ready = function()
     -- Checked on the tick the car comes out: the gate may still be opening when it is placed,
     -- depending on the tick this part of the suite starts on.
@@ -786,6 +789,7 @@ local steps = {
   {60, function()
     local p = storage.car.position
     expect("the car drives out of the ring (" .. serpent.line(p) .. ")", p.y > storage.car_arrival + 4, true)
+    expect("the car runs over the character standing in its path", storage.bystander.valid, false)
     for _, entity in pairs(surface().find_entities_filtered({name = {"car", "small-biter", STRAFER}})) do
       entity.destroy()
     end

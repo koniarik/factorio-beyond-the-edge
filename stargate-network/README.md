@@ -257,6 +257,7 @@ A gate carries items on belts as well as travellers. It has six **belt slots**, 
 - **Vehicles:** Cars, tanks, and Spidertrons jump once their center enters the ring. This works with a crew, with passengers, with no one aboard, or with a remote driver. Crew, cargo, fuel, ammunition, and equipment grids travel with the vehicle.
   - Remote drivers return to normal view on the origin surface when the vehicle enters.
   - Arriving vehicles face south and drive five tiles clear. Spidertron autopilot queues are cleared.
+  - An arriving car or tank hits what stands in its path, as it would anywhere. A car arriving behind a character still standing in front of the ring runs the character over.
   - Vehicles that cannot exist on the destination surface stay at the origin ring.
   - An arriving Spidertron cannot re-enter the gate it came out of for **1 s** while it walks clear. Other gates, vehicles, and characters are not affected.
 - **Hostile wildlife:** Biters, spitters, and pentapods that wander into the front of a dialing gate cross to the receiving gate as well. They emerge south of the destination ring. Gates near active nests need defending.
