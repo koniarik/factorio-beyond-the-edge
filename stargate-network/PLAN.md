@@ -171,13 +171,13 @@ Random jumps are removed (**shipped**). A gate can dial any planet whose address
 
 The construction kit and site keep the Space Age recipes of `bte-stargate` 0.1.
 
-### Automation (agreed on 2026-12-20, to do)
+### Automation (agreed on 2026-12-20, built)
 
 The gate's quirks must be manageable by circuits, so a player can run it unattended. Each scenario becomes a runtime test that proves it can be built.
 
-- **Primary gate by circuit (built, its scenario test to do):** a gate with the primary signal on its circuit input is its planet's primary gate. Among several such gates, the oldest wins. Without any, the rule stays: the oldest gate with a DHD, else the oldest gate. One gate per planet still holds a connection at a time.
-- **Signals through the gate:** while a wormhole is open, signals pass both ways, as radio does in the shows. Each gate has a transmit point and a receive point: what one gate's transmit point carries appears on the other gate's receive point.
-- **Signal points (agreed on 2026-12-20, option C of three drafts):** the gate stays wired as it is: one connection point on the gate itself, its circuit input and its outputs. Each side of the gate gets a **radio unit**, mirrored, so the player wires whichever side suits the layout. A radio unit has an input end (Transmit) and an output end (Receive), like a decider combinator. Both sides' units are one radio: a signal into either side's Transmit is sent, and both sides' Receive output what arrives. Drafted and rejected: four separate posts a side, and moving the gate's control and status onto a control unit as well.
+- **Primary gate by circuit (built):** a gate with the primary signal on its circuit input is its planet's primary gate. Among several such gates, the oldest wins. Without any, the rule stays: the oldest gate with a DHD, else the oldest gate. One gate per planet still holds a connection at a time.
+- **Signals through the gate (built):** while a wormhole is open, signals pass both ways, as radio does in the shows. Each gate has a transmit point and a receive point: what one gate's transmit point carries appears on the other gate's receive point.
+- **Signal points (agreed on 2026-12-20, built):** two circuit units, one on each side by the front, each with a red post at its back and a green post at its front, built like the game's combinator terminals. The west unit is the gate's own: Control (its input) and Status (its outputs, moved off the gate's own network so the two never mix). The east unit is the radio: Transmit and Receive. Drafted and rejected: four separate posts a side, and a mirrored radio on both sides with the gate wired directly.
 - **Scenario tests:**
   1. **Timeout:** a circuit closes the gate before its 38-minute limit, from its open-ticks output.
   2. **Rebuilding after the kawoosh, without an iris:** roboports near the gate are switched off while it dials and its kawoosh lasts, from its outputs. Construction robots then rebuild what the kawoosh destroyed. The kawoosh kills robots, so none may fly in its zone.

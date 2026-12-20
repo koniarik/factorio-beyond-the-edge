@@ -1,10 +1,11 @@
 // Stargate Network's gate: Stargate's model (models/stargate.js) with the ring sunk into the deck
 // (lib/stargate-parts.js, SUNK), so its opening meets the deck on one straight line for belts,
-// with heat port boxes (lib/sgn-port-boxes.js) on every planet, and with its own frost in
+// with heat port boxes (lib/sgn-port-boxes.js) and radio units (lib/sgn-radio.js) on every planet, and with its own frost in
 // the frozen pictures (lib/sgn-frost.js), exported into stargate-network/.
 import { sgnFrost } from "../lib/sgn-frost.js";
 import * as THREE from "three";
 import { heatPortBoxes } from "../lib/sgn-port-boxes.js";
+import { radioUnits } from "../lib/sgn-radio.js";
 import { RING, RING_DEPTH, RING_Z } from "../lib/stargate-parts.js";
 import stargate, { buildGate } from "./stargate.js";
 
@@ -131,7 +132,7 @@ function setVariant(root, name) {
     if (!mesh.isMesh || !mesh.visible || mesh.material.transparent) return;
     const source = mesh.userData.original ?? mesh.material;
     // The vents on the side machinery stand above the deck; the deck's own gratings stay cold.
-    const glows = mesh.userData.heatOnly || mesh.geometry?.type === "TubeGeometry" || heatSources?.has(source)
+    const glows = mesh.userData.heatOnly || (mesh.geometry?.type === "TubeGeometry" && !mesh.userData.cold) || heatSources?.has(source)
       || (source === vents && mesh.position.y > 0.8);
     if (glows) mesh.material = mesh.userData.heatOnly ? hotGlyph(mesh.material) : hotMaterial(source);
   });
@@ -159,7 +160,9 @@ export default {
   setVariant,
   build: async () => {
     const maps = await glyphMaps();
-    const boxes = heatPortBoxes(), heat = heatParts(maps);
-    return buildGate({ sunk: true, frost: sgnFrost, extras: (root, m, parts) => { boxes(root, m, parts); heat(root, m, parts); } });
+    const boxes = heatPortBoxes(), radio = radioUnits(), heat = heatParts(maps);
+    return buildGate({ sunk: true, frost: sgnFrost, extras: (root, m, parts) => {
+      boxes(root, m, parts); radio(root, m, parts); heat(root, m, parts);
+    } });
   }
 };

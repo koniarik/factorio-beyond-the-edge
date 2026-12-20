@@ -18,6 +18,7 @@ trap 'rm -rf "${WORK:?}"' EXIT
 SCENES=(
   "belts|1700|250|20|100|1|Nauvis sends|Vulcanus receives"
   "train|2100|200|20|100|1|Nauvis sends|Vulcanus receives"
+  "station|2100|200|20|100|1|Nauvis sends a train and 4 belts|Vulcanus receives"
   "dhd|800|480|20|80|1|Dialing Vulcanus with a DHD|"
   "travel|1900|250|20|90|1|Nauvis|Vulcanus"
   "overload|2000|480|20|80|1|Critical past the limit (10 s, then 6 s, in this test)|"

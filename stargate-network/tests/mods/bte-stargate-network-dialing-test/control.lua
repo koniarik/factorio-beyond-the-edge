@@ -36,7 +36,7 @@ end
 local function outputs(gate)
   local values = {}
   for _, name in ipairs({"kawoosh-ticks", "chevrons", "dialing", "connected", "receiving"}) do
-    values[#values + 1] = name .. "=" .. gate.get_signal({type = "virtual", name = "bte-sgn-" .. name}, defines.wire_connector_id.circuit_red)
+    values[#values + 1] = name .. "=" .. remote.call("bte-sgn-test", "posts", gate.unit_number).status.get_signal({type = "virtual", name = "bte-sgn-" .. name}, defines.wire_connector_id.circuit_red)
   end
   return table.concat(values, " ")
 end
@@ -95,7 +95,7 @@ local function signals(target, slots)
   if not (combinator and combinator.valid) then
     combinator = target.surface.create_entity({name = "constant-combinator", position = {target.position.x - 4, 8}, force = "player"})
     combinator.get_wire_connector(defines.wire_connector_id.circuit_red, true)
-      .connect_to(target.get_wire_connector(defines.wire_connector_id.circuit_red, true))
+      .connect_to(remote.call("bte-sgn-test", "posts", target.unit_number).control.get_wire_connector(defines.wire_connector_id.circuit_red, true))
     storage.combinator = combinator
   end
   local behavior = combinator.get_or_create_control_behavior()
@@ -206,7 +206,7 @@ local steps = {
     near("the computer dial spent 80 % of the store, besides its leak", test("charge", g().n1.unit_number), after_dial(DIAL_TICKS), 0.01)
     near("the lock came after seven chevrons", game.tick - storage.dial_start, DIAL_TICKS, 6)
     -- On the lock tick the kawoosh has just begun: its 90 ticks count down on the output.
-    local kawoosh = g().n1.get_signal({type = "virtual", name = "bte-sgn-kawoosh-ticks"}, defines.wire_connector_id.circuit_red)
+    local kawoosh = remote.call("bte-sgn-test", "posts", g().n1.unit_number).status.get_signal({type = "virtual", name = "bte-sgn-kawoosh-ticks"}, defines.wire_connector_id.circuit_red)
     expect("the kawoosh's ticks left are on the output", kawoosh >= 85 and kawoosh <= 90, true)
   end, ready = function()
     return state(g().n1).partner ~= nil
@@ -591,7 +591,7 @@ local steps = {
     expect("the gate is dialing", outputs(g().n1):find("dialing=1") ~= nil, true)
     test("set_enabled", g().n1.unit_number, false)
   end, ready = function()
-    return state(g().n1).dial_planet == "fulgora" and g().n1.get_signal({type = "virtual", name = "bte-sgn-dialing"}, defines.wire_connector_id.circuit_red) == 1
+    return state(g().n1).dial_planet == "fulgora" and remote.call("bte-sgn-test", "posts", g().n1.unit_number).status.get_signal({type = "virtual", name = "bte-sgn-dialing"}, defines.wire_connector_id.circuit_red) == 1
   end},
   {1, function()
     expect("switched off before its first chevron, its outputs clear", outputs(g().n1), "kawoosh-ticks=0 chevrons=0 dialing=0 connected=0 receiving=0")

@@ -637,7 +637,8 @@ local steps = {
     local combinator = surface().create_entity({name = "constant-combinator", position = {-6, 6}, force = "player"})
     storage.combinator = combinator
     local wire = combinator.get_wire_connector(defines.wire_connector_id.circuit_red, true)
-    expect("the combinator wires to the gate", wire.connect_to(a.get_wire_connector(defines.wire_connector_id.circuit_red, true)), true)
+    local control = remote.call("bte-sgn-test", "posts", a.unit_number).control
+    expect("the combinator wires to the gate's Control post", wire.connect_to(control.get_wire_connector(defines.wire_connector_id.circuit_red, true)), true)
   end},
 
   {30, function()

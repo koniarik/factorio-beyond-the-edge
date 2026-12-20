@@ -167,7 +167,14 @@ A DHD frozen on Aquilo works like no DHD: the gate dials with its computer and i
 
 ### Dialing by circuit
 
-A gate with a red or green wire reads its circuit input before its window:
+A finished gate has two **circuit units**, one on each side by its front, each with two posts: a red-capped post at its back and a green-capped post at its front. Wires connect at a post's cap, and every post takes both colours.
+
+| Unit | Red post | Green post |
+| --- | --- | --- |
+| West | **Control:** what the gate reads | **Status:** what the gate reports |
+| East | **Transmit:** sent through the wormhole | **Receive:** what the far gate transmits |
+
+A gate wired at its Control post reads its circuit input before its window:
 
 - A **planet signal** (from the signal picker's planet tab) dials that planet. With several, the strongest positive one wins.
 - **Primary** above 0 makes the gate its planet's primary gate, the one incoming wormholes reach (see [Rules of the network](#rules-of-the-network)).
@@ -177,9 +184,9 @@ A gate with a red or green wire reads its circuit input before its window:
 
 Changing the planet on the circuit input closes the connection, and the gate dials the new planet.
 
-Both gates of a connection output the **time it has been open**, in ticks, as a signal on a **red** wire connected to them. A circuit can close the gate before the limit with it, for example with the gate's **Engage when** condition on that signal being below 130,000. Closing the gate cuts any train passing through, so a circuit that closes it should first wait for **Train passing** to read 0. A condition on **Anything** also sees this signal and the state signals below, so it stays true while the gate is busy. Factorio's circuits cannot read a train's next stop, so trains are dialed for by holding stops for each destination, by their cargo, or by their train ID.
+Both gates of a connection output the **time it has been open**, in ticks, at their Status post. A circuit can close the gate before the limit with it, for example with the gate's **Engage when** condition on that signal being below 130,000, with a wire from the Status post to the Control post so the condition sees it. Closing the gate cuts any train passing through, so a circuit that closes it should first wait for **Train passing** to read 0. With the two posts joined, a condition on **Anything** also sees this signal and the state signals below, so it stays true while the gate is busy. Factorio's circuits cannot read a train's next stop, so trains are dialed for by holding stops for each destination, by their cargo, or by their train ID.
 
-Each gate also outputs its state on the same red wire:
+Each gate also outputs its state at the Status post, on both colours:
 
 | Signal | Value |
 | --- | --- |
@@ -195,6 +202,12 @@ Each gate also outputs its state on the same red wire:
 **Tip:** Wait until **Connected** is 1 and **Time left of the kawoosh** reads 0 before sending anything into the zone: robots to rebuild what it destroyed, trains held at a chain signal, or belts. The kawoosh signal alone also reads 0 throughout the dial, before the kawoosh.
 
 **Tip:** Cutting a roboport's power does not keep its robots out of the zone: an unpowered roboport still sends them out. Keep the replacement materials out of the network instead. Give the gate's area a small logistic network of its own, and let circuit-controlled inserters empty its storage chest while **Chevrons locked** is above 0 and **Connected** is 0, or while **Time left of the kawoosh** is above 0, and refill it otherwise. Robots then wait, and rebuild once the kawoosh is over.
+
+### Radio
+
+While a connection is open, signals pass through it both ways, as radio does in the Stargate shows. Whatever is wired into one gate's **Transmit** post appears at the other gate's **Receive** post a tick later. It passes a closed iris too. When the connection closes, Receive clears.
+
+**Tip:** A planet that dials several others in turn can ask each one to dial back: it transmits a signal while connected, the far planet latches it from its Receive post, and dials back once its gate is free. The planet that dialed first waits until that return connection has come and gone before it dials the next one, so no two dials race.
 
 ### Iris
 
@@ -214,9 +227,7 @@ The iris closes or opens in **1.5 s**. It closes while its window's **Iris close
   - Automatic trains wait. The entry signal stays red, and a train already past it is held at the gate's edge.
   - A train driven by hand goes, and is destroyed carriage by carriage.
   - Once one carriage has hit the iris, the rest of its train follows, even if the iris opens again meanwhile.
-- **IDC:** the dialing gate's circuit input can carry an **IDC** signal, a code. The receiving gate outputs that IDC on its red wire, so circuits there can decide whether to open the iris.
-
-**Tip:** Send the IDC on the dialing gate's green wire and read the outputs on red: a gate that also receives outputs the IDC on red, which would otherwise add to its own.
+- **IDC:** the dialing gate's circuit input can carry an **IDC** signal, a code. The receiving gate outputs that IDC at its Status post, so circuits there can decide whether to open the iris.
 
 **Tip:** Close a gate's iris for the dial and open it once **Time left of the kawoosh** reads 0 and **Connected** reads 1. Trains can then wait right at the entry signal.
 

@@ -20,6 +20,8 @@ Date: 2026-12-19
     - Added the Stargate Iris technology. A gate builds an iris from materials delivered to a fitting site behind it. Closed, it blocks the gate's kawoosh, stops the gate sending, and destroys whatever arrives through it. It closes from the window or by the Iris signal, and the IDC signal tells the far side who is dialing.
     - The gate has twelve heat ports on every planet, as a nuclear reactor does, and a large heat store. It holds heat up to 1,000 °C, passes it back to cooler pipes, and loses 5 MW of heat. On Aquilo it freezes below 30 °C, and one reactor takes 10 minutes to warm a frozen gate.
     - A hot gate glows: from 350 °C its hoses, conduits, feed cables, and vents glow as heat pipes do, and the 32 address glyphs appear on its ring, which shows none while cold. A critical gate glows on every planet.
+    - Each gate has two circuit units by its front: the gate's own, with a Control post for its circuit input and a Status post for its outputs, and a radio, whose Transmit and Receive posts pass signals through an open wormhole both ways, through a closed iris too.
+    - A gate with the Primary signal on its circuit input is its planet's primary gate, so a planet with several gates picks which one receives.
     - Belts go through the gate: six belt slots across its front, each set up by the player's belt to send or receive at that belt's speed. While a connection is open, the dialing gate's sending slots feed the far gate's receiving slots. The belts back up while the gate is closed or an iris is shut. Station mode's rails take some slots.
     - Travel is one way: only the dialing gate sends, through the front of its ring. Whatever enters the receiving gate is destroyed. Both gates show their veils.
   Changes:

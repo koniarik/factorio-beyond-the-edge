@@ -84,8 +84,8 @@ if ! grep -q 'STARGATE_BELT_TEST_PASS: slots from belts, tiers, backing up, link
 fi
 # The gate run by circuits alone (PLAN.md, "Automation"): a timeout, robots kept out of the kawoosh,
 # and an iris that destroys nothing.
-"$RUN" run 12000 "$PACKAGE" "$ROOT_DIR/tests/mods/bte-stargate-network-automation-test" | tee "$TEST_ROOT/automation.log"
-if ! grep -q 'STARGATE_AUTOMATION_TEST_PASS: a circuit timeout, robots kept out of the kawoosh, an iris that destroys nothing, and the primary gate by circuit' "$TEST_ROOT/automation.log"; then
+"$RUN" run 36000 "$PACKAGE" "$ROOT_DIR/tests/mods/bte-stargate-network-automation-test" | tee "$TEST_ROOT/automation.log"
+if ! grep -q 'STARGATE_AUTOMATION_TEST_PASS: a circuit timeout, robots kept out of the kawoosh, an iris that destroys nothing, the primary gate by circuit, the radio, and one master' "$TEST_ROOT/automation.log"; then
   printf 'Stargate Network automation test did not emit its pass marker\n' >&2
   exit 1
 fi

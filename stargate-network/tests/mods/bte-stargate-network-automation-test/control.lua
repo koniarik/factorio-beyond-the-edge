@@ -14,6 +14,12 @@
 --   4. Two gates on each planet, a belt gate and a rail gate: the far planet picks its receiving gate
 --      with the Primary signal, so Nauvis's belt gate reaches Vulcanus's belt gate, and once it has
 --      closed, Nauvis's rail gate reaches Vulcanus's rail gate.
+--   5. The radio: signals pass both ways between connected gates, from one gate's Transmit post to
+--      the other's Receive post, through a closed iris too.
+--   6. One master: Nauvis's belt gate dials each other planet in turn and sends; each dials Nauvis
+--      back and sends in return, its turn owed over the radio, so no dial back races Nauvis's next
+--      dial. Controllers in Lua stand in for the player's circuits: they read only the gates'
+--      outputs and the radio's Receive, and write only through constant combinators.
 local GATE = "bte-sgn-gate"
 local RED, GREEN = defines.wire_connector_id.circuit_red, defines.wire_connector_id.circuit_green
 local function signal(name) return {type = "virtual", name = "bte-sgn-" .. name} end
@@ -58,21 +64,26 @@ local function floor(surface)
   return surface
 end
 
+-- A gate's circuit posts (scripts/radio.lua): control (its input), status (its outputs), transmit,
+-- and receive.
+local function post(gate, key)
+  return test("posts", gate.unit_number)[key]
+end
 local function out(gate, which)
-  return gate.get_signal(which, RED)
+  return post(gate, "status").get_signal(which, RED)
 end
 
 local function wire(a, a_id, b, b_id)
   a.get_wire_connector(a_id, true).connect_to(b.get_wire_connector(b_id, true), false)
 end
 
--- A decider combinator beside `gate` reading its red outputs and sending `output` (1) while
+-- A decider combinator beside `gate` reading its outputs (its Status post, red) and sending `output` (1) while
 -- `conditions` hold; its output wire of `colour` goes to `target`'s connector `target_id`.
 local function decider(gate, position, conditions, output, target, target_id, colour)
   local combinator = gate.surface.create_entity({name = "decider-combinator", position = position, force = "player"})
   combinator.get_or_create_control_behavior().parameters = {conditions = conditions,
     outputs = {{signal = output, constant = 1, copy_count_from_input = false}}}
-  wire(gate, RED, combinator, defines.wire_connector_id.combinator_input_red)
+  wire(post(gate, "status"), RED, combinator, defines.wire_connector_id.combinator_input_red)
   local output_id = colour == GREEN and defines.wire_connector_id.combinator_output_green or defines.wire_connector_id.combinator_output_red
   wire(combinator, output_id, target, target_id)
   return combinator
@@ -134,6 +145,85 @@ local function items(surface, x)
   return n
 end
 
+-- Scenario 6's controllers, run every tick until the round is done. Each reads only what a circuit
+-- can: its gate's outputs (red) and its radio's Receive (through a pole), and writes only its
+-- dialing and transmit combinators.
+local PERIOD = 200
+local RETURN = {type = "virtual", name = "signal-R"}
+local function planet(section, name)
+  if name then
+    section.set_slot(1, {value = {type = "space-location", name = name, quality = "normal"}, min = 1})
+  else
+    section.clear_slot(1)
+  end
+end
+local function say(section, value)
+  if value > 0 then
+    section.set_slot(1, {value = {type = "virtual", name = "signal-R", quality = "normal"}, min = value})
+  else
+    section.clear_slot(1)
+  end
+end
+-- Counts each new connection, as "dialer>dialed", and items arriving at each gate's receiving belt.
+local function watch(m)
+  m.received = m.received or {}
+  for name, g in pairs(m.gates) do
+    local s = test("state", g.gate.unit_number)
+    if s.failure then m.failures = (m.failures or 0) + 1 end
+    local partner = s.partner
+    if partner and partner ~= g.partner then
+      for other, h in pairs(m.gates) do
+        if h.gate.unit_number == partner then m.order[#m.order + 1] = name .. ">" .. other end
+      end
+    end
+    g.partner = partner
+    local n = items(g.gate.surface, g.in_x)
+    if n > (g.seen or 0) then m.received[name] = (m.received[name] or 0) + n - (g.seen or 0) end
+    g.seen = n
+  end
+end
+local function master_tick()
+  local m = storage.master
+  if not (m and m.n) then return false end
+  watch(m)
+  local n, N = m.n, m.gates.nauvis
+  local open = out(N.gate, OPEN_TICKS)
+  if n.state == "dial" then
+    planet(N.dial, m.plan[n.turn])
+    say(N.say, 1)
+    if open > PERIOD then
+      planet(N.dial, nil)
+      say(N.say, 0)
+      n.state, n.since = "wait", game.tick
+    end
+  elseif n.state == "wait" then
+    -- The planet's dial back: it arrives as Receiving, and is over when Connected falls again.
+    if out(N.gate, signal("receiving")) == 1 then n.returned = true end
+    if (n.returned and out(N.gate, CONNECTED) == 0) or game.tick - n.since > 6 * PERIOD then
+      n.turn, n.state, n.returned = n.turn + 1, "dial", nil
+      if not m.plan[n.turn] then
+        m.n = nil
+        return true
+      end
+    end
+  end
+  for _, name in pairs(m.plan) do
+    local g = m.gates[name]
+    local f = m.far[name] or {}
+    m.far[name] = f
+    if g.ear.get_signal(RETURN, RED) > 0 then f.owed = true end
+    if f.owed and not f.sending and out(g.gate, CONNECTED) == 0 then
+      planet(g.dial, "nauvis")
+      f.sending = true
+    end
+    if f.sending and out(g.gate, OPEN_TICKS) > PERIOD then
+      planet(g.dial, nil)
+      f.sending, f.owed = nil, nil
+    end
+  end
+  return false
+end
+
 local steps = {
   -- Shared power for the Nauvis gates' capacitors, far from the robots' network.
   {1, function()
@@ -150,15 +240,15 @@ local steps = {
   end},
 
   -- 1. Timeout: Engage when open ticks < 400, read from the gate's own output through a red wire
-  -- to a pole, closes the connection at 400 ticks, well before the 600-tick limit, and the gate
+  -- from its Status post to its Control post, closes the connection at 400 ticks, well before the 600-tick limit, and the gate
   -- dials again once its open ticks read 0.
   {1, function()
     storage.phase = "timeout"
     local nauvis = game.surfaces.nauvis
     local a = nauvis.create_entity({name = GATE, position = {0, 0}, force = "player", raise_built = true})
     game.planets.vulcanus.surface.create_entity({name = GATE, position = {0, 0}, force = "player", raise_built = true})
-    local pole = nauvis.create_entity({name = "small-electric-pole", position = {-6.5, 9.5}, force = "player"})
-    wire(a, RED, pole, RED)
+    -- Its outputs drive its input: a red wire from its Status post to its Control post.
+    wire(post(a, "status"), RED, post(a, "control"), RED)
     local behavior = a.get_or_create_control_behavior()
     behavior.circuit_enable_disable = true
     behavior.circuit_condition = {first_signal = OPEN_TICKS, comparator = "<", constant = 400}
@@ -270,7 +360,7 @@ local steps = {
     for _, gate in pairs({a, b}) do
       test("fit_iris", gate.unit_number)
       gate.surface.create_entity({name = "wooden-chest", position = IN_ZONE[1], force = "player"})
-      decider(gate, {-6.5, 9.5}, DANGER, IRIS, gate, GREEN, GREEN)
+      decider(gate, {-6.5, 9.5}, DANGER, IRIS, post(gate, "control"), GREEN, GREEN)
     end
     local sending = line(nauvis, SLOT_X, defines.direction.north)
     line(fulgora, SLOT_X, defines.direction.south)
@@ -281,6 +371,7 @@ local steps = {
     local behavior = a.get_or_create_control_behavior()
     behavior.circuit_enable_disable = true
     behavior.circuit_condition = {first_signal = OPEN_TICKS, comparator = "<", constant = 400}
+    wire(post(a, "status"), RED, post(a, "control"), RED)
     storage.a, storage.b = a, b
     test("set_target", a.unit_number, "fulgora")
   end},
@@ -331,7 +422,7 @@ local steps = {
     local primary = {}
     for _, gate in pairs({far_belt, far_rail}) do
       local combinator = vulcanus.create_entity({name = "constant-combinator", position = {gate.position.x - 6.5, 9.5}, force = "player"})
-      wire(combinator, GREEN, gate, GREEN)
+      wire(combinator, GREEN, post(gate, "control"), GREEN)
       primary[gate.unit_number] = combinator.get_or_create_control_behavior()
     end
     local function claim(gate, value)
@@ -344,7 +435,7 @@ local steps = {
     local behavior = belt.get_or_create_control_behavior()
     behavior.circuit_enable_disable = true
     behavior.circuit_condition = {first_signal = OPEN_TICKS, comparator = "<", constant = 300}
-    wire(belt, RED, nauvis.create_entity({name = "small-electric-pole", position = {-6.5, 9.5}, force = "player"}), RED)
+    wire(post(belt, "status"), RED, post(belt, "control"), RED)
     test("set_enabled", rail.unit_number, false)
     test("set_target", belt.unit_number, "vulcanus")
     test("set_target", rail.unit_number, "vulcanus")
@@ -371,8 +462,134 @@ local steps = {
     local g = storage.gates4
     expect("then the rail gate reaches the far rail gate", test("state", g.rail.unit_number).partner, g.far_rail.unit_number)
     test("set_enabled", g.rail.unit_number, false)
-    log("STARGATE_AUTOMATION_TEST_PASS: a circuit timeout, robots kept out of the kawoosh, an iris that destroys nothing, and the primary gate by circuit")
-  end, ready = function() return test("state", storage.gates4.rail.unit_number).partner ~= nil end}
+  end, ready = function() return test("state", storage.gates4.rail.unit_number).partner ~= nil end},
+  {60, function()
+    remove_gates()
+  end},
+
+  -- 5. The radio: each gate's Transmit reaches the other gate's Receive while connected, both ways,
+  -- through a closed iris too, and clears once it closes.
+  {1, function()
+    storage.phase = "radio"
+    local nauvis, vulcanus = game.surfaces.nauvis, game.planets.vulcanus.surface
+    local a = nauvis.create_entity({name = GATE, position = {0, 0}, force = "player", raise_built = true})
+    local b = vulcanus.create_entity({name = GATE, position = {0, 0}, force = "player", raise_built = true})
+    test("fit_iris", b.unit_number)
+    test("set_iris", b.unit_number, true)
+    storage.radio = {a = a, b = b}
+  end},
+  -- Once the posts are placed: a constant combinator on Nauvis's Transmit sends A = 5, one on
+  -- Vulcanus's sends B = 7, and a player's pole reads Vulcanus's Receive.
+  {40, function()
+    local r = storage.radio
+    for _, key in pairs({"a", "b"}) do
+      local posts = test("posts", r[key].unit_number)
+      r[key .. "_tx"], r[key .. "_rx"] = posts.transmit, posts.receive
+      expect("the radio is the gate's east unit", posts.transmit.position.x > r[key].position.x + 1, true)
+      expect("its posts open no window", posts.transmit.operable, false)
+    end
+    for _, spec in pairs({{r.a_tx, "signal-A", 5}, {r.b_tx, "signal-B", 7}}) do
+      local transmit = spec[1]
+      local combinator = transmit.surface.create_entity({name = "constant-combinator", position = {transmit.position.x + 2, transmit.position.y}, force = "player"})
+      combinator.get_or_create_control_behavior().add_section().set_slot(1, {value = {type = "virtual", name = spec[2], quality = "normal"}, min = spec[3]})
+      wire(combinator, RED, transmit, RED)
+    end
+    -- A player's pole on each Receive post: a post outputs only onto a wire attached to it.
+    for _, key in pairs({"a", "b"}) do
+      local receive = r[key .. "_rx"]
+      r[key .. "_pole"] = receive.surface.create_entity({name = "small-electric-pole", position = {receive.position.x + 2, receive.position.y + 1}, force = "player"})
+      wire(receive, RED, r[key .. "_pole"], RED)
+    end
+    expect("nothing is received before a connection", r.a_rx.get_signal({type = "virtual", name = "signal-B"}, RED), 0)
+    test("set_target", r.a.unit_number, "vulcanus")
+  end},
+  {1, function()
+    storage.radio.connected = game.tick
+  end, ready = function() return test("state", storage.radio.a.unit_number).partner ~= nil end},
+  {1, function()
+    local r = storage.radio
+    local A, B = {type = "virtual", name = "signal-A"}, {type = "virtual", name = "signal-B"}
+    expect("a signal passes in one tick, as through a combinator", game.tick - r.connected, 1)
+  end, ready = function() return storage.radio.b_pole.get_signal({type = "virtual", name = "signal-A"}, RED) > 0 end},
+  -- And it holds while the connection lasts.
+  {10, function()
+    local r = storage.radio
+    local A, B = {type = "virtual", name = "signal-A"}, {type = "virtual", name = "signal-B"}
+    expect("Vulcanus receives Nauvis's Transmit", r.b_rx.get_signal(A, RED), 5)
+    expect("Nauvis receives Vulcanus's Transmit", r.a_rx.get_signal(B, RED), 7)
+    expect("through Vulcanus's closed iris", test("iris", r.b.unit_number), 1)
+    expect("a gate does not hear its own Transmit", r.a_rx.get_signal(A, RED), 0)
+    test("set_enabled", r.a.unit_number, false)
+  end},
+  {2, function()
+    local r = storage.radio
+    expect("closed, both gates' Receive clear", {r.a_rx.get_signal({type = "virtual", name = "signal-B"}, RED),
+      r.b_rx.get_signal({type = "virtual", name = "signal-A"}, RED)}, {0, 0})
+    remove_gates()
+  end, ready = function() return test("state", storage.radio.a.unit_number).partner == nil end},
+
+  -- 6. One master. Every gate has an iris, closed by a decider while it dials or is dialed and while
+  -- its kawoosh lasts (as in 3), a dialing combinator on its green input, and a transmit combinator on
+  -- its radio. Nauvis sends on one slot, the others send back on another.
+  {1, function()
+    storage.phase = "master"
+    local names = {"nauvis", "vulcanus", "gleba", "fulgora"}
+    local m = {gates = {}, order = {}, sends = {}}
+    for i, name in ipairs(names) do
+      local surface = name == "nauvis" and game.surfaces.nauvis or game.planets[name].surface
+      if name == "vulcanus" or name == "gleba" then power(surface) end
+      for _, entity in pairs(surface.find_entities_filtered({name = {"transport-belt", "wooden-chest", "entity-ghost", "constant-combinator", "decider-combinator", "small-electric-pole"},
+          area = {{-12, -8}, {12, 40}}})) do
+        entity.destroy()
+      end
+      local gate = surface.create_entity({name = GATE, position = {0, 0}, force = "player", raise_built = true})
+      test("fit_iris", gate.unit_number)
+      decider(gate, {-6.5, 9.5}, DANGER, IRIS, post(gate, "control"), GREEN, GREEN)
+      local dial = surface.create_entity({name = "constant-combinator", position = {-9.5, 9.5}, force = "player"})
+      wire(dial, GREEN, post(gate, "control"), GREEN)
+      dial.get_or_create_control_behavior().add_section()
+      m.gates[name] = {gate = gate, dial = dial.get_control_behavior().get_section(1)}
+      -- Nauvis sends on x -1.5 and receives on 2.5; the others the other way round.
+      local out_x, in_x = -1.5, 2.5
+      if name ~= "nauvis" then out_x, in_x = 2.5, -1.5 end
+      for _, belt in pairs(line(surface, out_x, defines.direction.north)) do
+        belt.get_transport_line(1).insert_at_back({name = "iron-plate", count = 1})
+        belt.get_transport_line(2).insert_at_back({name = "iron-plate", count = 1})
+      end
+      line(surface, in_x, defines.direction.south)
+      m.gates[name].in_x = in_x
+    end
+    storage.master = m
+  end},
+  -- Radio ends are placed every 30 ticks: then each gate's transmit combinator.
+  {40, function()
+    local m = storage.master
+    for name, g in pairs(m.gates) do
+      local surface = g.gate.surface
+      local transmit, receive = post(g.gate, "transmit"), post(g.gate, "receive")
+      local say = surface.create_entity({name = "constant-combinator", position = {transmit.position.x + 3, transmit.position.y}, force = "player"})
+      wire(say, RED, transmit, RED)
+      say.get_or_create_control_behavior().add_section()
+      -- What a circuit wired to Receive reads, at an empty constant combinator wired to it: a post
+      -- outputs only onto a wire attached to it, and a pole there was struck by Fulgora's lightning.
+      local ear = surface.create_entity({name = "constant-combinator", position = {receive.position.x + 3, receive.position.y + 1}, force = "player"})
+      wire(receive, RED, ear, RED)
+      g.say, g.ear = say.get_control_behavior().get_section(1), ear
+    end
+    m.plan = {"vulcanus", "gleba", "fulgora"}
+    m.n = {state = "dial", turn = 1}
+    m.far = {}
+  end},
+  {1, function()
+    local m = storage.master
+    expect("the turns came in order, no dial racing another", m.order,
+      {"nauvis>vulcanus", "vulcanus>nauvis", "nauvis>gleba", "gleba>nauvis", "nauvis>fulgora", "fulgora>nauvis"})
+    expect("no dial failed", m.failures or 0, 0)
+    for name, g in pairs(m.gates) do
+      if (m.received[name] or 0) == 0 then fail(name .. " received nothing in its turn") end
+    end
+    log("STARGATE_AUTOMATION_TEST_PASS: a circuit timeout, robots kept out of the kawoosh, an iris that destroys nothing, the primary gate by circuit, the radio, and one master")
+  end, ready = function() return master_tick() end, timeout = 15000}
 }
 
 script.on_event(defines.events.on_tick, function()
@@ -383,7 +600,7 @@ script.on_event(defines.events.on_tick, function()
     return
   end
   if step.ready and not step.ready() then
-    if storage.wait > step[1] + 3600 then
+    if storage.wait > step[1] + (step.timeout or 3600) then
       fail("waiting at step " .. storage.step)
     end
     return

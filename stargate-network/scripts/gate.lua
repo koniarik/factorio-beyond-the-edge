@@ -19,6 +19,7 @@ local Addresses = require("scripts.addresses")
 
 local Gate = {}
 local ChevronTips = require("scripts.chevron_tips")
+local Radio = require("scripts.radio")
 
 local GATE = "bte-sgn-gate"
 local EXPERIMENTAL_TECH = "bte-sgn-experimental-gates"
@@ -209,9 +210,9 @@ local function sync_barriers(record)
   end
 end
 
--- The gate's circuit outputs: a hidden constant combinator on the gate, joined to its red connector
--- by a script wire, so a red network the player wires to the gate reads the outputs. Red only: a
--- combinator on both colours would be summed twice by any condition reading both.
+-- The gate's circuit outputs: a hidden constant combinator on the gate, wired by script wires to the
+-- Status post of its west circuit unit alone (scripts/radio.lua), on both colours, so the player reads
+-- them there and they never mix with the gate's input.
 local function output(record)
   local unit = record.output
   if unit and unit.valid then
@@ -226,9 +227,9 @@ local function output(record)
   unit.destructible = false
   -- A new combinator holds nothing: write every value afresh.
   record.shown_outputs = nil
-  local red = defines.wire_connector_id.circuit_red
-  unit.get_wire_connector(red, true).connect_to(gate.get_wire_connector(red, true), false, defines.wire_origin.script)
   record.output = unit
+  Radio.ensure(record)
+  Radio.wire_output(record, unit)
   return unit
 end
 
@@ -473,6 +474,7 @@ local function stop_transition(record)
 end
 
 local function remove_companions(record)
+  Radio.destroy(record)
   for _, pair in pairs(record.chevron_lights or {}) do
     for _, object in pairs(pair) do
       if object.valid then
@@ -771,9 +773,12 @@ function Gate.charge(record)
 end
 
 -- Whether a red or green wire reaches the gate: the window shows the circuit condition only then.
--- Whether a player wired the gate. The gate's own output (a script wire to its hidden combinator)
--- does not count: it puts every gate on a red network.
+-- Whether a player wired the gate: its Control post (scripts/radio.lua), which script wires join to
+-- the gate's connectors, or the gate itself. Script wires do not count.
 function Gate.wired(record)
+  if Radio.control_wired(record) then
+    return true
+  end
   local entity = record.entity
   for _, id in pairs({defines.wire_connector_id.circuit_red, defines.wire_connector_id.circuit_green}) do
     local connector = entity.get_wire_connector(id, false)

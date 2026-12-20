@@ -19,6 +19,11 @@ local function test(name, ...)
   return remote.call("bte-sgn-test", name, ...)
 end
 
+-- What a gate outputs, at its Status post (scripts/radio.lua).
+local function status(gate)
+  return test("posts", gate.unit_number).status
+end
+
 local function floor(surface)
   surface.request_to_generate_chunks({0, 0}, 3)
   surface.force_generate_chunk_requests()
@@ -61,15 +66,16 @@ local steps = {
   end},
   {120, function()
     storage.phase = "output"
-    local open = storage.a.get_signal(OPEN_TICKS, defines.wire_connector_id.circuit_red)
+    local open = status(storage.a).get_signal(OPEN_TICKS, defines.wire_connector_id.circuit_red)
     if math.abs(open - 120) > 4 then
       fail("the gate outputs how long its connection has been open: expected about 120, got " .. open)
     end
-    local far = storage.b.get_signal(OPEN_TICKS, defines.wire_connector_id.circuit_red)
+    local far = status(storage.b).get_signal(OPEN_TICKS, defines.wire_connector_id.circuit_red)
     if math.abs(far - 120) > 4 then
       fail("so does the receiving gate: expected about 120, got " .. far)
     end
-    expect("the output is on the red wire only", storage.a.get_signal(OPEN_TICKS, defines.wire_connector_id.circuit_green), 0)
+    expect("the output is on both colours at the Status post", status(storage.a).get_signal(OPEN_TICKS, defines.wire_connector_id.circuit_green), open)
+    expect("and not on the gate's own network, its input", storage.a.get_signal(OPEN_TICKS, defines.wire_connector_id.circuit_red), 0)
     expect("the gate is not counted as wired by its own output", test("wired", storage.a.unit_number), false)
   end},
   -- Just before the limit (600 ticks) the gate is not critical; just after, it is, for 180 ticks.
@@ -82,7 +88,7 @@ local steps = {
     expect("past the limit, the dialing gate goes critical", test("state", a.unit_number).critical ~= nil, true)
     expect("it cannot be destroyed", a.destructible, false)
     expect("or mined", a.minable, false)
-    local left = a.get_signal({type = "virtual", name = "bte-sgn-critical-ticks"}, defines.wire_connector_id.circuit_red)
+    local left = status(a).get_signal({type = "virtual", name = "bte-sgn-critical-ticks"}, defines.wire_connector_id.circuit_red)
     expect("it outputs the ticks left", left > 100 and left <= 180, true)
     expect("and its window says so", test("status_key", a.unit_number), "bte-sgn-gui.status-critical")
     -- Switched off, it stays connected: nothing stops it now.
@@ -116,7 +122,7 @@ local steps = {
     expect("its heat glow goes with it", left, 0)
     expect("the receiving gate survives", storage.b.valid, true)
     expect("and is freed", test("state", storage.b.unit_number).incoming, nil)
-    expect("its output clears", storage.b.get_signal(OPEN_TICKS, defines.wire_connector_id.circuit_red), 0)
+    expect("its output clears", status(storage.b).get_signal(OPEN_TICKS, defines.wire_connector_id.circuit_red), 0)
   end},
   -- The blast waves take a moment to travel out.
   {240, function()

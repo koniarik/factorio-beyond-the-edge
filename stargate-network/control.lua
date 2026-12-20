@@ -6,6 +6,7 @@ local Railway = require("scripts.railway")
 local Addresses = require("scripts.addresses")
 local Dhd = require("scripts.dhd")
 local Belts = require("scripts.belts")
+local Radio = require("scripts.radio")
 
 -- A gate going: its rails are cleared while its entity is still valid.
 local function gate_removed(id, record)
@@ -24,7 +25,8 @@ local COMPANIONS = {
   "bte-sgn-site-frost", "bte-sgn-thermometer", "bte-sgn-capacitor",
   "bte-sgn-rail", "bte-sgn-rail-hidden", "bte-sgn-station",
   "bte-sgn-exit-signal", "bte-sgn-entry-signal", "bte-sgn-entry-control",
-  "bte-sgn-tug", "bte-sgn-output", "bte-sgn-iris-site", "bte-sgn-heat-store"
+  "bte-sgn-tug", "bte-sgn-output", "bte-sgn-iris-site", "bte-sgn-heat-store",
+  "bte-sgn-radio-transmit", "bte-sgn-radio-receive"
 }
 -- The belt slots' hidden runs and linked belts, one pair for every belt tier (prototypes/belts.lua).
 for name in pairs(prototypes.get_entity_filtered({{filter = "type", type = {"transport-belt", "linked-belt"}}})) do
@@ -172,6 +174,7 @@ script.on_nth_tick(UPDATE_TICKS, function()
   Dhd.update()
   Belts.maintain()
   Gate.update_glow()
+  Radio.maintain()
   Gui.update()
 end)
 -- Gates fed in full run their steady draw without the script (scripts/power_bank.lua, direct mode);
@@ -191,6 +194,7 @@ end)
 -- only while someone travels.
 script.on_event(defines.events.on_tick, function()
   Gate.collect()
+  Radio.update()
   if (storage.transfers and next(storage.transfers)) or (storage.exits and next(storage.exits)) then
     Transfer.update()
   end
@@ -298,6 +302,12 @@ if script.active_mods["bte-stargate-network-runtime-test"] or script.active_mods
         target = record.target, dial_planet = record.dial_planet, chevron = Gate.chevron(record),
         failure = record.dial_failure and record.dial_failure.reason, exit_missing = record.exit_missing,
         critical = record.critical, frozen = record.frozen}
+    end,
+    -- A gate's circuit posts (scripts/radio.lua): control, status, transmit, and receive.
+    posts = function(id)
+      local record = Gate.get(id)
+      local radio = record and Radio.ensure(record)
+      return radio and {control = radio.control, status = radio.status, transmit = radio.transmit, receive = radio.receive}
     end,
     -- The iris: fit one, set its window switch, and read how far it is closed (nil without one).
     fit_iris = function(id)

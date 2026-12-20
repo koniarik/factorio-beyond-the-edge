@@ -31,7 +31,7 @@ local function lab(name)
 end
 
 local function signal(gate, name)
-  return gate.get_signal({type = "virtual", name = "bte-sgn-" .. name}, RED)
+  return remote.call("bte-sgn-test", "posts", gate.unit_number).status.get_signal({type = "virtual", name = "bte-sgn-" .. name}, RED)
 end
 
 -- A constant combinator beside `gate`, wired red to it, sending `name` = value.
@@ -39,7 +39,7 @@ local function send(gate, name, value)
   local combinator = gate.surface.create_entity({name = "constant-combinator", position = {-6, 6}, force = "player"})
   combinator.get_or_create_control_behavior().get_section(1).set_slot(1,
     {value = {type = "virtual", name = "bte-sgn-" .. name, quality = "normal"}, min = value})
-  combinator.get_wire_connector(RED, true).connect_to(gate.get_wire_connector(RED, true))
+  combinator.get_wire_connector(RED, true).connect_to(remote.call("bte-sgn-test", "posts", gate.unit_number).control.get_wire_connector(RED, true))
   return combinator
 end
 

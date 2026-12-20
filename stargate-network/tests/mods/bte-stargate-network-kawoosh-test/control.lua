@@ -131,7 +131,7 @@ local steps = {
   end, ready = function()
     -- Through once the exit is rebuilt, and out whole: every carriage past the zone (y 15).
     local k = storage.k
-    if k.a.get_signal({type = "virtual", name = "bte-sgn-train-passing"}, defines.wire_connector_id.circuit_red) == 1 then
+    if remote.call("bte-sgn-test", "posts", k.a.unit_number).status.get_signal({type = "virtual", name = "bte-sgn-train-passing"}, defines.wire_connector_id.circuit_red) == 1 then
       storage.saw_passing = true
     end
     local loco = k.kb.find_entities_filtered({type = "locomotive"})[1]
@@ -146,7 +146,7 @@ local steps = {
     return true
   end},
   {30, function()
-    expect("and stopped once it was through", storage.k.a.get_signal({type = "virtual", name = "bte-sgn-train-passing"},
+    expect("and stopped once it was through", remote.call("bte-sgn-test", "posts", storage.k.a.unit_number).status.get_signal({type = "virtual", name = "bte-sgn-train-passing"},
       defines.wire_connector_id.circuit_red), 0)
     -- The far gate's iris closes.
     storage.phase = "far iris"

@@ -8,6 +8,7 @@ require("prototypes.signals")
 require("prototypes.dhd")
 require("prototypes.overload")
 require("prototypes.iris")
+require("prototypes.radio")
 
 -- How a gate dials (scripts/gate.lua, PLAN.md "Dialing"): the chevrons of an address, ticks per chevron
 -- with the gate's own dialing computer and with a DHD, and how much more the computer costs than a DHD. Activation
