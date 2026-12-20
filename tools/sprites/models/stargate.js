@@ -63,12 +63,12 @@ function setBase(root, name) {
   root.userData.veil.depth.visible = VEILS.includes(name);
 }
 
-// The finished gate with every track layout. Both options are Stargate Network's (models/sgn-gate.js):
+// The finished gate with every track layout. The options are Stargate Network's (models/sgn-gate.js):
 // `sunk` sinks the ring into the deck (lib/stargate-parts.js, SUNK), and `frost` (lib/sgn-frost.js
 // sgnFrost) prepares the model and returns the function that frosts a mesh's material in the frozen
-// pictures, in place of lib/frost.js.
-export async function buildGate({ sunk = false, frost = null } = {}) {
-  const root = await build({ state: "complete", tracks: [...TRACK_LANES.single, ...TRACK_LANES.double], sunk });
+// pictures, in place of lib/frost.js; `extras` adds parts before the lean (lib/sgn-port-boxes.js).
+export async function buildGate({ sunk = false, frost = null, extras = null } = {}) {
+  const root = await build({ state: "complete", tracks: [...TRACK_LANES.single, ...TRACK_LANES.double], sunk, extras });
   const lamp = root.userData.lights;
   root.userData.darkLamp = new THREE.MeshStandardMaterial({color: 0x15191c, roughness: 1, metalness: 0, envMapIntensity: 0});
   root.userData.whiteLamp = new THREE.MeshStandardMaterial({emissive: 0xffffff, emissiveIntensity: lamp.emissiveIntensity, emissiveMap: lamp.emissiveMap});

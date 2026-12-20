@@ -1494,7 +1494,9 @@ export async function build({ sunk = false, ...options } = {}) {
 }
 
 // Synchronous, so no other build can run while SUNK is set for this one.
-function buildModel({ state = "complete", tracks: lanes = null } = {}, lit) {
+// `extras(root, m, { GROUND })`, for Stargate Network's models (lib/sgn-port-boxes.js), adds parts before the
+// model is leaned, so they lean with it.
+function buildModel({ state = "complete", tracks: lanes = null, extras = null } = {}, lit) {
   const spec = STATES[state];
   if (!spec) throw new Error(`unknown Stargate state ${state}`);
   const root = new THREE.Group();
@@ -1531,6 +1533,7 @@ function buildModel({ state = "complete", tracks: lanes = null } = {}, lit) {
   }
   else if (!ruined) tape(root, m);
   if (lanes) tracks(root, m, lanes);
+  if (extras) extras(root, m, { GROUND });
   lean(root);
   // The models are lit from the north-west like the rest of the game, which leaves the south face
   // the camera sees in shade; a gentle fill from the south-west keeps the faces readable.

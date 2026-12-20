@@ -418,8 +418,9 @@ data:extend({{
 -- a hidden reactor over the gate's footprint, with no fuel and no output. Heat pipes connect to it
 -- only at its twelve ports, as to a nuclear reactor: four along each side, and one near each end of
 -- the back and of the front (clear of the belt slots), each drawn with the reactor's own connection
--- patch for its side. The gate is warm while the store is at 30 °C or more, as any Aquilo building is
--- once the heat reaching it is (Factorio gives planets no temperature, only a needs-heating flag); the
+-- patch for its side, running into the gate's machinery or a heat port box in its art
+-- (tools/sprites/lib/sgn-port-boxes.js, kept in step with PORTS). The gate is warm while the store is at 30 °C or more, as any Aquilo building
+-- is once the heat reaching it is (Factorio gives planets no temperature, only a needs-heating flag); the
 -- script draws 5 MW from it all the time. Its capacity is set by reactor time: one nuclear reactor
 -- (40 MW) beside the gate, heating only it, brings it from 15 °C to 30 °C in 10 minutes, 21 GJ net of
 -- the 5 MW draw, so 1.4 GJ a degree. It holds up to 1,000 °C, as a reactor does; filled that far, a
@@ -429,16 +430,16 @@ local vanilla_reactor = data.raw.reactor["nuclear-reactor"]
 local PORTS = {
   {position = {-4.5, -5.5}, direction = defines.direction.north},
   {position = {6.5, -5.5}, direction = defines.direction.north},
-  {position = {7.5, -3.5}, direction = defines.direction.east},
-  {position = {7.5, -0.5}, direction = defines.direction.east},
-  {position = {7.5, 2.5}, direction = defines.direction.east},
-  {position = {7.5, 5.5}, direction = defines.direction.east},
+  {position = {7.5, -4.5}, direction = defines.direction.east},
+  {position = {7.5, -1.5}, direction = defines.direction.east},
+  {position = {7.5, 1.5}, direction = defines.direction.east},
+  {position = {7.5, 4.5}, direction = defines.direction.east},
   {position = {6.5, 7.5}, direction = defines.direction.south},
   {position = {-4.5, 7.5}, direction = defines.direction.south},
-  {position = {-5.5, 5.5}, direction = defines.direction.west},
-  {position = {-5.5, 2.5}, direction = defines.direction.west},
-  {position = {-5.5, -0.5}, direction = defines.direction.west},
-  {position = {-5.5, -3.5}, direction = defines.direction.west},
+  {position = {-5.5, 4.5}, direction = defines.direction.west},
+  {position = {-5.5, 1.5}, direction = defines.direction.west},
+  {position = {-5.5, -1.5}, direction = defines.direction.west},
+  {position = {-5.5, -4.5}, direction = defines.direction.west},
 }
 -- The vanilla reactor's patch for the middle port of each side (its sheets hold three a side, in the
 -- order north, east, south, west).
@@ -459,10 +460,17 @@ local function variation(sheet, index)
   sprite.x = (index - 1) * sheet.width
   return sprite
 end
+-- The back ports draw no patch: the gate's art leans its tall back machinery up the screen over the
+-- port tile, and a patch, drawn above all of the gate, ran across it (seen in graphics screenshots).
+-- With none, the player's pipe stops at the gate's edge, where the machinery begins, and reads as
+-- running behind it. A port with no pipe draws nothing either: the reactor's capped patch has no
+-- frozen picture (a reactor never freezes), so it stood out as a dark square on the frozen gate.
 local function patches(field)
   local variations = {}
   for _, port in ipairs(PORTS) do
-    variations[#variations + 1] = variation(vanilla_reactor[field].sheet, PATCH[port.direction])
+    local disconnected = field:find("disconnected", 1, true)
+    variations[#variations + 1] = (disconnected or port.direction == defines.direction.north)
+      and util.empty_sprite() or variation(vanilla_reactor[field].sheet, PATCH[port.direction])
   end
   return variations
 end

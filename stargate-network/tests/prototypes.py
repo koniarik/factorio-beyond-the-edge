@@ -469,6 +469,14 @@ def check_graphics(t):
     if store:
         buffer = store.get("heat_buffer", {})
         t.check("the heat store has twelve ports", len(buffer.get("connections", [])), 12)
+        # The gate's art draws a heat port box at these ports (tools/sprites/lib/sgn-port-boxes.js,
+        # PORT_BOXES, kept in step): four a side a tile towards the back, two on the back, two on the front.
+        def at(position):
+            return (position["x"], position["y"]) if isinstance(position, dict) else tuple(position)
+        ports = sorted(at(c.get("position")) for c in buffer.get("connections", []))
+        t.check("the heat ports sit where the gate's art expects them", ports, sorted([
+            (-4.5, -5.5), (6.5, -5.5), (6.5, 7.5), (-4.5, 7.5),
+            *[(7.5, y) for y in (-4.5, -1.5, 1.5, 4.5)], *[(-5.5, y) for y in (-4.5, -1.5, 1.5, 4.5)]]))
         # One reactor (40 MW) beside the gate brings it from 15 to 30 degrees, where it is warm as any
         # Aquilo building is, in 10 minutes, net of the gate's 5 MW draw.
         t.check("one reactor warms the gate in 10 minutes", round(1.4e9 * (30 - 15) / (40e6 - 5e6) / 60), 10)

@@ -249,7 +249,7 @@ A gate carries items on belts as well as travellers. It has six **belt slots**, 
 
 ### Freezing on Aquilo
 
-On surfaces that require heating, such as Aquilo, a finished gate has **twelve heat ports**, as a nuclear reactor does: four along each side, and one near each end of its back and front. Heat pipes connect to the gate only there.
+On surfaces that require heating, such as Aquilo, a finished gate has **twelve heat ports**, as a nuclear reactor does: four along each side, and one near each end of its back and front. Heat pipes connect to the gate only there. The ports are on the gate's edge on every planet. They take heat only where buildings need heating.
 
 - **Warm at 30 °C,** like any other Aquilo building. Below that, the gate is frozen.
 - **A lot of mass:** one nuclear reactor beside the gate, heating nothing else, takes **10 minutes** to warm a frozen gate.

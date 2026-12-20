@@ -3,7 +3,7 @@
 local S = require("base")
 local STEP = 15
 -- The gate's east ports, in tiles from its origin (prototypes/entities.lua, bte-sgn-heat-store).
-local PORT_Y = {-3.5, -0.5, 2.5, 5.5}
+local PORT_Y = {-4.5, -1.5, 1.5, 4.5}
 script.on_event(defines.events.on_tick, function()
   storage.t = (storage.t or 0) + 1
   local t = storage.t
