@@ -80,6 +80,17 @@ Stargate Network's gate has a heat port box at seven of its twelve heat ports (`
 - **The camera sees the sides edge-on:** the model is viewed from the south at 50 degrees, so detail on east and west faces, such as pipes climbing a side wall, all but vanishes. Only what lies on top surfaces or faces south reads.
 - **The frost needs normals:** `lib/sgn-frost.js` patches every material's shader, and a `MeshBasicMaterial` has no normals, so it failed to compile (`'objectNormal' : undeclared identifier`). Use `MeshStandardMaterial` for every part of the gate.
 
+## A Heat Layer From the Model
+
+Stargate Network's gate has a `heat` and a `heat-glyphs` layer (`tools/sprites/models/sgn-gate.js`), drawn by its script as a heated pipe's glow (see [`factorio-runtime.md`](factorio-runtime.md#drawing-a-heated-pipes-glow-from-a-script)). Found while making them in December 2026, by comparing previews and game screenshots beside real heat pipes:
+
+- **What glows:** only what carries heat, as the game lights only a reactor's copper (`base/graphics/entity/nuclear-reactor/reactor-heated.png`). A first version made every part but the floor glow orange, which read as repainted, not hot. The chevrons and the port boxes, lit, read as flat orange blocks.
+- **A variant that swaps materials:** the model's `setVariant` wraps Stargate's: in `heat` it sets every other variant's pictures to the default, then gives the hot parts a hot material (tag `heat`). The others stay as they are and hide the hot parts by depth. Both layers are `webgl: true`, so a `--blender` export writes them with the rest.
+- **Hot metal is a matcap:** a `MeshMatcapMaterial` whose matcap is a radial ramp of the heated pipe's colours gives the pipe's falloff, pale where a part faces the camera and red brown at its edges, unlit. Keep the parts' normal maps, not their colour maps: those darkened it to a dull red. Adding orange light over a pale grey part washed it to pinkish white; the game's mechanism draws it over instead.
+- **Glyphs from icons:** the address glyph icons are a cream fill inside a dark outline. As an alpha map, only the fill is the glyph: cut by the whole shape, outline and fill ran together into a blob. A decal must sit on the frontmost face. The ring's dial plates, 0.035 tiles proud, hid glyphs placed on the band behind them.
+- **Line art up with the model:** the ring has 36 tiles of 10 degrees, with the chevrons on the joints. The glyphs sit in the middle of the tiles, and the hoses plug into the middle of one: at a joint they looked misplaced.
+- **Compare against the game:** previews by day and night are only approximations of the game's lighting. Check strength in a game screenshot beside real heat pipes at the same temperature, by day and at night.
+
 ## Frost From a Height Map
 
 Stargate Network's frozen gate (`stargate-frost`, `stargate-top-frozen`, and the two `stargate-frozen-ramp` sheets) is frosted by `tools/sprites/lib/sgn-frost.js`. Stargate keeps `lib/frost.js`, and so do the construction site and stages of both mods. Found while making it in December 2026, on Blender renders of the frozen pictures:

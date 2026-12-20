@@ -117,3 +117,12 @@ Probed headless on an Aquilo surface in 2.1.25 (December 2026), for Stargate Net
 - A `heat-pipe` copy with `heat_buffer.connections = {}` connects to no other heat entity, yet still heats what stands next to it. A transport belt beside it, and one diagonal to it, never froze while a script held the pipe at 60 °C. A belt with no pipe froze within 300 ticks.
 - Heat does not flow from such a pipe into a normal heat pipe beside it: the normal pipe stayed at 15 °C for 1,800 ticks. So a script-held heat source of this kind cannot feed a player's heat network.
 - `LuaEntity.temperature` is writable on heat pipes; setting it every tick held the pipe at its value against the belts' 10 kW draw.
+
+## Drawing a Heated Pipe's Glow From a Script
+
+Found while giving Stargate Network's gate its heat glow (December 2026, 2.1.25, graphics screenshots on Nauvis by day and at night, beside real heat pipes at 675 °C and 1,000 °C):
+
+- **How the game draws it:** a heat pipe's heated picture is `apply_heat_pipe_glow` in `base/prototypes/entity/entities.lua`: the sprite tinted `heated_pipes_tint` `{0.5, 0.4, 0.3, 0.5}`, plus a copy with `draw_as_light = true` tinted `heat_glow_tint` `{1, 1, 1, 1}`. The heated sprites themselves are a pale peach (#f1b797) where the pipe faces the camera, tan orange (#d7936c) through it, and red brown (#b55034) at its edges, and only about 20 % opaque.
+- **The same from a script:** a `sprite` prototype with those two layers, drawn with `rendering.draw_sprite`, gives the same look by day and the same light at night. The call's `color` multiplies every layer's tint, so `{L, L, L, L}` fades it by heat.
+- **Opaque art takes the full tint:** an opaque sheet at a quarter of the tint was invisible against the pipes beside it. At the full tint it matched them. Thin details such as glyph strokes still glowed too little, and needed a second layer of their own at the full colour `{1, 1, 1, 1}`, with its own light.
+- **Above a building's top picture:** a glow meant to cover a whole building must sit above the building's highest layer. Stargate Network draws it on `elevated-higher-object`, above its top companion on `elevated-object`.
