@@ -217,7 +217,7 @@ Like the other suites, it does not exercise GUI, visuals, or real inserter and b
 
 ## Filming the manual's GIFs
 
-The manual's GIFs are filmed in a game window. One script regenerates them all, in about 10 minutes of game windows, from the repository root (`FACTORIO_BIN` and `BTE_FACTORIO_HOME` set, Homebrew's `ffmpeg-full` as `FFMPEG`, and `gifsicle`):
+The manual's GIFs are filmed in a game window. One script regenerates them all, in about 10 minutes of game windows, from the repository root (`FACTORIO_BIN` and `BTE_FACTORIO_HOME` set, and `gifsicle`). It uses whatever `FFMPEG` names, or else Homebrew's `ffmpeg-full` when it is installed. On 2026-12-20 Homebrew's plain `ffmpeg` no longer started (a missing `libx265` library), and the run stopped before writing any GIF:
 
 ```sh
 stargate-network/tests/films/film-all.sh            # every GIF in the manual

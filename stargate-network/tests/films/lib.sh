@@ -1,8 +1,12 @@
 #!/usr/bin/env bash
 # Shared by film.sh and film-all.sh: packaging the mod, filming a helper mod in a game window, and
 # joining frames into a GIF. Sourced, not run. Needs FACTORIO_BIN and BTE_FACTORIO_HOME as for
-# tests/factorio.sh, ffmpeg built with drawtext (FFMPEG, default ffmpeg), and gifsicle.
-FFMPEG="${FFMPEG:-ffmpeg}"
+# tests/factorio.sh, ffmpeg built with drawtext (FFMPEG; by default Homebrew's ffmpeg-full when it is
+# installed, else ffmpeg), and gifsicle.
+FULL_FFMPEG=/opt/homebrew/opt/ffmpeg-full/bin/ffmpeg
+if [[ -z "${FFMPEG:-}" ]]; then
+  if [[ -x "$FULL_FFMPEG" ]]; then FFMPEG="$FULL_FFMPEG"; else FFMPEG=ffmpeg; fi
+fi
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 FILMS="$ROOT/stargate-network/tests/films"
 FONT="${FILM_FONT:-/System/Library/Fonts/Supplemental/Arial Bold.ttf}"
