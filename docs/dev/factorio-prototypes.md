@@ -60,3 +60,19 @@ The dump is written to `~/Library/Application Support/factorio/script-output/dat
 - **Warp Drive:** State overlay frame counts are duplicated in `warp-drive/prototypes/entities.lua` and `warp-drive/scripts/visuals.lua`, and the circuit wire points follow the 3D model's terminal. Change them together ([`warp-drive/docs/architecture.md`](../../warp-drive/docs/architecture.md)).
 - **Stargate:** The construction bills (Space Age and base game) are written only in `stargate/prototypes/construction.lua` (mirrored by `stargate/README.md` and `stargate/tests/prototypes.py`). `data.lua` publishes the chosen bill as the `bte-stargate-construction-bill` mod-data so other mods can replace it, and `data-final-fixes.lua` rounds every amount up to whole stacks so a delivery cannot overshoot. The gate's 14x14 footprint is offset so its centre is its position plus `(1, 1)` (`CENTER`), and every sprite shift follows the boxes. The complete body and ramp draw under the back veil and travellers; only the upper arch and front veil draw above travellers. Each lamp belongs to one neutral glow mask tinted cyan or red. Power figures live in the `bte-stargate-power` mod-data ([`stargate/docs/architecture.md`](../../stargate/docs/architecture.md), [`docs/power.md`](../power.md)).
 - **Round geometry foreshortening:** Round parts of the Growth Facility and Warp Drive are squashed front to back by `ROUND_DEPTH = 0.78`; see [`docs/dev/generated-assets.md`](generated-assets.md#round-geometry-foreshortening).
+
+## Sound Prototypes
+
+Found while adding Stargate Network's dial sounds (December 2026), from the 2.1.25 prototype docs (`doc-html/prototype-api.json`):
+
+- A `sound` prototype's `audible_distance_modifier` must lie between 0 and 1. An entity's working sound (the `Sound` type) takes any value from 0 up. Stargate 0.1 gives its `sound` prototypes 1.5, and they load without an error, but whether a value above 1 carries any further is unverified. Keep `sound` prototypes within 0 to 1.
+- `LuaSurface.play_sound` cannot be stopped once started. A long sound tied to a state that can be cancelled (such as a rumble over a dial) is better cut into parts played one by one, so a cancel falls quiet within one part.
+- `aggregation = {max_count = 2, remove = true, count_already_playing = true}` on a `sound` prototype caps how many copies play at once, so a sound triggered by a flickering circuit cannot pile up.
+
+## Hidden Belt Copies
+
+Found while adding Stargate Network's belt slots (December 2026, 2.1.25, prototype load):
+
+- Every belt type (`transport-belt`, `underground-belt`, `splitter`, `linked-belt`, and the rest) must collide with the others. A `linked-belt` copy given an empty `collision_mask` fails to load: "collision_mask must collide with entity prototype transport-belt". Keep the copied belt's mask, and place the copy by script (`create_entity` does not check collisions) where a building would otherwise block it.
+- A `linked-belt` copy can take a transport belt's `speed` and `belt_animation_set`, so it runs and looks like that tier. Its `structure` sprites accept `__core__/graphics/empty.png` (size 1) for each direction, which leaves only the belt drawn.
+- Space Age gives every transport belt `heating_energy` (10 kW), and a deep copy keeps it. On Aquilo a copy placed where no heat pipe reaches, such as inside a building's footprint, freezes and stops its items. Set `heating_energy = nil` on such copies (seen in the prototype data; `space-age/base-data-updates.lua`).

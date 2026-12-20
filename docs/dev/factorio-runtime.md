@@ -40,3 +40,72 @@ Factorio's local runtime API reference limits `PlaySoundSpecification.volume_mod
 - **Same-version reinstalls skip `on_configuration_changed`:** Reinstalling a mod with the same version does not fire `on_configuration_changed`. State upgrades that must reach existing saves during development run from a periodic check instead (`stargate/scripts/railway.lua`, `Railway.maintain`).
 - **Cross-mod isolation and event order:** Each mod has its own `storage`, so another mod reads a mod's state only through its remote interface. Event handlers of a mod that depends on another run after the dependency's handlers for the same event.
 - **Fixed-increment floating-point ratios:** Ratios built from fixed increments can land just below a step edge (`0.45 * 20 = 8.999...`). Add a small epsilon before `math.floor` when picking a step from them.
+
+## Custom Entity Status
+
+Found while adding Stargate Network's Dial Home Device (December 2026), from the 2.1.25 API docs (`runtime-api.json`); not yet checked in a game window:
+
+- `LuaEntity.custom_status = {diode = defines.entity_status_diode.<green|red|yellow>, label = LocalisedString}` shows a mod's own status line in the entity's tooltip and window. The DHD sets it to show which gate it is linked to, or that it is frozen. Whether it replaces the engine's own "Frozen" status is unverified, so the DHD's label says frozen itself.
+- The label is set once and does not follow later changes (a renamed gate), so the DHD refreshes it every 30 ticks.
+
+## Scripted Atomic Blasts
+
+Found while adding Stargate Network's 38-minute overload (December 2026), in headless runs (`tests/mods/bte-stargate-network-overload-test`):
+
+- `surface.create_entity({name = "atomic-rocket", position = p, target = q, speed = 1})` with `p` a tile from `q` detonates on the next tick. A copy of its prototype with scaled `radius` fields works the same.
+- The damage comes from the blast's wave projectiles, which spread over tens of ticks: a wooden chest 20 tiles away was still at full health 20 ticks after the detonation, and destroyed within 240. Check blast damage a few seconds later, not on the tick.
+
+## Script-Wired Hidden Outputs
+
+Found while adding Stargate Network's circuit output (December 2026), in headless runs (`tests/mods/bte-stargate-network-overload-test`):
+
+- A hidden constant combinator joined to an entity by a script wire (`connect_to(target, false, defines.wire_origin.script)`) puts that entity on a circuit network: `get_circuit_network` is no longer nil, and `get_signal` on the entity reads the combinator's output with no player wire attached. Code that treats "has a network" as "a player wired it" must look at `LuaWireConnector.connections` and skip `origin == defines.wire_origin.script`.
+- A constant combinator emits on every colour it is connected to, and a circuit condition sums red and green, so an output wired to both colours reads double. Wire it to one colour.
+
+## Killing What Stands in an Area
+
+Found while adding Stargate Network's kawoosh (December 2026), in headless runs (`tests/mods/bte-stargate-network-dialing-test`, `bte-stargate-network-kawoosh-test`):
+
+- `LuaEntity.get_driver()` and `get_passenger()` raise "Entity is not vehicle" on anything but a vehicle; they do not return nil. Check the entity type first (cars and Spidertrons have both seats, rolling stock only a driver).
+- A vehicle's `die()` throws its driver and passenger out alive. To kill the riders, kill their characters first. `get_driver()` gives a character entity for someone seated in person, but a `LuaPlayer` for someone driving by remote control: that player's `character` (if any) stands elsewhere, so leave a `LuaPlayer` rider alone. Found by a Fable review against `scripts/transfer.lua`'s crew handling, not yet probed in game.
+- `LuaEntity.active` is read-only in 2.1. A test that freezes a unit's AI sets `disabled_by_script = true` instead.
+- Killing entities raises `on_entity_died` and the mod's own removal handlers at once. Doing it from a periodic loop rather than from the middle of a state change (such as setting up a connection) keeps those handlers away from half-made state.
+- **What counts as a building:** `LuaEntityPrototype.is_building` (2.1.25 runtime docs, `doc-html/runtime-api.json`) covers rails (elevated rails, supports, and ramps too), belts, pipes and pumps, poles, and also `simple-entity` (rocks, Fulgoran ruins and vaults, Vulcanus chimneys), enemy spawners and worms, markets, and the `simple-entity-with-owner` and `-with-force` types. It leaves out landmines, ghosts, tile ghosts, cliffs, trees, plants, ore, corpses, spider legs, and demolisher body segments. It goes by type alone, so other mods' hidden helper parts (energy interfaces, combinators, lamps) count too; `prototype.items_to_place_this` being empty tells them apart from a player's buildings. Found by a Fable review of the docs; the landmine, rock, and item rule are checked in `tests/mods/bte-stargate-network-dialing-test`.
+- **Ghosts on death** come only with the force's `create_ghost_on_entity_death`, which the Construction Robotics technology turns on (`base/prototypes/technology.lua`). A test that expects ghosts researches it first.
+- **A ghost revived while the killing still runs is killed again.** Revive or rebuild only once the area is safe.
+- **Rail ghosts and signals:** a rail signal whose track ahead has been destroyed still reads open, since it guards nothing. Checking for the track itself is needed before sending a train into it.
+
+## Constant Combinator Outputs Lag a Tick
+
+Found while adding Stargate Network's state signals (December 2026), in a headless run: values set on a constant combinator's section reach the circuit network on the next tick. `get_signal` on the wired entity in the same tick still reads the old value, so a test reads outputs a tick after setting them.
+
+## Held Animation Frames
+
+Found while drawing Stargate Network's iris (December 2026), from the 2.1.25 runtime docs and the screenshot test's film:
+
+- `rendering.draw_animation` shows frame `(tick * animation_speed + animation_offset) % frame_count`, counted from game tick 0. With `animation_speed = 0` it holds `animation_offset` as the 0-based frame whatever the tick, so a script can pick frames by state (the iris's progress) by writing `animation_offset`.
+- `render_layer = "wires-above"` sorts above `elevated-higher-object` (where the gate's front veil and transitions draw) and below `explosion` (the kawoosh), so the iris covers the veil while the kawoosh would cover the iris.
+
+## Linked Belts Across Surfaces
+
+Probed headless in 2.1.25 (December 2026), for Stargate Network's belts through the gate:
+
+- `LuaEntity.connect_linked_belts` links two `linked-belt` entities on different surfaces, and items flow from the input to the output across them. No error is raised, and `linked_belt_neighbour` reports the other surface's belt.
+- Setting `linked_belt_type = "output"` after creating the entity flips its `direction`: one created facing north then faces south and passes nothing on to a north-facing belt beyond it. Pass the type at creation instead (`create_entity{..., type = "output"}`), which keeps the given direction. An input keeps its direction either way.
+- An input facing north takes items from a north-facing belt behind it; an output facing north hands them to a north-facing belt ahead. A pair facing the wrong way leaves the feeding belt backed up, with nothing reported.
+- The vanilla `linked-belt` moves at `belt_speed` 0.03125, the yellow belt's 15 items a second; a faster pair needs its own prototype.
+
+## Items on Belts Under a Building's Floor
+
+Seen in a graphics run of Stargate Network's belt slots (December 2026, 2.1.25):
+
+- A belt's picture draws on `transport-belt`, but the items on it draw on `item`, well above it. A building's floor sprite on a layer between them (`floor-mechanics`, for example) hides the belt and not its items, which then seem to float over the floor.
+- `floor-mechanics-under-corpse` and `floor-mechanics` are adjacent layers just below `item` (`RenderLayer` in the API docs). With the floor on the first, a script can draw the belt itself on the second (`rendering.draw_animation`), under the items.
+- A belt's animation can be drawn that way from an `animation` prototype cut from its `belt_animation_set.animation_set` sheet: one row of `frame_count` frames per direction (or `frame_count / line_length` rows), in the order of the set's direction indices (north 3, south 4 by default, counted from 1). It matches the real belt at `belt_speed * animation_speed_coefficient` frames a tick.
+
+## Making an Entity Unstoppable
+
+Found while giving Stargate Network's gate its critical phase (December 2026, 2.1.25 runtime docs and a headless test):
+
+- `LuaEntity.minable` is read only in 2.1: assigning it raises "LuaEntity::minable is read only". The writable flag is `minable_flag`; `minable` reports the result, together with the prototype and entity conditions.
+- `destructible = false` makes `damage()` do nothing (a test struck the gate for 10^9 and it stood). The gate sets `destructible` back to true before its own `die()`; whether `die()` works on an indestructible entity was not tested.
