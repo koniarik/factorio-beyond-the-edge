@@ -117,6 +117,11 @@ export async function materials() {
     concrete: await factorioTexture(REFINED, { crop: [0, 0, 512], scale: 9, tint: 0xb4b4b4 }),
     charred: await factorioTexture(REFINED, { crop: [0, 0, 512], scale: 9, tint: 0x6a645c }),
     raw: await factorioTexture(CONCRETE, { crop: [512, 0, 512], scale: 9, tint: 0x9a8f80 }),
+    // The open pit of Stargate Network's gate under assembly (PIT): dark, low earth with clods and stones.
+    // The game's own dirt tile, stretched over the pit's slopes, smeared and looked pasted on.
+    dirt: textured({ color: 0x5a4d3f, grime: 0.45, rust: 0, scratches: 0, variation: 0.22, roughness: 0.95, metalness: 0,
+      bump: 6, scale: 5, seed: 97 }),
+    stone: textured({ color: 0x6e675e, grime: 0.4, scratches: 0, variation: 0.25, roughness: 0.9, metalness: 0, bump: 2, scale: 1, seed: 93 }),
     steel: textured({ color: 0x70777f, panels: 2, rivets: true, grime: 0.35, rust: 0.05, scratches: 0.35, scale: 1.5, metalness: 0.65, roughness: 0.45, seed: 75 }),
     // ringSlab supplies polar UVs so the plate courses follow the machined rim.
     ringSteel: Object.assign(textured({ color: 0x70777f, panels: 2, rivets: true, grime: 0.35, rust: 0.05, scratches: 0.35, metalness: 0.65, roughness: 0.45, seed: 75 }), {userData: {keepUV: true}}),
@@ -163,6 +168,11 @@ let SUNK = false;
 // Stargate Network's hoses (build() `edgeHoses`, and every sunk ring): plugged into the ring's outer
 // edge at the middle of a tile, clear of the glyphs, not into its front face.
 let EDGE_HOSES = false;
+// Stargate Network's gate under assembly (build() `pit`): where its finished deck will lie over the
+// trench, the pit shows bare dirt instead of finished concrete ("open"), or the deck already covers
+// its two sides, from 3 tiles out ("sides"), so the stages lead up to the finished, sunk deck (marked
+// on game screenshots). Stargate's stages keep their concrete pit.
+let PIT = null;
 
 /** The floor height at (x, z): level at the border, sloping into the basin, with the trench under the ring. */
 function floorHeight(x, z, { trench = true, sunk = false } = {}) {
@@ -241,7 +251,7 @@ export function floor(root, material, options) {
   const geometry = new THREE.PlaneGeometry(HALF * 2, HALF * 2, n, n);
   geometry.rotateX(-Math.PI / 2);
   const position = geometry.attributes.position;
-  const height = options?.ruin ? ruinHeight : (x, z) => floorHeight(x, z, options);
+  const height = options?.height ?? (options?.ruin ? ruinHeight : (x, z) => floorHeight(x, z, options));
   const straight = HALF - 1;
   for (let i = 0; i < position.count; i++) {
     let x = position.getX(i), z = position.getZ(i);
@@ -256,7 +266,7 @@ export function floor(root, material, options) {
   geometry.computeVertexNormals();
   part(root, options?.ruin ? brokenEdge(geometry) : geometry, material).userData.floor = true;
   // A kerb along the border, so the slab has an edge rather than a paper-thin rim. A ruin's is broken.
-  if (options?.ruin) return;
+  if (options?.ruin || options?.noRim) return;
   const radius = 1;
   for (const [w, d, x, z] of [
     [HALF * 2, 0.28, 0, -HALF + 0.14],
@@ -270,6 +280,54 @@ export function floor(root, material, options) {
     const a = q * Math.PI / 2, mid = a + Math.PI / 4;
     const fillet = sector(radius - 0.28, radius, a, a + Math.PI / 2, 0.32, 24);
     part(root, fillet.rotateX(-Math.PI / 2), options.rim, [Math.sign(Math.cos(mid)) * straight, GROUND - 0.12, -Math.sign(Math.sin(mid)) * straight]);
+  }
+}
+
+/**
+ * Stargate Network's floor under assembly (PIT): concrete where the finished deck lies at the pit's
+ * height anyway, and where the deck already covers the pit; elsewhere in the pit, bare dirt at the
+ * pit's own depth. Each mesh sinks out of sight under the other where it is not shown, so the deck's
+ * covered edge drops as a wall into the pit.
+ */
+function pitFloor(root, m) {
+  const pitAt = (x, z) => floorHeight(x, z);
+  const deckAt = (x, z) => floorHeight(x, z, { sunk: true });
+  // The pit is where the open trench's floor parts from the finished deck, above or below it; a
+  // difference under PIT_MIN (the slopes' first hairline at the edges) is not.
+  const PIT_MIN = 0.08;
+  const inPit = (x, z) => Math.abs(pitAt(x, z) - deckAt(x, z)) > PIT_MIN;
+  const COVER_X = 3;
+  const covered = (x) => PIT === "sides" && Math.abs(x) > COVER_X;
+  const open = (x, z) => inPit(x, z) && !covered(x);
+  floor(root, m.concrete, { rim: m.plate,
+    height: (x, z) => open(x, z) ? pitAt(x, z) - 0.6 : covered(x) && inPit(x, z) ? deckAt(x, z) : pitAt(x, z) });
+  floor(root, m.dirt, { noRim: true,
+    height: (x, z) => open(x, z) ? pitAt(x, z) : Math.min(pitAt(x, z), deckAt(x, z)) - 0.3 });
+  // Clods and stones on the pit's floor, the same every render.
+  const rnd = random(731);
+  for (let i = 0; i < 90; i++) {
+    const x = (rnd() - 0.5) * 2 * (TRENCH_X + 1), z = -HALF + 1 + rnd() * (TRENCH_Z[1] + HALF - 1);
+    if (!open(x, z)) continue;
+    const r = 0.04 + rnd() * rnd() * 0.12;
+    const stone = part(root, new THREE.DodecahedronGeometry(r, 0), rnd() < 0.5 ? m.stone : m.dirt,
+      [x, pitAt(x, z) + r * 0.3, z], [rnd() * TAU, rnd() * TAU, rnd() * TAU]);
+    stone.scale.set(1, 0.6 + rnd() * 0.3, 1);
+  }
+  // Stage 4: where the deck covers the pit's sides, a steel edge beam along its open side.
+  if (PIT === "sides") {
+    for (const sx of [-1, 1]) {
+      let z0 = null;
+      for (let z = -HALF; z <= HALF + 0.001; z += 0.125) {
+        const pitHere = inPit(sx * (COVER_X + 0.01), z);
+        if (pitHere && z0 === null) z0 = z;
+        if ((!pitHere || z >= HALF) && z0 !== null) {
+          const zc = (z0 + z) / 2, len = z - z0;
+          const top = deckAt(sx * COVER_X, zc);
+          part(root, new THREE.BoxGeometry(0.1, 0.32, len), m.plate, [sx * (COVER_X + 0.05), top - 0.16 + 0.01, zc]);
+          z0 = null;
+        }
+      }
+    }
   }
 }
 
@@ -505,8 +563,9 @@ function flanks(root, m, spec) {
       const z = front - 0.05;
       part(root, batteredBox(0.65, 0.28, 0.60, 0.28, 0.40), m.plate, [side * 6.18, 2.45, z]);
       // The sunk ring (SUNK) keeps only the upper hose: the lower one plugged into the ring below the
-      // deck.
-      for (let k = 0; k < (SUNK ? 1 : 2); k++) {
+      // deck. Stargate Network's last assembly stage (EDGE_HOSES) drops it too, as the gate it becomes
+      // has none (marked on game screenshots).
+      for (let k = 0; k < (SUNK || EDGE_HOSES ? 1 : 2); k++) {
         const x = side * (6.05 + 0.26 * k);
         // Anchor on the ring plate halfway along each gap, clear of the lit V faces.
         const deg = k === 0 ? (50 + 10) / 2 : (-30 - 70) / 2;
@@ -619,6 +678,11 @@ const TRACK_FAR = RING_Z - 5.406;
  * rails join it, over the basin and the ring's lower arc into the ring.
  */
 function laneTrack(root, m, x) {
+  // On Stargate Network's deck (SUNK) the track never dips into the deck: near the edge the deck rises
+  // to the kerb faster than the ramp does, and swallowed the track's dark core, which then stopped
+  // short of the edge (marked on game screenshots). It stays CORE_MIN above the deck there instead.
+  const CORE_MIN = 0.06;
+  const th = SUNK ? (z) => Math.max(trackHeight(z), floorHeight(x, z) + CORE_MIN) : trackHeight;
   // Keep the lane identity on each part: the base includes this lane in station mode, and
   // the shared frozen base draws only its visible rail pixels as a cropped overlay.
   const add = (mesh) => { mesh.userData.track = x; return mesh; };
@@ -630,11 +694,16 @@ function laneTrack(root, m, x) {
   // which starts a little inside its tile; the deck stops at the edge so it never covers the game's
   // ties (seen in game). Sunk to ground level there, the deck's end is drawn where the edge is.
   const OVER = 0.25;
-  const k = (z) => Math.min(1, Math.max(0, (HALF - z) / EASE));
-  const base = (z) => Math.min(floorHeight(x, z), trackHeight(z)) - 0.05 * k(z);
+  // Stargate Network's deck (SUNK) keeps the whole track to the edge, one block bevelled down over its
+  // last BEVEL tiles to the kerb: sunk to nothing, the end left a pale bare patch without ties, and a
+  // separate end plate read as a second piece (both marked on game screenshots).
+  const BEVEL = 0.15;
+  const k = SUNK ? (z) => Math.min(1, Math.max(0.25, (HALF - z) / BEVEL))
+    : (z) => Math.min(1, Math.max(0, (HALF - z) / EASE));
+  const base = (z) => Math.min(floorHeight(x, z), th(z)) - 0.05 * k(z);
   for (let z = TRACK_FAR; z < HALF - 0.001; z += step) {
     const zc = z + step / 2;
-    const top = trackHeight(zc);
+    const top = th(zc);
     // The core under the track, set back between the trusses so it reads as shadowed structure.
     add(part(root, new THREE.BoxGeometry(1.7, top - base(zc), step + 0.01), m.tungsten, [x, (top + base(zc)) / 2, zc]));
   }
@@ -645,7 +714,7 @@ function laneTrack(root, m, x) {
     for (let z = TRACK_FAR; z < HALF - 0.001; z += step) {
       const zc = z + step / 2;
       const e = Math.max(k(zc), 0.02);
-      add(part(root, new THREE.BoxGeometry(w, h * e, step + 0.01), material, [x, trackHeight(zc) + (top - h / 2) * e, zc]));
+      add(part(root, new THREE.BoxGeometry(w, h * e, step + 0.01), material, [x, th(zc) + (top - h / 2) * e, zc]));
     }
   };
   along(0.05, 2.06, 0.05, m.ballast);
@@ -653,17 +722,17 @@ function laneTrack(root, m, x) {
   // Steel lips along the deck's edges, with a cyan marker stud every tile.
   for (const side of [-1, 1]) {
     const lip = [];
-    for (let z = TRACK_FAR; z <= HALF + 0.001; z += 0.25) lip.push([x + side * 0.98, trackHeight(z) + 0.07 * k(z), z]);
+    for (let z = TRACK_FAR; z <= HALF + 0.001; z += 0.25) lip.push([x + side * 0.98, th(z) + 0.07 * k(z), z]);
     add(tube(root, lip, 0.04, m.plate, 48));
     for (let z = HALF - 0.5; z > TRACK_FAR + 0.3; z -= 1) {
-      add(part(root, new THREE.BoxGeometry(0.08, 0.03, 0.14), m.glow, [x + side * 0.86, trackHeight(z) + 0.065, z]));
+      add(part(root, new THREE.BoxGeometry(0.08, 0.03, 0.14), m.glow, [x + side * 0.86, th(z) + 0.065, z]));
     }
   }
   // From the gate's edge inwards, the first tie flush with it; tall enough to read as blocks with
   // shaded sides.
   for (let z = HALF - 0.08; z > TRACK_FAR + 0.08; z -= 0.406) {
     const e = Math.max(k(z), 0.3);
-    add(part(root, new THREE.BoxGeometry(1.5, 0.1 * e, 0.16), m.sleeper, [x, trackHeight(z) + 0.1 * e, z]));
+    add(part(root, new THREE.BoxGeometry(1.5, 0.1 * e, 0.16), m.sleeper, [x, th(z) + 0.1 * e, z]));
   }
   for (const dx of [-GAUGE, GAUGE]) {
     const plates = [], heads = [];
@@ -675,8 +744,8 @@ function laneTrack(root, m, x) {
     for (const z of zs) {
       // Flat past the edge, lying on the game's rail heads rather than standing above them.
       const e = z > HALF ? 0.15 : 0.35 + 0.65 * k(z);
-      plates.push([x + dx, trackHeight(z) + 0.13 * e, z]);
-      heads.push([x + dx, trackHeight(z) + 0.17 * e, z]);
+      plates.push([x + dx, th(z) + 0.13 * e, z]);
+      heads.push([x + dx, th(z) + 0.17 * e, z]);
     }
     add(tube(root, plates, 0.07, m.backplate, 64));
     add(tube(root, heads, 0.035, m.rail, 64));
@@ -691,12 +760,12 @@ function laneTrack(root, m, x) {
       for (let z = TRACK_FAR; z <= HALF - 0.6 + 0.001; z += 0.25) points.push([sx, y(z), z]);
       add(tube(root, points, 0.07, m.redSteel, 48));
     };
-    chord((z) => trackHeight(z) + 0.06);
+    chord((z) => th(z) + 0.06);
     chord((z) => base(z) + 0.12);
     for (let z = HALF - 0.6; z > TRACK_END + 0.2; z -= 1) {
-      add(part(root, new THREE.BoxGeometry(0.12, trackHeight(z) - base(z), 0.12), m.redSteel, [sx, (trackHeight(z) + base(z)) / 2, z]));
+      add(part(root, new THREE.BoxGeometry(0.12, th(z) - base(z), 0.12), m.redSteel, [sx, (th(z) + base(z)) / 2, z]));
       const z2 = Math.max(TRACK_END, z - 1);
-      add(beam(root, new THREE.Vector3(sx, base(z) + 0.12, z), new THREE.Vector3(sx, trackHeight(z2) + 0.06, z2), 0.04, m.redSteel, 6));
+      add(beam(root, new THREE.Vector3(sx, base(z) + 0.12, z), new THREE.Vector3(sx, th(z2) + 0.06, z2), 0.04, m.redSteel, 6));
     }
     // The foot block anchoring the ramp at the gate's edge.
     const z = HALF - 0.45;
@@ -772,15 +841,18 @@ function draped(root, w, h, d, material, x, z, lift) {
 }
 
 function trench(root, m) {
-  // Deep pit floor grating & stabilizer cradle under the ring's bottom arc
-  part(root, new THREE.BoxGeometry(7.6, 0.12, 2.2), m.castDark, [0, TRENCH + 0.04, RING_Z]);
-  part(root, new THREE.BoxGeometry(7.2, 0.05, 1.9), m.grating, [0, TRENCH + 0.12, RING_Z]);
-  for (const x of [-2.8, -1.0, 1.0, 2.8]) {
-    part(root, new THREE.BoxGeometry(0.22, 0.28, 2.3), m.castDark, [x, TRENCH + 0.14, RING_Z]);
+  // Deep pit floor grating & stabilizer cradle under the ring's bottom arc. Not in Stargate Network's
+  // open dirt pit (PIT), where they and the sill read as black bars across it (seen in previews).
+  if (!PIT) {
+    part(root, new THREE.BoxGeometry(7.6, 0.12, 2.2), m.castDark, [0, TRENCH + 0.04, RING_Z]);
+    part(root, new THREE.BoxGeometry(7.2, 0.05, 1.9), m.grating, [0, TRENCH + 0.12, RING_Z]);
+    for (const x of [-2.8, -1.0, 1.0, 2.8]) {
+      part(root, new THREE.BoxGeometry(0.22, 0.28, 2.3), m.castDark, [x, TRENCH + 0.14, RING_Z]);
+    }
   }
   // The sill: at the front of the open trench, or right in front of the ring when it is sunk.
   const lipZ = SUNK ? RING_Z + RING_DEPTH / 2 + 0.24 : 4.42;
-  part(root, batteredBox(9.2, 0.48, 9.0, 0.32, 0.28), m.castDark, [0, DECK - 0.08, lipZ]);
+  if (!PIT) part(root, batteredBox(9.2, 0.48, 9.0, 0.32, 0.28), m.castDark, [0, DECK - 0.08, lipZ]);
   // Grated cable channels run beside the tread plates.
   for (const sx of [-1, 1]) {
     if (SUNK) {
@@ -799,7 +871,7 @@ function trench(root, m) {
     part(root, new THREE.BoxGeometry(0.28, 0.05, 2.08), m.grating, [sx * 3.35, DECK + 0.07, 5.2]);
   }
   // Separate bolted plates give the sill visible joints at normal game zoom.
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < (PIT ? 0 : 6); i++) {
     const x = (i - 2.5) * 1.06;
     part(root, new THREE.BoxGeometry(1.045, 0.08, 0.43), m.tread, [x, DECK + 0.06, lipZ + 0.08]);
     for (const dx of [-0.42, 0.42]) part(root, new THREE.CylinderGeometry(0.037, 0.043, 0.026, 6), m.silver, [x + dx, DECK + 0.113, lipZ + 0.22]);
@@ -1546,17 +1618,19 @@ function lean(root) {
  * Builds the gate in `state` ("site", "stage1" to "stage5", or "complete"). `tracks` lists the lanes
  * (x offsets) to lay station-mode track along, each tagged with its lane (laneTrack()).
  */
-export async function build({ sunk = false, edgeHoses = false, ...options } = {}) {
+export async function build({ sunk = false, edgeHoses = false, pit = null, ...options } = {}) {
   // Set only once the materials are loaded and reset after, so neither a build awaiting them nor the
   // models that call floor() or the icon builders directly (stargate-icon.js and the map sprites,
   // later in the same page) ever see it.
   const lit = await materials();
   SUNK = sunk;
   EDGE_HOSES = sunk || edgeHoses;
+  PIT = pit;
   try {
     return buildModel(options, lit);
   } finally {
     SUNK = EDGE_HOSES = false;
+    PIT = null;
   }
 }
 
@@ -1571,7 +1645,8 @@ function buildModel({ state = "complete", tracks: lanes = null, extras = null } 
   const ruined = state === "ruin";
   // Unfinished, the lamps are dark and export no glow layer.
   const m = finished ? lit : { ...lit, glow: lit.rubber, amber: lit.rubber, sideAmber: lit.rubber };
-  floor(root, ruined ? m.charred : m.concrete, { ruin: ruined, rim: m.plate });
+  if (PIT && !ruined) pitFloor(root, m);
+  else floor(root, ruined ? m.charred : m.concrete, { ruin: ruined, rim: m.plate });
   if (ruined) ruin(root, m);
   else {
     trench(root, m);

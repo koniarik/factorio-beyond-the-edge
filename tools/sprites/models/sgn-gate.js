@@ -152,8 +152,8 @@ export default {
       { variant: "passage", at: 0.5, file: audio("arrive") }
     ]
   },
-  // The construction stages keep Stargate's open pit (stargate-network/PLAN.md), so the preview
-  // shows only the vanilla reference.
+  // The construction stages are previewed by their own models (models/sgn-site.js to sgn-stage5.js),
+  // so the preview shows only the vanilla reference.
   references: stargate.references.filter((ref) => !ref.model),
   layers: [...stargate.layers, { name: "heat", tag: "heat", variant: "heat", webgl: true, frames: 1, preview: { blend: "additive" } },
     { name: "heat-glyphs", tag: "heat", variant: "heat-glyphs", webgl: true, frames: 1, preview: { blend: "additive" } }],

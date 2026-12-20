@@ -38,6 +38,10 @@ local CENTER = 1
 -- veil or the iris; on the tile before it, they stopped 0.65 tiles short and left belt bare.
 local LINK_Y, TOP_Y, EDGE_Y, OUTSIDE_Y = 2.5, 3.5, 6.5, 7.5
 local DECK_LINE = 2.85
+-- The conveyor and its edge strips are drawn a tile further in than the run, into the ring's opening,
+-- as the station track runs on into the ring (marked on game screenshots): from DRAWN_FROM, its top tile
+-- stretched to DRAWN_LINE, past where the items vanish under the veil or the iris.
+local DRAWN_FROM, DRAWN_LINE = TOP_Y - 1, DECK_LINE - 1
 local NORTH, SOUTH = defines.direction.north, defines.direction.south
 -- Splitters are two tiles wide, so only the one-tile belts serve a slot.
 local BELT_TYPES = {"transport-belt", "underground-belt", "lane-splitter"}
@@ -118,8 +122,8 @@ local function draw_edges(record)
   local frozen = record.frozen == true
   edges = {strips = {}, lights = {}}
   for dx in pairs(xs) do
-    for y = TOP_Y, EDGE_Y do
-      local top = y == TOP_Y and (y + 0.5 - DECK_LINE) or 1
+    for y = DRAWN_FROM, EDGE_Y do
+      local top = y == DRAWN_FROM and (y + 0.5 - DRAWN_LINE) or 1
       local target = {cx + dx, cy + y + 0.5 - top / 2}
       edges.strips[#edges.strips + 1] = rendering.draw_sprite({sprite = "bte-sgn-belt-edge", target = target, surface = surface,
         render_layer = "floor-mechanics", y_scale = top})
@@ -209,8 +213,8 @@ local function lay(record, slot, send, tier, belt)
   local orientation = send and 0 or 0.5
   local frost_sprite = "bte-sgn-belt-frozen-" .. way
   local has_frost = helpers.is_valid_sprite_path(frost_sprite)
-  for y = TOP_Y, EDGE_Y do
-    local top = y == TOP_Y and (y + 0.5 - DECK_LINE) or 1
+  for y = DRAWN_FROM, EDGE_Y do
+    local top = y == DRAWN_FROM and (y + 0.5 - DRAWN_LINE) or 1
     local target = {x, cy + y + 0.5 - top / 2}
     fx[#fx + 1] = rendering.draw_animation({animation = "bte-sgn-belt-conveyor", target = target, surface = surface,
       render_layer = "floor-mechanics", animation_speed = pace, animation_offset = offset, orientation = orientation, y_scale = top})

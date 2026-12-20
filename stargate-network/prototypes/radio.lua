@@ -8,10 +8,18 @@
 local blank = {filename = "__core__/graphics/empty.png", size = 1}
 -- The wire points, on the cap of each post (tools/sprites/lib/sgn-radio.js), a tile above the floor as
 -- the camera sees it. Both wire colours meet there.
+-- Each wire's shadow starts where the sun casts the point: a vanilla constant combinator's red terminal,
+-- 17.5 pixels up, casts its shadow 15.5 pixels east and 11.5 south of it (base's combinator-pictures.lua),
+-- so 0.886 and 0.657 of its height. The posts' points stand about 0.95 tiles up (their shadows had been
+-- put on the ground under the post, and looked detached from it).
+local function shadow(point)
+  local height = -point[2]
+  return {point[1] + 0.886 * height, point[2] + 0.657 * height}
+end
 local function points(red, green)
   local list = {}
   for i = 1, 4 do
-    list[i] = {wire = {red = red, green = green}, shadow = {red = {red[1] + 0.7, 0.05}, green = {green[1] + 0.7, 0.05}}}
+    list[i] = {wire = {red = red, green = green}, shadow = {red = shadow(red), green = shadow(green)}}
   end
   return list
 end

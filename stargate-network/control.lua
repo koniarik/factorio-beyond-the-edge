@@ -22,7 +22,7 @@ local GATE = "bte-sgn-gate"
 local COMPANIONS = {
   "bte-sgn-side-block", "bte-sgn-cabinet-block", "bte-sgn-rack-block",
   "bte-sgn-body", "bte-sgn-top", "bte-sgn-veil", "bte-sgn-veil-top",
-  "bte-sgn-site-frost", "bte-sgn-thermometer", "bte-sgn-capacitor",
+  "bte-sgn-site-frost", "bte-sgn-capacitor",
   "bte-sgn-rail", "bte-sgn-rail-hidden", "bte-sgn-station",
   "bte-sgn-exit-signal", "bte-sgn-entry-signal", "bte-sgn-entry-control",
   "bte-sgn-tug", "bte-sgn-output", "bte-sgn-iris-site", "bte-sgn-heat-store",

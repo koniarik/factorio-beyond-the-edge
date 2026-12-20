@@ -1,6 +1,7 @@
 // Stargate Network's gate under assembly, stage 4 of 6: Stargate's (models/stargate-stage3.js), built
-// the same, with Stargate Network's frost in its frozen picture (lib/sgn-frost.js), so a frozen gate
-// under assembly matches the finished frozen gate. The main and shadow pictures are Stargate's.
+// with the pit bare dirt where the finished deck will lie (lib/stargate-parts.js, PIT; its sides
+// covered from this stage on), and Stargate Network's frost in its frozen picture (lib/sgn-frost.js), so a frozen gate
+// under assembly matches the finished frozen gate.
 import { build } from "../lib/stargate-parts.js";
 import { SGN_FROZEN_LAYER, sgnStage, sgnStageVariant } from "../lib/sgn-frost.js";
 import stage3 from "./stargate-stage3.js";
@@ -14,6 +15,6 @@ export default {
   setVariant: sgnStageVariant,
   export: "stargate-network/graphics/entity/assembling/assembling-3",
   async build() {
-    return sgnStage(await build({ state: "stage3" }), RING_ARCS);
+    return sgnStage(await build({ state: "stage3", pit: "sides" }), RING_ARCS);
   }
 };

@@ -295,18 +295,30 @@ local HEAT_STORE = "bte-sgn-heat-store"
 local HEAT_WARM, HEAT_COLD = 30, 15
 local HEAT_DRAW, HEAT_CAPACITY = 5e6, 1.4e9
 Gate.HEAT_WARM = HEAT_WARM
-local function heat_store(record)
-  local gate = record.entity
+-- `holder` keeps the store (heat_store, heat_tick): a gate's record, or the footprint a site and its
+-- assembling gate share (scripts/construction.lua), which hands its store to the gate built there.
+local function heat_store(record, entity)
+  local gate = entity or record.entity
   local now = game.tick
   local heat = record.heat_store
   if not (heat and heat.valid) then
-    heat = gate.surface.create_entity({name = HEAT_STORE, position = gate.position, force = gate.force,
-      create_build_effect_smoke = false})
-    if not heat then
-      return nil
+    -- The store of the site and assembling gate this gate was built from, offered while it registers
+    -- (scripts/construction.lua, finish).
+    local offer = storage.heat_handover
+    local key = gate.surface_index .. ":" .. gate.position.x .. ":" .. gate.position.y
+    if offer and offer.key == key and offer.store and offer.store.valid then
+      heat = offer.store
+      record.heat_store, record.heat_tick = heat, offer.tick or now
+      storage.heat_handover = nil
+    else
+      heat = gate.surface.create_entity({name = HEAT_STORE, position = gate.position, force = gate.force,
+        create_build_effect_smoke = false})
+      if not heat then
+        return nil
+      end
+      heat.destructible = false
+      record.heat_store, record.heat_tick = heat, now
     end
-    heat.destructible = false
-    record.heat_store, record.heat_tick = heat, now
   end
   local elapsed = now - (record.heat_tick or now)
   if elapsed > 0 then
@@ -317,6 +329,22 @@ local function heat_store(record)
     end
   end
   return heat
+end
+
+-- The heat store of a site or a gate under construction, kept by `holder` (its footprint's entry in
+-- storage.cold) and placed over `entity`; scripts/construction.lua freezes them by it.
+Gate.heat_store = heat_store
+
+-- Takes over `store` (with its heat) for the gate of `record`, built where it stood: the site's and
+-- the assembling gate's, so heat piped in during construction stays in the finished gate.
+function Gate.adopt_heat_store(record, store, tick)
+  if not (store and store.valid) then
+    return
+  end
+  if record.heat_store and record.heat_store.valid and record.heat_store ~= store then
+    record.heat_store.destroy()
+  end
+  record.heat_store, record.heat_tick = store, tick or game.tick
 end
 
 -- Whether the gate is frozen now: only where entities need heating, by its heat store, warm at

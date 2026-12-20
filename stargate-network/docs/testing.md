@@ -48,7 +48,7 @@ To check, insert an empty step (`{N, function() end},`) at the start of `steps` 
 - Power sharing (`SHARE`: three gates beside a 300 MW load with 100 MW spare).
 - Steady-draw mode, on poles and on a global electric network without poles, including the window's power figures. Direct gates and empty switched-off gates leave `storage.active_gates` and rejoin it when power falls short.
 - On Aquilo an unheated gate freezes, stays closed, and does not charge. It shows its shared base frost and frozen upper arch.
-- A cold site gets a thermometer and its frozen picture but still takes materials. Heat pipes thaw both. Removing a site removes its thermometer.
+- A cold site carries the gate's heat store, at 15 °C, and its frozen picture, but still takes materials. Heat pipes thaw both. With its heat cut off and its store set to 500 °C, the filled site is built into a gate that keeps that one store at about 500 °C and is not frozen. Removing the gate removes its store.
 - On Vulcanus, where nothing needs heating, a gate has a heat store all the same and never freezes. It draws no heat glow while cold, full strength at 1,000 °C, half at 675 °C, and none below 350 °C. Removing the gate removes its store and glow.
 - No arcs (beams) are drawn while a gate charges, dials, locks, forms its veil, or stands open.
 
@@ -158,11 +158,11 @@ The runner then runs `stargate-network/tests/mods/bte-stargate-network-belt-test
 - The kawoosh destroys the player's belt at the slot, but the slot and its run remain. The test then revives the ghosts, as robots would.
 - Open, the slots are linked and items arrive at the far gate's mirrored slot, each lane's items on the same lane (iron on the left, copper on the right). A sending slot with nothing opposite stays unlinked.
 - A closed far iris unlinks them and stops the items; opened, they are linked again; switched off, the gate unlinks them.
-- Each slot in use draws four belt tiles, the top one stretched to the deck.
+- Each slot in use draws five conveyor tiles, the top one stretched into the ring's opening, and the studded edge strips beside the slots in use (five edges of five tiles for slots 1, 2, and 6).
 - The receiving gate's sending slot stays unlinked: travel is one way. An underground belt's entrance pointing in sets up no slot.
 - A mined belt clears its slot and run, spilling what was on it. One lane of station mode takes the middle slots and leaves slot 6; station mode off gives slot 3 back. A belt turned by a script turns its slot round within 30 ticks.
 - A gate removed takes its runs and pictures. At the far gate, a belt destroyed with no ghost clears its slot, and one that leaves a ghost keeps it until the ghost is removed.
-- On Aquilo, a cold gate's slot draws the belt's frost (Space Age's frozen belt patch) over its four tiles while the gate is frozen. Warmed, the frost is hidden. Without it, a frozen gate's slots showed bare belt.
+- On Aquilo, a cold gate's slot draws the belt's frost (Space Age's frozen belt patch) over its five tiles while the gate is frozen. Warmed, the frost is hidden. Without it, a frozen gate's slots showed bare belt.
 
 Not covered: frost on a slot laid while the gate is already frozen, and on a slot whose belt waits as a ghost; a slot rotated, flipped, or fast-replaced by a player, a lane splitter, belt tiers from other mods, both irises closed at the lock, a configuration change, and many gates with belts at once.
 

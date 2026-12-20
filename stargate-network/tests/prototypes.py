@@ -506,10 +506,8 @@ def check_graphics(t):
         t.check("half its layers are light", sum(1 for layer in heat_layers if layer.get("draw_as_light")), 2)
         # Warmer than the heated pipe's own tint, to match one beside the gate (prototypes/entities.lua).
         t.check("tinted to match the game's heated pipes", heat_layers[0].get("tint") if heat_layers else None, [0.6, 0.52, 0.25, 0.6])
-    thermometer = t.prototype("assembling-machine", "bte-sgn-thermometer")
-    if thermometer:
-        t.check("thermometer needs the gate's heating", thermometer.get("heating_energy"), "5MW")
-        t.check("thermometer collides with nothing", thermometer.get("collision_mask", {}).get("layers"), {})
+    # Sites and stages carry the gate's heat store (scripts/construction.lua): no thermometer any more.
+    t.absent("assembling-machine", "bte-sgn-thermometer")
     frost = t.prototype("simple-entity-with-owner", "bte-sgn-site-frost")
     if frost:
         t.check("site frost draws its frozen site", frost["picture"]["layers"][0]["filename"].endswith("construction-site-frozen.png"), True)

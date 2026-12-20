@@ -62,7 +62,7 @@ for stage, path in ipairs(stage_sprites) do
   stage_pictures[stage] = picture(path, false)
 end
 -- The same stages frozen (Aquilo, unheated; tools/sprites/lib/sgn-frost.js, the finished gate's frost), as variations stages + 1
--- to 2 * stages: scripts/construction.lua shows these while the site's thermometer is frozen.
+-- to 2 * stages: scripts/construction.lua shows these while the footprint's heat store is below 30 °C.
 for stage, path in ipairs(stage_sprites) do
   stage_pictures[#stage_sprites + stage] = {layers = {
     sprite(path .. "frozen", {}),
@@ -370,7 +370,7 @@ data:extend({
 })
 
 -- The construction site's frozen picture, placed by scripts/construction.lua over a site whose
--- thermometer is frozen. A chest has one picture, so this covers it: it stands a hair south of the
+-- heat store (the finished gate's, which the site carries) is below 30 °C. A chest has one picture, so this covers it: it stands a hair south of the
 -- site so Factorio draws it after the site, its picture shifted back by as much.
 local FROST_DY = 0.05
 data:extend({{
@@ -388,36 +388,6 @@ data:extend({{
   drawing_box_vertical_extension = 9,
   render_layer = "object",
   picture = {layers = {util.sprite_load(site_sprites .. "frozen", {scale = 0.5, priority = "high", shift = {1, 1 - FROST_DY}})}}
-}})
-
--- Whether a construction site or a gate under construction is heated. Neither a chest nor a simple
--- entity can freeze, so this hidden machine over the same footprint does, as the finished gate
--- would: with the gate's heating need, so a warm site promises a warm gate. scripts/construction.lua
--- reads its `frozen`; it works nothing and collides with nothing.
-data:extend({{
-  type = "assembling-machine",
-  name = "bte-sgn-thermometer",
-  icon = "__bte-stargate-network__/graphics/icons/stargate.png",
-  icon_size = 64,
-  localised_name = {"entity-name.bte-sgn-construction-site"},
-  flags = {"placeable-off-grid", "not-on-map", "not-blueprintable", "not-deconstructable", "not-selectable-in-game",
-    "not-upgradable", "no-copy-paste", "not-in-kill-statistics", "not-rotatable"},
-  hidden = true,
-  selectable_in_game = false,
-  collision_box = footprint.collision_box,
-  collision_mask = {layers = {}},
-  heating_energy = feature_flags["freezing"] and "5MW" or nil,
-  -- No frozen icon of its own: the site's frozen picture says it.
-  alert_icon_scale = 0,
-  icon_draw_specification = {scale = 0, scale_for_many = 0},
-  crafting_categories = {"bte-sgn-portal"},
-  crafting_speed = 1,
-  energy_usage = "1W",
-  energy_source = {type = "void"},
-  module_slots = 0,
-  allowed_effects = {},
-  show_recipe_icon = false,
-  show_recipe_icon_on_map = false
 }})
 
 -- The finished gate's heat store (scripts/gate.lua, heat_store and Gate.frozen_now): on every planet,

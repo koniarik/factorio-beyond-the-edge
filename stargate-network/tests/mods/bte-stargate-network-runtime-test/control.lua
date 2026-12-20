@@ -2058,7 +2058,8 @@ local steps = {
   end},
 
   -- Frost on Aquilo: an unheated gate freezes (no charge, iced base and arch), and a site
-  -- shows its frozen picture through its thermometer while it keeps working; heat pipes thaw both.
+  -- shows its frozen picture through the gate's heat store, which it carries from the start, while it
+  -- keeps working; heat pipes thaw both, and the gate built on the site keeps the site's store.
   {5, function()
     local fs = game.planets.aquilo.create_surface()
     fs.request_to_generate_chunks({0, 0}, 3)
@@ -2092,7 +2093,9 @@ local steps = {
     local top = f.fs.find_entities_filtered({name = "bte-sgn-top"})[1]
     expect("a frozen gate shows its frozen building", body and body.graphics_variation, 3)
     expect("a frozen gate shows its frozen arc", top and top.graphics_variation, 3)
-    expect("a cold site gets a thermometer", count("bte-sgn-thermometer"), 1)
+    local site_stores = f.fs.find_entities_filtered({name = "bte-sgn-heat-store", area = {{-48, -8}, {-32, 8}}})
+    expect("a cold site carries the gate's heat store", #site_stores, 1)
+    expect("the site's store is cold", math.floor(site_stores[1].temperature + 0.5), 15)
     expect("a cold site shows its frozen picture", count("bte-sgn-site-frost"), 1)
     expect("a cold site still takes its materials",
       f.site.get_inventory(defines.inventory.chest).insert({name = "tungsten-plate", count = 50}), 50)
@@ -2120,7 +2123,32 @@ local steps = {
     local body = f.fs.find_entities_filtered({name = "bte-sgn-body"})[1]
     expect("a thawed gate shows its lit building", body and body.graphics_variation ~= 3, true)
     expect("a heated site loses its frozen picture", count("bte-sgn-site-frost"), 0)
-    f.site.destroy({raise_destroy = true})
+    -- Its heat cut off and its store set to 500 degrees, the site is filled: the gate built on it keeps
+    -- the store and its heat.
+    for _, e in pairs(f.fs.find_entities_filtered({name = {"heat-pipe", "heat-interface"}, area = {{-33, -9}, {-30, 10}}})) do
+      e.destroy()
+    end
+    f.fs.find_entities_filtered({name = "bte-sgn-heat-store", area = {{-48, -8}, {-32, 8}}})[1].temperature = 500
+    for _, material in pairs(BILL) do
+      f.site.insert({name = material[1], count = material[2]})
+    end
+    storage.carried = f
+  end},
+
+  -- The build takes 240 ticks here (data-final-fixes.lua).
+  {330, function()
+    local f = storage.carried
+    storage.carried = nil
+    if not f then
+      return
+    end
+    local built = f.fs.find_entities_filtered({name = GATE, area = {{-48, -8}, {-32, 8}}})[1]
+    expect("the site was built into a gate", built ~= nil, true)
+    local stores = f.fs.find_entities_filtered({name = "bte-sgn-heat-store", area = {{-48, -8}, {-32, 8}}})
+    expect("the gate keeps the site's one heat store", #stores, 1)
+    expect("with the site's heat (" .. stores[1].temperature .. ")", stores[1].temperature > 490 and stores[1].temperature <= 500, true)
+    expect("so the gate built warm is not frozen", remote.call("bte-sgn-test", "state", built.unit_number).frozen, false)
+    built.destroy({raise_destroy = true})
   end},
 
   {40, function()
@@ -2128,7 +2156,8 @@ local steps = {
     if not fs then
       return
     end
-    expect("a removed site takes its thermometer with it", #fs.find_entities_filtered({name = "bte-sgn-thermometer"}), 0)
+    expect("a removed gate takes its heat store with it",
+      #fs.find_entities_filtered({name = "bte-sgn-heat-store", area = {{-48, -8}, {-32, 8}}}), 0)
     game.delete_surface(fs)
   end},
 
@@ -2324,6 +2353,7 @@ local steps = {
     expect("assembling gate drew two progress-bar rectangles", count_rects(reg.cs), 2)
     asm.destroy({raise_destroy = true})
     expect("destroying assembling gate removes progress-bar rectangles on the same tick", count_rects(reg.cs), 0)
+    expect("and the heat store it carried", #reg.cs.find_entities_filtered({name = "bte-sgn-heat-store"}), 0)
     game.delete_surface(reg.cs)
 
     if reg.aq then
@@ -2332,8 +2362,8 @@ local steps = {
       reg.aq_s1.destroy({raise_destroy = true})
       expect("destroying cold site removes its frost overlay on the same tick",
         #aq.find_entities_filtered({name = "bte-sgn-site-frost"}), 1)
-      expect("destroying cold site removes its thermometer on the same tick",
-        #aq.find_entities_filtered({name = "bte-sgn-thermometer"}), 1)
+      expect("destroying cold site removes its heat store on the same tick",
+        #aq.find_entities_filtered({name = "bte-sgn-heat-store"}), 1)
       -- Silent destroy + immediate rebuild at the exact same footprint before the 30-tick sweep:
       reg.aq_s2.destroy()
       reg.aq_s2_rebuilt = aq.create_entity({name = SITE, position = {24, 0}, force = "player", raise_built = true})
@@ -2343,8 +2373,8 @@ local steps = {
   {35, function()
     local reg = storage.reg
     if reg.aq then
-      expect("rebuilt cold site keeps its thermometer and frost across delayed cleanup",
-        #reg.aq.find_entities_filtered({name = "bte-sgn-thermometer"}) == 1
+      expect("rebuilt cold site keeps its heat store and frost across delayed cleanup",
+        #reg.aq.find_entities_filtered({name = "bte-sgn-heat-store"}) == 1
           and #reg.aq.find_entities_filtered({name = "bte-sgn-site-frost"}) == 1, true)
       game.delete_surface(reg.aq)
     end

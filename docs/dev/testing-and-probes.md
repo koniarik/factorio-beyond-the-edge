@@ -25,6 +25,12 @@ Workflows for running Factorio headlessly, taking automated screenshots, replayi
 - **Probes on a fresh save:** a gate's shipped capacitor takes minutes to charge. A probe that films a dial should fill it through the test interface (`set_charge`) rather than wait, as `stargate-network/tests/mods/bte-stargate-network-screenshot-test` does.
 - **Crop cache (`crop-cache.dat`):** Factorio's crop cache in the write-data directory keeps a sprite file's old bounds when the file changes under the same mod version. A re-rendered sheet that grew is drawn cut off at its old size, making the change look missing in game (Stargate station track, screenshots). Delete `crop-cache.dat` with the game closed after re-exporting sprites without a version bump. `tests/factorio.sh graphics` deletes it automatically before each run.
 
+## Laying Tiles for Screenshot Scenes
+
+- **Refined concrete turns frozen on Aquilo:** `LuaSurface.set_tiles` with `refined-concrete` on Aquilo places `frozen-refined-concrete` (logged with `get_tile`), which looks like snowy ground. Pictures meant to show Aquilo's own ground must stand outside any area a scene floored.
+- **Water by name, not by layer:** `count_tiles_filtered` with `collision_mask = "water_tile"` counted no water on Aquilo's ammonia ocean (`ammoniacal-ocean`, whose mask does have `water_tile`). Filter by tile names instead, keeping only names `prototypes.tile` knows. A search for dry land along a few rays from a start point missed Aquilo's small islands; scanning `find_tiles_filtered` with `invert = true` over the area found them, and found none within 300 tiles of Aquilo's start outside the floored area.
+- **Clearing a spot destroys the pictures beside it:** a scene that clears entities round a spot it found must keep that spot clear of its other cases, and skip the picture rather than fall back to a fixed position, or it destroys another case's gate.
+
 ## Filming the Game
 
 Found while filming the Stargate demo (`media-posts/stargate/video/`), checked frame by frame in the recordings:

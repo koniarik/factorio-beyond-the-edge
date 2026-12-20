@@ -286,7 +286,7 @@ Without heat, the gate freezes:
 - Charging stops, and the stored charge leaks away.
 - The gate cannot open to send travellers.
 
-A frozen gate still **receives** travellers and trains from a warm dialing gate. Construction Sites and Assembling Stargates keep accepting materials and assembling in the cold. They show frost while no heat pipe beside them is warm.
+A frozen gate still **receives** travellers and trains from a warm dialing gate. Construction Sites and Assembling Stargates keep accepting materials and assembling in the cold. They have the finished gate's heat store and ports from the start, so heat piped in while the gate is built stays in the finished gate. They show frost while that store is below 30 °C.
 
 ## Addresses
 

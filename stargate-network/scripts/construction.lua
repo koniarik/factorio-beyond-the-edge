@@ -5,6 +5,8 @@
 -- The three prototypes share one 14x14 footprint. The bill is a whole number of stacks per material,
 -- so a delivery cannot exceed it; anything that still does (another mod changing stack sizes, say) is
 -- spilled beside the assembling gate rather than lost.
+local Gate = require("scripts.gate")
+
 local Construction = {}
 
 local SITE = "bte-sgn-construction-site"
@@ -34,13 +36,14 @@ function Construction.init_storage()
   storage.cold = storage.cold or {}
 end
 
--- Frost. A site or a gate under construction keeps working when it is cold, but where entities need
--- heating (Aquilo) it shows its frozen picture while not heated. Neither a chest nor a simple entity
--- can freeze, so a hidden machine over the footprint, bte-sgn-thermometer (prototypes/entities.lua),
--- freezes for it, with the finished gate's heating need. storage.cold, by footprint (surface and
--- position, which the site and the gate under construction share), holds it and, for a site, the
--- frozen picture laid over it (bte-sgn-site-frost); the finished gate freezes by itself.
-local THERMOMETER = "bte-sgn-thermometer"
+-- Heat and frost. A site and the gate assembling on it carry the finished gate's heat store from the
+-- start, on every planet (Gate.heat_store: the hidden reactor with its twelve ports and its 5 MW
+-- draw), and the gate built there takes it over with its heat (Gate.adopt_heat_store), so heat piped in
+-- during construction is not lost. A site or a gate under construction keeps working when it is cold,
+-- but where entities need heating (Aquilo) it shows its frozen picture while the store is below
+-- Gate.HEAT_WARM. storage.cold, by footprint (surface and position, which the site and the gate under
+-- construction share), holds the store (heat_store, heat_tick) and, for a site, the frozen picture
+-- laid over it (bte-sgn-site-frost).
 local SITE_FROST = "bte-sgn-site-frost"
 local FROST_DY = 0.05
 
@@ -53,24 +56,23 @@ local function needs_heating(surface)
   return planet ~= nil and planet.prototype.entities_require_heating
 end
 
--- Whether `entity` (a site or a gate under construction) is frozen, placing its thermometer first.
+-- Whether `entity` (a site or a gate under construction) is frozen, placing its footprint's heat
+-- store first, on any planet.
 local function is_cold(entity, key)
   local cold = storage.cold[key]
   if not cold then
-    if not needs_heating(entity.surface) then
-      return false
-    end
     cold = {}
     storage.cold[key] = cold
   end
-  if not (cold.thermometer and cold.thermometer.valid) then
-    cold.thermometer = entity.surface.create_entity({name = THERMOMETER, position = entity.position,
-      force = entity.force, create_build_effect_smoke = false})
-    if cold.thermometer then
-      cold.thermometer.destructible = false
+  -- Footprints from before the heat store had a thermometer, which froze for them.
+  if cold.thermometer then
+    if cold.thermometer.valid then
+      cold.thermometer.destroy()
     end
+    cold.thermometer = nil
   end
-  return cold.thermometer ~= nil and cold.thermometer.frozen
+  local store = Gate.heat_store(cold, entity)
+  return needs_heating(entity.surface) and store ~= nil and store.temperature < Gate.HEAT_WARM
 end
 
 local function remove_site_frost(cold)
@@ -96,16 +98,20 @@ local function key_in_use(key)
   return false
 end
 
--- Forgets a footprint's frost, once nothing is being built there any more.
+-- Forgets a footprint's frost and heat store, once nothing is being built there any more. Not while
+-- the footprint is held (storage.cold_hold): replace() destroys a site or an assembling gate before
+-- its successor stands, which would otherwise take the store and its heat with it.
 local function forget_cold(key)
-  if key_in_use(key) then
+  if key == storage.cold_hold or key_in_use(key) then
     return
   end
   local cold = storage.cold[key]
   if cold then
     remove_site_frost(cold)
-    if cold.thermometer and cold.thermometer.valid then
-      cold.thermometer.destroy()
+    for _, entity in pairs({cold.thermometer, cold.heat_store}) do
+      if entity.valid then
+        entity.destroy()
+      end
     end
     storage.cold[key] = nil
   end
@@ -219,6 +225,9 @@ local function replace(old, name)
 end
 
 local function discard_build(id, build, keep_cold)
+  -- Forgotten first: the build would otherwise still count its footprint as in use (key_in_use), and
+  -- an assembling gate destroyed while still valid left its heat store behind.
+  storage.builds[id] = nil
   if not keep_cold and build.cold_key then
     forget_cold(build.cold_key)
   end
@@ -227,7 +236,6 @@ local function discard_build(id, build, keep_cold)
       build[key].destroy()
     end
   end
-  storage.builds[id] = nil
 end
 
 -- Starts timing an assembling gate and draws its progress bar over the front of the platform.
@@ -258,7 +266,16 @@ end
 local function complete(site)
   local contents = site.get_inventory(defines.inventory.chest).get_contents()
   local position, surface = site.position, site.surface
+  local key = cold_key(site)
+  storage.cold_hold = key
   local assembling, restored = replace(site, ASSEMBLING)
+  storage.cold_hold = nil
+  if not (assembling or restored) then
+    -- Nothing stands on the footprint any more: its store goes too.
+    forget_cold(key)
+  end
+  -- The assembling gate shows frost by its own pictures, not the site's overlay.
+  remove_site_frost(storage.cold[key])
   if not assembling then
     if restored then
       for _, item in pairs(contents) do
@@ -275,10 +292,23 @@ end
 -- and tries again shortly.
 local function finish(id, build)
   local entity = build.entity
-  -- The finished gate freezes by itself; a gate that could not be placed keeps its thermometer.
+  -- The finished gate takes over the footprint's heat store; a gate that could not be placed keeps it.
   discard_build(id, build, true)
+  storage.cold_hold = build.cold_key
+  -- Offered before the gate stands, so the gate takes the store when it first looks for one (while it
+  -- registers, to decide whether it is frozen) rather than making a cold one of its own.
+  local cold = storage.cold[build.cold_key]
+  storage.heat_handover = cold and cold.heat_store and {key = build.cold_key, store = cold.heat_store, tick = cold.heat_tick}
   local gate, restored = replace(entity, GATE)
+  storage.cold_hold, storage.heat_handover = nil, nil
   if gate then
+    local record = Gate.get(gate.unit_number)
+    if cold and record then
+      Gate.adopt_heat_store(record, cold.heat_store, cold.heat_tick)
+      cold.heat_store = nil
+    end
+    forget_cold(build.cold_key)
+  elseif not restored then
     forget_cold(build.cold_key)
   end
   if not gate and restored then

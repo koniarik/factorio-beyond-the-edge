@@ -140,7 +140,7 @@ Agreed on 2026-12-19 and 2026-12-20. **Shipped** in 0.1.0 ([README](README.md#be
 - **How (probed headless):** linked belts carry items between surfaces (`docs/dev/factorio-runtime.md`, "Linked Belts Across Surfaces"). Each slot is a hidden belt run of the player's tier from the gate's edge to the veil, ending in a linked belt there. The dialing gate's sending slots are linked to the receiving gate's receiving slots while the connection is open.
 - **Iris:** while either gate's iris is not fully open, the slots are unlinked and the belts back up, as automatic trains wait.
 - **The gate's own runs:** part of the gate and spared by the kawoosh. A slot keeps its direction and tier while its destroyed belt waits as a ghost, and is cleared when the belt is mined or the ghost removed.
-- **Under construction (agreed on 2026-12-20):** the construction site and its stages keep the pit open, so the ring's lower half shows as it is built; the pit is decked over when the gate is finished. The construction kit's icon shows a stage, so it keeps the pit too. The remnants, the gate's icon, its map markers, and the technology icon are sunk.
+- **Under construction (agreed on 2026-12-20, revised the same day):** the construction site and its stages show the pit as bare earth, so the ring's lower half shows as it is built. The deck covers the pit's sides from stage 3, and the last stage has it all laid, the ring sunk, as the finished gate. The construction kit's icon shows a stage, so it keeps the pit too. The remnants, the gate's icon, its map markers, and the technology icon are sunk.
 
 ### Iris and IDC
 
@@ -184,6 +184,10 @@ The gate's quirks must be manageable by circuits, so a player can run it unatten
   3. **With an iris:** the iris holds the kawoosh, so opening the gate destroys nothing. Belts start to flow once it opens, and stop when it closes.
   4. **Two gates on one planet:** a rail gate and a belt gate. A circuit opens the belt gate for 30 minutes, then the rail gate for 5 minutes, and the far planet picks its receiving gate to match, by the primary signal.
   5. **One master:** Nauvis, with an iris and one belt gate, dials each other planet in turn. After each connection the planet dials Nauvis back to send its goods, 5 minutes each way. Signals through the gate coordinate the turns, so no dial back races Nauvis's next dial.
+
+### Postponed to v2: Gate-Styled Station Signals
+
+Decided on 2026-12-20: in the first release the station's entry and exit signals at the gate's front edge stay vanilla rail signals, read like any other on the network. In v2 they get the gate's own look, still showing their state: for example steel posts with cyan, yellow, and red lamps beside the gate's track.
 
 ### Postponed: Gates on Space Platforms
 

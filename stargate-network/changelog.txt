@@ -26,6 +26,8 @@ Date: 2026-12-19
     - A gate catches lightning near it, drawn to its top chevron, as a lightning collector does. Each strike adds its whole 1 GJ to the gate's capacitor bank, and the gate takes no electric damage.
     - Inside the gate, the belt slots run the gate's own conveyor: dark steel slats with a cyan chevron every tile and studded edge strips, the same for every tier, at the speed of the belt that feeds each slot. On a frozen gate it shows frost and its lights go out.
     - Everything comes out of the far gate mirrored, as someone walking through would see it: travellers at the mirror image of where they went in, and each belt slot into the mirrored slot.
+    - The gate under assembly shows a bare earth pit where its deck will lie, its sides covered from stage 3 and the whole deck laid in the last stage, as on the finished gate.
+    - Construction sites and gates under assembly have the finished gate's heat store and ports from the start, and the finished gate keeps its heat, so a gate built warm on Aquilo is not frozen.
     - Travel is one way: only the dialing gate sends, through the front of its ring. Whatever enters the receiving gate is destroyed. Both gates show their veils.
   Changes:
     - Removed the electric arcs: a gate no longer sparks while charging, dialing, or opening.

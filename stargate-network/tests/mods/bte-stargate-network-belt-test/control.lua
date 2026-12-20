@@ -131,9 +131,9 @@ local steps = {
     expect("slots without a belt are empty", slot(k.a, 4), {})
     expect("an underground entrance pointing in sets up no slot", slot(k.b, 3), {})
     expect("the gate lays a run under each slot", k.ba.count_entities_filtered({type = "linked-belt"}), 3)
-    expect("and draws each slot's belt, its top tile stretched to the deck", {pictures(k.ba)}, {12, 3})
-    -- Slots 1, 2, and 6 in use: slots 1 and 2 share the strip between them, so five edges of four tiles.
-    expect("and the studded edge strips beside them", (drawn(k.ba, "bte-sgn-belt-edge")), 20)
+    expect("and draws each slot's belt, five tiles, its top one stretched into the ring", {pictures(k.ba)}, {15, 3})
+    -- Slots 1, 2, and 6 in use: slots 1 and 2 share the strip between them, so five edges of five tiles.
+    expect("and the studded edge strips beside them", (drawn(k.ba, "bte-sgn-belt-edge")), 25)
   end},
   {240, function()
     storage.phase = "closed"
@@ -274,15 +274,15 @@ local steps = {
     expect("the cold gate on Aquilo is frozen", test("state", storage.cold.unit_number).frozen, true)
     expect("its slot is set up", slot(storage.cold, 1)[1], "send")
     local count, shown = frost(storage.aquilo)
-    expect("frost is drawn over each of the slot's four tiles", count, 4)
-    expect("and shows while the gate is frozen", shown, 4)
+    expect("frost is drawn over each of the slot's five tiles", count, 5)
+    expect("and shows while the gate is frozen", shown, 5)
     count, shown = drawn(storage.aquilo, "bte-sgn-belt-conveyor-light")
-    expect("the conveyor's light is drawn on each tile", count, 4)
+    expect("the conveyor's light is drawn on each tile", count, 5)
     expect("but out while the gate is frozen", shown, 0)
     count = drawn(storage.aquilo, "bte-sgn-belt-edge")
-    expect("a lone slot has an edge strip on both sides of each tile", count, 8)
+    expect("a lone slot has an edge strip on both sides of each tile", count, 10)
     count, shown = drawn(storage.aquilo, "bte-sgn-belt-edge-light")
-    expect("their studs are drawn", count, 8)
+    expect("their studs are drawn", count, 10)
     expect("but out too", shown, 0)
     for _, store in pairs(storage.aquilo.find_entities_filtered({name = "bte-sgn-heat-store"})) do
       store.temperature = 100
@@ -290,12 +290,12 @@ local steps = {
   end},
   {1, function()
     local count, shown = frost(storage.aquilo)
-    expect("the frost stays drawn", count, 4)
+    expect("the frost stays drawn", count, 5)
     expect("but no longer shows once the gate is warm", shown, 0)
     count, shown = drawn(storage.aquilo, "bte-sgn-belt-conveyor-light")
-    expect("the conveyor's light is back", shown, 4)
+    expect("the conveyor's light is back", shown, 5)
     count, shown = drawn(storage.aquilo, "bte-sgn-belt-edge-light")
-    expect("and the studs'", shown, 8)
+    expect("and the studs'", shown, 10)
     log("STARGATE_BELT_TEST_PASS: slots from belts, tiers, backing up, linking, the kawoosh, the iris, mining, rails, and frost")
   end, ready = function()
     local _, shown = frost(storage.aquilo)

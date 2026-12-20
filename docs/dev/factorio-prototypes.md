@@ -75,6 +75,12 @@ Found while adding Stargate Network's belt slots (December 2026, 2.1.25, prototy
 - Space Age gives every transport belt `heating_energy` (10 kW), and a deep copy keeps it. On Aquilo a copy placed where no heat pipe reaches, such as inside a building's footprint, freezes and stops its items. Set `heating_energy = nil` on such copies (seen in the prototype data; `space-age/base-data-updates.lua`).
 - With no `heating_energy`, a copy never shows frost either. Space Age's frost for a belt is `belt_animation_set.frozen_patch` (`space-age/prototypes/entity/base-frozen-graphics.lua`): a sheet of 128 px cells, scale 0.5, `line_length` 1 and `direction_count` 20, one row per direction in the animation set's direction order (`north_index` and the rest, rows counted from 0 at `index - 1`). Its first cell in a direction's row draws as a sprite (`x = 0`, `y = (index - 1) * 128`) over the belt to show it frozen, as Stargate Network's frozen gate does over its belt slots. Drawn on the same render layer and target as the belt's animation, the one created later draws on top: the frost created after each tile's animation covered it (graphics screenshots on Aquilo).
 
+## Wire Shadows on a Building's Posts
+
+Found while placing Stargate Network's circuit posts (December 2026, 2.1.25, base's `combinator-pictures.lua` and graphics screenshots with wires attached):
+
+- **Where a wire's shadow starts:** each `circuit_wire_connection_points` entry gives the wire's point and its shadow's point. The vanilla constant combinator's red terminal stands 17.5 pixels up (`util.by_pixel(-8.5, -17.5)`) and its shadow starts 15.5 pixels east and 11.5 south of it (`util.by_pixel(7, -6)`): 0.886 and 0.657 of the point's height. A shadow point put on the ground under a tall post made the wire's shadow look detached from the post; set it from the point's height in the same ratio.
+
 ## A Hidden Reactor as a Heat Store
 
 Found while giving Stargate Network's gate heat ports (December 2026, 2.1.25, headless probes on Aquilo):

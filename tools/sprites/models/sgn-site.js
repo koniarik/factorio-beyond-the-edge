@@ -1,6 +1,7 @@
 // Stargate Network's construction site, the first of six stages: Stargate's (models/stargate-site.js),
-// built the same, with Stargate Network's frost in its frozen picture (lib/sgn-frost.js), so a frozen
-// site matches the finished frozen gate. The main and shadow pictures are Stargate's.
+// built with the pit bare dirt where the finished deck will lie (lib/stargate-parts.js, PIT; its sides
+// covered in stages 3 and 4), and Stargate Network's frost in its frozen picture (lib/sgn-frost.js), so a frozen
+// site matches the finished frozen gate.
 import { build } from "../lib/stargate-parts.js";
 import { SGN_FROZEN_LAYER, sgnStage, sgnStageVariant } from "../lib/sgn-frost.js";
 import site from "./stargate-site.js";
@@ -14,6 +15,6 @@ export default {
   setVariant: sgnStageVariant,
   export: "stargate-network/graphics/entity/construction-site/construction-site",
   async build() {
-    return sgnStage(await build({ state: "site" }), RING_ARCS);
+    return sgnStage(await build({ state: "site", pit: "open" }), RING_ARCS);
   }
 };
