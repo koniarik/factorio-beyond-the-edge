@@ -1,0 +1,13 @@
+{
+  "name": "bte-stargate-network",
+  "version": "0.1.0",
+  "title": "Beyond the Edge: Stargate Network",
+  "author": "Oleksandr Boiko",
+  "factorio_version": "2.1",
+  "dependencies": [
+    "base >= 2.1.0",
+    "space-age >= 2.1.0",
+    "! bte-stargate"
+  ],
+  "description": "In development. Stargates that follow the rules of the Stargate shows: dial a planet's Fulgoran glyph address chevron by chevron, with the gate's computer or a faster Dial Home Device; one active gate per planet; one-way travel; a horizon that destroys whatever enters the receiving gate; and a gate that explodes if its connection is held past 38 minutes. Chevrons light and speak as they lock, a deadly kawoosh bursts from both rings, and a late iris shields a gate."
+}

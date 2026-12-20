@@ -1,0 +1,8 @@
+{
+  "name": "bte-stargate-network-film-overload",
+  "version": "0.0.1",
+  "title": "Stargate Network film: overload",
+  "author": "Beyond the Edge tests",
+  "factorio_version": "2.1",
+  "dependencies": ["base >= 2.1.0", "space-age >= 2.1.0", "bte-stargate-network >= 0.1.0"]
+}

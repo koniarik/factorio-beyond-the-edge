@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Generates the Fulgoran dictionary (homecoming-journey/docs/fulgoran-dictionary.md).
+"""Generates the Fulgoran dictionary (stargate-network/docs/fulgoran-dictionary.md).
 
 The first 500 words are written by hand in CORE, in order of frequency. The next
 1,500 are regular derivations of those words, built with the productive rules in
 DERIVATIONS and ranked by how common their base is and how productive the rule is.
 Every word is checked against the cluster rules of
-homecoming-journey/docs/fulgoran-language.md before anything is written, so an
+stargate-network/docs/fulgoran-language.md before anything is written, so an
 invalid entry fails the run instead of reaching the document.
 
 Standard library only. Deterministic: rerunning over unchanged data leaves the
@@ -19,7 +19,7 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-OUT = ROOT / "homecoming-journey" / "docs" / "fulgoran-dictionary.md"
+OUT = ROOT / "stargate-network" / "docs" / "fulgoran-dictionary.md"
 HAND_COUNT = 500
 TOTAL_COUNT = 2000
 MAX_DERIVED_LENGTH = 4  # derivations stay compositional; 5 and 6 glyphs are idioms

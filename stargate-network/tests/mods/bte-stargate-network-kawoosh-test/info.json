@@ -1,0 +1,12 @@
+{
+  "name": "bte-stargate-network-kawoosh-test",
+  "version": "0.0.1",
+  "title": "Stargate Network kawoosh test",
+  "author": "Stargate test suite",
+  "factorio_version": "2.1",
+  "dependencies": [
+    "base >= 2.1.0",
+    "space-age >= 2.1.0",
+    "bte-stargate-network >= 0.1.0"
+  ]
+}

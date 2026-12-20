@@ -1,0 +1,28 @@
+---------------------------------------------------------------------------------------------------
+Version: 0.1.0
+Date: 2026-12-19
+  Major Features:
+    - Started Stargate Network from Stargate 0.1.2. It is a separate mod and cannot be used together with Stargate. Saves with Stargate gates are not converted.
+  Features:
+    - Every planet has an address of seven Fulgoran glyphs: six coordinates and a point of origin of its own. Space Age planets have hand-picked addresses, and planets from other mods get one derived from their name.
+    - The gate window shows its planet's address. Each glyph is a virtual signal.
+    - Each force keeps an address book of the planets its players reached or built gates on. The gate window's destination list shows it.
+    - Gates dial planets instead of pairing. A gate dials the destination chosen in its window, or a planet or glyph address set on its circuit input: seven chevrons of 2.5 s, drawing 80 % of its store as they encode. At the seventh chevron it locks onto the planet's primary gate, its oldest.
+    - One gate per planet can be active, the network is shared by every force, and dial races follow fixed rules. A dial to a busy planet fails at chevron seven and loses its energy.
+    - Added the Dial Home Device (DHD), unlocked by the Dial Home Device technology with its Control Crystal. Built beside a gate, it links to it: the gate becomes its planet's primary gate and dials in 5.25 s instead of 17.5 s (the dialing computer costs 10 % more energy), and a busy or empty destination is refused before any energy is spent. Its window is a glyph keypad with an address book. Placeholder art for now.
+    - A connection held past 38 minutes sends its dialing gate critical: for 2 minutes it cannot be stopped, switched off, mined, or destroyed, while its ring glows hotter. Then it explodes, with a blast half as large again as a reactor meltdown. Alerts and a countdown warn from 35 minutes. Both gates output how long their connection has been open, in ticks, on their red circuit wire.
+    - The chevrons light one by one as a gate dials, clockwise from the top, each with a call-out above it ("Chevron one encoded" to "Chevron seven locked"). The gate being dialed lights its chevrons in step and shows "Incoming wormhole".
+    - New dial sounds: the inner ring clattering round like a heavy ratchet, a two-part chevron clunk, a rumble from chevron four, a heavy lock, a slipping failure, an incoming alarm, and the DHD's keys and dome. A generated voice speaks the call-outs near the gate (every chevron on a dialing-computer dial, the lock on a DHD dial).
+    - The kawoosh: as a connection locks, a vortex bursts from both rings and for 1.5 s destroys everything within 12 tiles in front of them, buildings, rails, and trains waiting at the entry signal included. It has its own animation and a new opening sound. Hold trains back with a chain signal at least 8 tiles past the gate.
+    - No train is sent into a receiving gate whose exit track the kawoosh destroyed until it is rebuilt.
+    - Gates output their state on the red wire: the ticks left of the kawoosh, the chevrons locked, and whether they are dialing, connected, or receiving, and whether a train is passing through.
+    - A connection closes at once, cutting a train passing through: carriages already through arrive, the one crossing the horizon is destroyed with its cargo, and the rest stay at the dialing gate.
+    - Added the Stargate Iris technology. A gate builds an iris from materials delivered to a fitting site behind it. Closed, it blocks the gate's kawoosh, stops the gate sending, and destroys whatever arrives through it. It closes from the window or by the Iris signal, and the IDC signal tells the far side who is dialing.
+    - On Aquilo the gate has twelve heat ports, as a nuclear reactor does, and a large heat store: one reactor takes 10 minutes to warm a frozen gate to 30 °C, and a warm gate loses 5 MW of heat. It holds heat up to 1,000 °C and passes it back to cooler pipes.
+    - Belts go through the gate: six belt slots across its front, each set up by the player's belt to send or receive at that belt's speed. While a connection is open, the dialing gate's sending slots feed the far gate's receiving slots. The belts back up while the gate is closed or an iris is shut. Station mode's rails take some slots.
+    - Travel is one way: only the dialing gate sends, through the front of its ring. Whatever enters the receiving gate is destroyed. Both gates show their veils.
+  Changes:
+    - Removed the electric arcs: a gate no longer sparks while charging, dialing, or opening.
+    - Removed pairing and random destinations. Controllable Stargate Jumps is now Dial Home Device.
+    - Space Age is now required. The base game mode is removed.
+    - Removed LTN and Cybersyn 2 support. Both dispatchers still work within each planet, but no longer route trains between planets.

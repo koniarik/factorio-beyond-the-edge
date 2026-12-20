@@ -1,0 +1,254 @@
+-- Belts through the gate (stargate-network/README.md, "Belts"): a player's belt at a slot outside the
+-- gate's front sets the slot up, sending or receiving by its direction and at its tier; the slots back
+-- up until a connection opens, then carry items to the far gate; the kawoosh destroys the player's
+-- belts but not the slots, which carry on once robots rebuild them; a closed iris or the connection's
+-- end unlinks them, and travel is one way; a mined belt clears its slot; an underground entrance
+-- pointing in sets up none; a station mode's rails take slots and give them back; a belt turned by a
+-- script turns its slot; and a gate removed takes its runs. Fails loudly
+-- on the first deviation.
+local GATE = "bte-sgn-gate"
+local N, S = defines.direction.north, defines.direction.south
+-- Slot x positions on a gate at {0, 0} (centre {1, 1}), and the tile just outside its front.
+local SLOT_X = {-1.5, -0.5, 0.5, 1.5, 2.5, 3.5}
+local OUTSIDE_Y = 8.5
+local FAR_Y = 30.5
+
+local function fail(message)
+  error("STARGATE_BELT_TEST_FAIL [" .. (storage.phase or "setup") .. "]: " .. message)
+end
+
+local function expect(label, actual, expected)
+  local a, e = serpent.line(actual), serpent.line(expected)
+  if a ~= e then
+    fail(label .. ": expected " .. e .. ", got " .. a)
+  end
+end
+
+local function test(name, ...)
+  return remote.call("bte-sgn-test", name, ...)
+end
+
+local function lab(name)
+  local surface = game.create_surface(name)
+  surface.generate_with_lab_tiles = true
+  surface.request_to_generate_chunks({0, 16}, 3)
+  surface.force_generate_chunk_requests()
+  return surface
+end
+
+-- A straight line of belts at x from the gate's front to FAR_Y.
+local function line(surface, name, x, direction)
+  for y = OUTSIDE_Y, FAR_Y do
+    surface.create_entity({name = name, position = {x, y}, direction = direction, force = "player", raise_built = true})
+  end
+end
+
+local function items(surface, x)
+  local n = 0
+  for _, belt in pairs(surface.find_entities_filtered({type = "transport-belt", area = {{x - 0.4, OUTSIDE_Y - 0.4}, {x + 0.4, FAR_Y + 0.4}}})) do
+    for l = 1, 2 do
+      n = n + #belt.get_transport_line(l)
+    end
+  end
+  return n
+end
+
+local function slot(gate, i)
+  return test("belt_slot", gate.unit_number, i)
+end
+
+-- The belt pictures a gate draws on `surface`: four tiles a slot, the top one stretched to the deck.
+local function pictures(surface)
+  local drawn, stretched = 0, 0
+  for _, object in pairs(rendering.get_all_objects("bte-stargate-network")) do
+    if object.type == "animation" and object.surface == surface and object.animation:find("^bte%-sgn%-belt%-") then
+      drawn = drawn + 1
+      stretched = stretched + ((object.y_scale or 1) > 1.1 and 1 or 0)
+    end
+  end
+  return drawn, stretched
+end
+
+local function revive(surface)
+  for _, ghost in pairs(surface.find_entities_filtered({name = "entity-ghost"})) do
+    ghost.revive({raise_revive = true})
+  end
+end
+
+local steps = {
+  {1, function()
+    for _, name in pairs({"bte-sgn-experimental-gates", "construction-robotics", "bte-sgn-rail-transit", "bte-sgn-iris"}) do
+      game.forces.player.technologies[name].researched = true
+    end
+    local ba, bb = lab("bte-test-belt-a"), lab("bte-test-belt-b")
+    local a = ba.create_entity({name = GATE, position = {0, 0}, force = "player", raise_built = true})
+    local b = bb.create_entity({name = GATE, position = {0, 0}, force = "player", raise_built = true})
+    ba.create_entity({name = "substation", position = {-10, -6}, force = "player"})
+    local source = ba.create_entity({name = "bte-sgn-test-belt-power", position = {-12, -6}, force = "player"})
+    source.power_production, source.electric_buffer_size, source.energy = 1e9, 1e10, 1e10
+    storage.b = {ba = ba, bb = bb, a = a, b = b}
+    -- Sending: a turbo belt into slot 1. Receiving: a fast belt out of the far gate's slot 1.
+    line(ba, "turbo-transport-belt", SLOT_X[1], N)
+    line(bb, "fast-transport-belt", SLOT_X[1], S)
+    -- An underground belt's exit, pointing into slot 6, makes it send at its own tier.
+    ba.create_entity({name = "express-underground-belt", position = {SLOT_X[6], OUTSIDE_Y}, direction = N, type = "output",
+      force = "player", raise_built = true})
+    -- The one-way rule: a receiving belt at the dialing gate's slot 2, a sending one at the far gate's.
+    ba.create_entity({name = "turbo-transport-belt", position = {SLOT_X[2], OUTSIDE_Y}, direction = S, force = "player", raise_built = true})
+    bb.create_entity({name = "turbo-transport-belt", position = {SLOT_X[2], OUTSIDE_Y}, direction = N, force = "player", raise_built = true})
+    -- An underground belt's entrance pointing in cannot feed the gate: no slot.
+    bb.create_entity({name = "underground-belt", position = {SLOT_X[3], OUTSIDE_Y}, direction = N, type = "input",
+      force = "player", raise_built = true})
+    storage.feed = {surface = ba, position = {SLOT_X[1], FAR_Y}}
+  end},
+  {10, function()
+    storage.phase = "slots"
+    local k = storage.b
+    expect("the turbo belt makes slot 1 send", slot(k.a, 1), {"send", "turbo-transport-belt", false})
+    expect("the far fast belt makes slot 1 receive", slot(k.b, 1), {"receive", "fast-transport-belt", false})
+    expect("an underground belt sends at its tier", slot(k.a, 6), {"send", "express-transport-belt", false})
+    expect("slots without a belt are empty", slot(k.a, 4), {})
+    expect("an underground entrance pointing in sets up no slot", slot(k.b, 3), {})
+    expect("the gate lays a run under each slot", k.ba.count_entities_filtered({type = "linked-belt"}), 3)
+    expect("and draws each slot's belt, its top tile stretched to the deck", {pictures(k.ba)}, {12, 3})
+  end},
+  {240, function()
+    storage.phase = "closed"
+    local k = storage.b
+    expect("closed, the belt backs up", items(k.ba, SLOT_X[1]) > 50, true)
+    expect("and nothing arrives", items(k.bb, SLOT_X[1]), 0)
+    test("pair", k.a.unit_number, k.b.unit_number)
+  end},
+  {1, function()
+    storage.phase = "kawoosh"
+  end, ready = function()
+    return test("state", storage.b.a.unit_number).partner ~= nil
+  end},
+  -- After the kawoosh (90 ticks) and the veil (120).
+  {130, function()
+    local k = storage.b
+    expect("the kawoosh destroyed the player's belt at the slot", k.ba.find_entity("turbo-transport-belt", {SLOT_X[1], OUTSIDE_Y}), nil)
+    expect("but the slot keeps its setting", slot(k.a, 1)[1], "send")
+    expect("and its run", k.ba.count_entities_filtered({type = "linked-belt"}), 3)
+    -- The robots' work.
+    revive(k.ba)
+    revive(k.bb)
+  end},
+  {300, function()
+    storage.phase = "open"
+    local k = storage.b
+    expect("open, the slots are linked", slot(k.a, 1)[3], true)
+    expect("and items arrive at the far gate", items(k.bb, SLOT_X[1]) > 20, true)
+    expect("a sending slot with no receiving slot opposite is not linked", slot(k.a, 6)[3], false)
+    expect("the receiving gate's sending slot is not linked: travel is one way", slot(k.b, 2)[3], false)
+    test("fit_iris", k.b.unit_number)
+    test("set_iris", k.b.unit_number, true)
+  end},
+  {100, function()
+    storage.phase = "iris"
+    local k = storage.b
+    expect("behind a closed far iris, the slots are unlinked", slot(k.a, 1)[3], false)
+    storage.count = items(k.bb, SLOT_X[1])
+  end},
+  {60, function()
+    local k = storage.b
+    expect("and nothing more arrives", items(k.bb, SLOT_X[1]), storage.count)
+    test("set_iris", k.b.unit_number, false)
+  end},
+  {100, function()
+    storage.phase = "disconnect"
+    local k = storage.b
+    expect("the iris open, they are linked again", slot(k.a, 1)[3], true)
+    test("set_enabled", k.a.unit_number, false)
+  end},
+  {30, function()
+    local k = storage.b
+    expect("the connection over, they are unlinked", slot(k.a, 1)[3], false)
+    storage.phase = "mined"
+    k.ba.find_entity("turbo-transport-belt", {SLOT_X[1], OUTSIDE_Y}).destroy({raise_destroy = true})
+  end},
+  {5, function()
+    local k = storage.b
+    expect("a mined belt clears its slot", slot(k.a, 1), {})
+    expect("and its run", k.ba.count_entities_filtered({type = "linked-belt"}), 2)
+    expect("what was on the run is spilled, not lost", k.ba.count_entities_filtered({name = "item-on-ground"}) > 0, true)
+    storage.phase = "rails"
+    k.ba.create_entity({name = "turbo-transport-belt", position = {SLOT_X[3], OUTSIDE_Y}, direction = N, force = "player", raise_built = true})
+  end},
+  {5, function()
+    local k = storage.b
+    expect("slot 3 sends", slot(k.a, 3)[1], "send")
+    expect("one lane in the middle", test("set_station", k.a.unit_number, "single"), true)
+  end},
+  {10, function()
+    local k = storage.b
+    expect("the lane's rails take slot 3", slot(k.a, 3), {})
+    expect("slot 6, clear of them, stays", slot(k.a, 6)[1], "send")
+    expect("station mode off", test("set_station", k.a.unit_number, nil), true)
+  end},
+  {10, function()
+    local k = storage.b
+    expect("without the rails, slot 3 is set up again from its belt", slot(k.a, 3)[1], "send")
+    -- Turned by a script, which raises no event.
+    k.ba.find_entity("turbo-transport-belt", {SLOT_X[3], OUTSIDE_Y}).direction = S
+  end},
+  {40, function()
+    local k = storage.b
+    expect("a belt turned round turns its slot round", slot(k.a, 3)[1], "receive")
+    storage.phase = "removed"
+    k.a.destroy({raise_destroy = true})
+  end},
+  {5, function()
+    local k = storage.b
+    expect("the gate's runs go with it", k.ba.count_entities_filtered({type = "linked-belt"}), 0)
+    expect("and so do their pictures", pictures(k.ba), 0)
+    -- At the far gate: a belt destroyed with no ghost clears its slot; one that leaves a ghost keeps
+    -- it until the ghost is removed.
+    storage.phase = "gone"
+    k.bb.find_entity("turbo-transport-belt", {SLOT_X[2], OUTSIDE_Y}).destroy()
+    k.bb.find_entity("fast-transport-belt", {SLOT_X[1], OUTSIDE_Y}).die()
+  end},
+  {40, function()
+    local k = storage.b
+    expect("a belt destroyed with no ghost clears its slot", slot(k.b, 2), {})
+    expect("one waiting as a ghost keeps it", slot(k.b, 1)[1], "receive")
+    k.bb.find_entities_filtered({name = "entity-ghost", position = {SLOT_X[1], OUTSIDE_Y}})[1].destroy()
+  end},
+  {40, function()
+    local k = storage.b
+    expect("its ghost removed, the slot is cleared", slot(k.b, 1), {})
+    log("STARGATE_BELT_TEST_PASS: slots from belts, tiers, backing up, linking, the kawoosh, the iris, mining, and rails")
+  end},
+}
+
+-- Runs the steps in order: each waits its ticks, then for its `ready` check if it has one (up to
+-- 1800 ticks more), then runs. Meanwhile the feed belt's far end is kept full.
+script.on_event(defines.events.on_tick, function()
+  local feed = storage.feed
+  if feed then
+    local belt = feed.surface.find_entity("turbo-transport-belt", feed.position)
+    for l = 1, 2 do
+      local lane = belt and belt.get_transport_line(l)
+      if lane and lane.can_insert_at_back() then
+        lane.insert_at_back({name = "iron-plate", count = 1})
+      end
+    end
+  end
+  storage.step = storage.step or 1
+  local step = steps[storage.step]
+  if not step then
+    return
+  end
+  storage.due = storage.due or game.tick + step[1]
+  if game.tick < storage.due then
+    return
+  end
+  if step.ready and not step.ready() then
+    if game.tick > storage.due + 1800 then
+      fail("step " .. storage.step .. " was never ready")
+    end
+    return
+  end
+  step[2]()
+  storage.step, storage.due = storage.step + 1, nil
+end)

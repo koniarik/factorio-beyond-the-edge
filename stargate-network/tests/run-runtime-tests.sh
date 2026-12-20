@@ -1,0 +1,85 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+REPO_DIR="$(cd "$ROOT_DIR/.." && pwd)"
+FACTORIO_BIN="${FACTORIO_BIN:-/Applications/factorio.app/Contents/MacOS/factorio}"
+TEST_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/bte-sgn-tests.XXXXXX")"
+BUILD_MODS="$TEST_ROOT/build-mods"
+
+cleanup() {
+  if [[ "${KEEP_TEST_ARTIFACTS:-0}" == "1" ]]; then
+    printf 'Test artifacts: %s\n' "$TEST_ROOT"
+  else
+    rm -rf "$TEST_ROOT"
+  fi
+}
+trap cleanup EXIT
+
+export FACTORIO_BIN
+RUN="$REPO_DIR/tests/factorio.sh"
+
+mkdir "$BUILD_MODS"
+FACTORIO_MODS_DIR="$BUILD_MODS" "$REPO_DIR/make.sh" stargate-network
+
+PACKAGE="$(printf '%s\n' "$BUILD_MODS"/bte-stargate-network_*.zip)"
+if [[ ! -f "$PACKAGE" ]]; then
+  printf 'Stargate Network package was not created\n' >&2
+  exit 1
+fi
+if unzip -Z1 "$PACKAGE" | grep -E -q '/(tests|docs|__pycache__)/|\.(py|pyc|sh)$'; then
+  printf 'Packaged mod unexpectedly contains tests/, docs/, or scripts:\n' >&2
+  unzip -Z1 "$PACKAGE" | grep -E '/(tests|docs|__pycache__)/|\.(py|pyc|sh)$' >&2
+  exit 1
+fi
+
+# Space Age is required, so there is no base game pass.
+# Smoke test of the shipped package alone, added to a fresh save.
+"$RUN" run 120 "$PACKAGE" > "$TEST_ROOT/smoke.log"
+printf 'STARGATE_TEST_PASS: fresh-save smoke test\n'
+
+"$RUN" run 56000 "$PACKAGE" "$ROOT_DIR/tests/mods/bte-stargate-network-runtime-test" | tee "$TEST_ROOT/run.log"
+
+if ! grep -q 'STARGATE_TEST_PASS: filters, exact slots, completion, staged build, replacement, grid snapping, gate links, power, circuit, transfer, vehicle and enemy transfer, train transfer, and mining paths completed' "$TEST_ROOT/run.log"; then
+  printf 'Stargate Network runtime test did not emit its pass marker\n' >&2
+  exit 1
+fi
+# Addresses and the address book, with three planets from a helper mod.
+"$RUN" run 600 "$PACKAGE" "$ROOT_DIR/tests/mods/bte-stargate-network-planet-test" \
+  "$ROOT_DIR/tests/mods/bte-stargate-network-address-test" | tee "$TEST_ROOT/address.log"
+if ! grep -q 'STARGATE_ADDRESS_TEST_PASS: addresses, mod planets, address book, and force merging' "$TEST_ROOT/address.log"; then
+  printf 'Stargate Network address test did not emit its pass marker\n' >&2
+  exit 1
+fi
+# Dialing between planets: the chevrons, the planet rules, one-way travel, and circuit dialing.
+"$RUN" run 12000 "$PACKAGE" "$ROOT_DIR/tests/mods/bte-stargate-network-dialing-test" | tee "$TEST_ROOT/dialing.log"
+if ! grep -q 'STARGATE_DIALING_TEST_PASS: chevrons, energy, primary gate, busy planets, one-way travel, cancelling, races, circuit dialing, DHD, and own planet' "$TEST_ROOT/dialing.log"; then
+  printf 'Stargate Network dialing test did not emit its pass marker\n' >&2
+  exit 1
+fi
+# The 38-minute limit, shortened to 10 s, its critical phase (3 s), and the time-open output.
+"$RUN" run 2000 "$PACKAGE" "$ROOT_DIR/tests/mods/bte-stargate-network-overload-test" | tee "$TEST_ROOT/overload.log"
+if ! grep -q 'STARGATE_OVERLOAD_TEST_PASS: time-open output, the limit, the critical phase, and the blast' "$TEST_ROOT/overload.log"; then
+  printf 'Stargate Network overload test did not emit its pass marker\n' >&2
+  exit 1
+fi
+# The kawoosh and trains: one at the entry signal is destroyed, one held beyond the zone goes through;
+# then a closed far iris holds an automatic train and destroys one driven by hand.
+"$RUN" run 6000 "$PACKAGE" "$ROOT_DIR/tests/mods/bte-stargate-network-kawoosh-test" | tee "$TEST_ROOT/kawoosh.log"
+if ! grep -q 'STARGATE_KAWOOSH_TEST_PASS: the kawoosh destroys a train at the entry signal and spares one held beyond it' "$TEST_ROOT/kawoosh.log"; then
+  printf 'Stargate Network kawoosh test did not emit its pass marker\n' >&2
+  exit 1
+fi
+# The iris: built at its fitting site, it blocks the kawoosh, holds sending, closes by circuit, kills arrivals, and outlasts its gate as a filled site.
+"$RUN" run 8000 "$PACKAGE" "$ROOT_DIR/tests/mods/bte-stargate-network-iris-test" | tee "$TEST_ROOT/iris.log"
+if ! grep -q 'STARGATE_IRIS_TEST_PASS: building, closing, the kawoosh blocked, sending held, the circuit, IDC, arrivals, and kept sites' "$TEST_ROOT/iris.log"; then
+  printf 'Stargate Network iris test did not emit its pass marker\n' >&2
+  exit 1
+fi
+# Belts through the gate: slots set up from belts, linked while open, and the kawoosh, iris, and rails.
+"$RUN" run 3000 "$PACKAGE" "$ROOT_DIR/tests/mods/bte-stargate-network-belt-test" | tee "$TEST_ROOT/belt.log"
+if ! grep -q 'STARGATE_BELT_TEST_PASS: slots from belts, tiers, backing up, linking, the kawoosh, the iris, mining, and rails' "$TEST_ROOT/belt.log"; then
+  printf 'Stargate Network belt test did not emit its pass marker\n' >&2
+  exit 1
+fi
+printf 'STARGATE_TEST_PASS: all runtime tests\n'
