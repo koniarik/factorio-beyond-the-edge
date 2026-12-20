@@ -1,0 +1,132 @@
+<!doctype html>
+<!--
+  Renders Fulgoran glyph icons for Stargate Network (stargate-network/graphics/glyphs/).
+
+  stargate-network/graphics/glyphs/generate.py render opens this page in headless Chrome with
+  ?atlas=<size>&columns=<n>&specs=<JSON>, screenshots the atlas it draws, and slices the icons.
+  For a look by eye, open it in Chrome (file:// is fine) and call from the console:
+
+    renderGlyphs([["glyph-01", 0x2D30], ...], 64)  ->  {"glyph-01": "data:image/png;base64,...", ...}
+
+  Each glyph is drawn from Noto Sans Tifinagh or Noto Sans Carian (macOS supplemental fonts) as
+  pale bronze with a dark rim on a transparent square. Every glyph of one call shares one scale,
+  set by the largest, so a small ring stays smaller than a large one; each is centred on its ink.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fulgoran glyph renderer</title>
+<style>
+  /* local() picks the installed font for each family name. It does not stop the browser from
+     drawing a code point the font lacks from another font: generate.py checks coverage first,
+     from the fonts' own cmap tables. */
+  @font-face { font-family: "BteTifinagh"; src: local("Noto Sans Tifinagh"), local("NotoSansTifinagh-Regular"); }
+  @font-face { font-family: "BteCarian"; src: local("Noto Sans Carian"), local("NotoSansCarian-Regular"); }
+  body { background: #3a3a3a; color: #ddd; font: 13px sans-serif; }
+  figure { display: inline-block; margin: 4px; text-align: center; }
+  figure img { background: #5a5a5a; display: block; }
+</style>
+</head>
+<body>
+<p>Call <code>renderGlyphs(specs, size)</code>; rendered icons appear below.</p>
+<div id="sheet"></div>
+<script>
+const FILL = "rgb(237, 214, 163)";
+const RIM = "rgb(26, 20, 15)";
+// Glyphs are drawn large and scaled down, so the rim keeps the same width at every size.
+const DRAW_PX = 512;
+
+async function renderGlyphs(specs, size) {
+  await Promise.all([
+    document.fonts.load(`${DRAW_PX}px BteTifinagh`, "\u2D30"),
+    document.fonts.load(`${DRAW_PX}px BteCarian`, "\u{102A0}"),
+  ]);
+  const out = {};
+  const sheet = document.getElementById("sheet");
+  if (sheet) {
+    sheet.textContent = "";
+  }
+  const probe = document.createElement("canvas").getContext("2d");
+  // Measure every glyph first: one scale for all, set by the largest ink box.
+  const measured = specs.map(([name, codePoint]) => {
+    const text = String.fromCodePoint(codePoint);
+    // Carian lives in the supplementary plane (U+102A0 to U+102DF); everything else is Tifinagh.
+    const family = codePoint >= 0x10000 ? "BteCarian" : "BteTifinagh";
+    probe.font = `${DRAW_PX}px ${family}`;
+    const m = probe.measureText(text);
+    return {name, codePoint, text, family, left: m.actualBoundingBoxLeft, right: m.actualBoundingBoxRight,
+            ascent: m.actualBoundingBoxAscent, descent: m.actualBoundingBoxDescent};
+  });
+  const largest = Math.max(...measured.map((g) => Math.max(g.left + g.right, g.ascent + g.descent)));
+  const padding = size * 0.12;
+  const rim = size / 16;
+  const scale = (size - 2 * padding - rim * 2) / largest;
+  for (const g of measured) {
+    if (!(g.left + g.right > 0 && g.ascent + g.descent > 0)) {
+      out[g.name] = null;
+      continue;
+    }
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = size;
+    const c = canvas.getContext("2d");
+    c.translate(size / 2, size / 2);
+    c.scale(scale, scale);
+    // Centre the glyph's ink box, not its advance box.
+    c.translate(-(g.right - g.left) / 2, (g.ascent - g.descent) / 2);
+    c.font = `${DRAW_PX}px ${g.family}`;
+    c.textBaseline = "alphabetic";
+    c.lineJoin = "round";
+    c.lineWidth = (rim * 2) / scale;
+    c.strokeStyle = RIM;
+    c.strokeText(g.text, 0, 0);
+    c.fillStyle = FILL;
+    c.fillText(g.text, 0, 0);
+    out[g.name] = canvas.toDataURL("image/png");
+    if (sheet) {
+      const figure = document.createElement("figure");
+      const img = document.createElement("img");
+      img.src = out[g.name];
+      figure.append(img, `${g.name} U+${g.codePoint.toString(16).toUpperCase()}`);
+      sheet.append(figure);
+    }
+  }
+  return out;
+}
+
+// Atlas mode, for headless screenshots (generate.py render): ?atlas=<size>&columns=<n>&specs=<JSON>
+// draws every icon into one transparent grid at the top left, row by row, and nothing else.
+async function atlas() {
+  const query = new URLSearchParams(location.search);
+  if (!query.has("atlas")) {
+    return;
+  }
+  const size = Number(query.get("atlas"));
+  const columns = Number(query.get("columns"));
+  const specs = JSON.parse(query.get("specs"));
+  document.body.textContent = "";
+  document.body.style.cssText = "margin: 0; background: transparent;";
+  const rendered = await renderGlyphs(specs, size);
+  const canvas = document.createElement("canvas");
+  canvas.width = size * columns;
+  canvas.height = size * Math.ceil(specs.length / columns);
+  canvas.style.display = "block";
+  const c = canvas.getContext("2d");
+  await Promise.all(specs.map(([name], i) => new Promise((resolve) => {
+    if (!rendered[name]) {
+      resolve();
+      return;
+    }
+    const img = new Image();
+    img.onload = () => {
+      c.drawImage(img, (i % columns) * size, Math.floor(i / columns) * size);
+      resolve();
+    };
+    img.src = rendered[name];
+  })));
+  document.body.replaceChildren(canvas);
+  document.title = "ready";
+}
+atlas();
+</script>
+</body>
+</html>

@@ -2,7 +2,8 @@
 set -euo pipefail
 shopt -s nullglob
 
-# Dumps resolved prototypes for vanilla Space Age, each mod alone, and every mod together, plus
+# Dumps resolved prototypes for vanilla Space Age, each mod alone, and every mod together (Stargate Network
+# in a set of its own, because it is incompatible with Stargate), plus
 # Stargate in the base game and with a test mod replacing its bill, then checks each mod's tests/prototypes.py expectations. Factorio runs through tests/factorio.sh,
 # with its own mod and write-data directories, so installed mods and the user's script-output are
 # untouched.
@@ -52,7 +53,7 @@ status=0
 for mod in "${ALL_MODS[@]}"; do
   check "alone" "$(dump_data "$mod" "$mod")" "$mod" || status=1
 done
-check "together" "$(dump_data together "${ALL_MODS[@]}")" "${ALL_MODS[@]}" || status=1
+check "together with Stargate" "$(dump_data together "${ALL_MODS[@]}")" "${ALL_MODS[@]}" || status=1
 
 # Stargate in the base game alone, without Space Age, Quality, and Elevated Rails.
 export BTE_VANILLA=1
@@ -65,10 +66,24 @@ NO_QUALITY="$(dump_data no-quality)"
 for mod in "${ALL_MODS[@]}"; do
   BASELINE="$NO_QUALITY" check "no quality" "$(dump_data "$mod-no-quality" "$mod")" "$mod" || status=1
 done
-BASELINE="$NO_QUALITY" check "together, no quality" "$(dump_data together-no-quality "${ALL_MODS[@]}")" "${ALL_MODS[@]}" || status=1
+BASELINE="$NO_QUALITY" check "together with Stargate, no quality" "$(dump_data together-no-quality "${ALL_MODS[@]}")" "${ALL_MODS[@]}" || status=1
 unset BTE_NO_QUALITY
 # Another mod replacing the construction site's bill (bte-stargate-construction-bill).
 check "bill override" "$(EXTRA_MODS="$REPO_DIR/stargate/tests/mods/bte-stargate-bill-test" dump_data stargate-bill stargate)" stargate || status=1
+
+# Stargate Network: declared incompatible with Stargate, so it gets its own runs. It requires Space Age,
+# so it has no base game run.
+NETWORK_MODS=(spacelab warp-drive stargate-network)
+check "alone" "$(dump_data stargate-network stargate-network)" stargate-network || status=1
+check "together with Stargate Network" "$(dump_data together-network "${NETWORK_MODS[@]}")" "${NETWORK_MODS[@]}" || status=1
+export BTE_NO_QUALITY=1
+BASELINE="$NO_QUALITY" check "no quality" "$(dump_data stargate-network-no-quality stargate-network)" stargate-network || status=1
+BASELINE="$NO_QUALITY" check "together with Stargate Network, no quality" "$(dump_data together-network-no-quality "${NETWORK_MODS[@]}")" "${NETWORK_MODS[@]}" || status=1
+unset BTE_NO_QUALITY
+check "bill override" "$(EXTRA_MODS="$REPO_DIR/stargate-network/tests/mods/bte-stargate-network-bill-test" dump_data stargate-network-bill stargate-network)" stargate-network || status=1
+# Three planets from another mod, which get addresses drawn from their names; BTE_EXPECT_TEST_PLANETS
+# makes the checks fail if the helper mod did not load.
+BTE_EXPECT_TEST_PLANETS=1 check "mod planets" "$(EXTRA_MODS="$REPO_DIR/stargate-network/tests/mods/bte-stargate-network-planet-test" dump_data stargate-network-planets stargate-network)" stargate-network || status=1
 
 if [[ $status -ne 0 ]]; then
   printf 'PROTOTYPE_TEST_FAIL: see failures above\n' >&2

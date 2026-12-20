@@ -5,3 +5,5 @@ tools/sprites/node_modules
 tools/sprites/out/
 tmp/
 /media-posts/video-demo-output/
+# Piper voice models for the sound generator (about 63 MB each), downloaded locally
+.cache/

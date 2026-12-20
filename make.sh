@@ -3,18 +3,36 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 MODS_DIR="${FACTORIO_MODS_DIR:-$HOME/Library/Application Support/factorio/mods}"
+# Installed when no mod is named. Stargate Network (stargate-network) is declared incompatible with
+# Stargate, so it is only built when named: ./make.sh stargate-network
 ALL_MODS=(spacelab warp-drive stargate)
+KNOWN_MODS=("${ALL_MODS[@]}" stargate-network)
 
 if [[ $# -eq 0 ]]; then
   set -- "${ALL_MODS[@]}"
 fi
 
+# Stargate and Stargate Network refuse to load together, so never install both in one call.
+requested=" $* "
+if [[ "$requested" == *" stargate "* && "$requested" == *" stargate-network "* ]]; then
+  printf 'stargate and stargate-network are incompatible; build them in separate mods folders\n' >&2
+  exit 1
+fi
+
 for mod in "$@"; do
   if [[ ! -f "$ROOT_DIR/$mod/info.json" ]]; then
-    printf 'Unknown mod: %s (expected one of: %s)\n' "$mod" "${ALL_MODS[*]}" >&2
+    printf 'Unknown mod: %s (expected one of: %s)\n' "$mod" "${KNOWN_MODS[*]}" >&2
     exit 1
   fi
 done
+
+# A folder already holding the other mod would stop Factorio at startup until one is disabled.
+if [[ "$requested" == *" stargate-network "* ]] && compgen -G "$MODS_DIR/bte-stargate_*.zip" >/dev/null; then
+  printf 'Warning: %s also holds bte-stargate, which is incompatible with bte-stargate-network; disable or remove one\n' "$MODS_DIR" >&2
+fi
+if [[ "$requested" == *" stargate "* ]] && compgen -G "$MODS_DIR/bte-stargate-network_*.zip" >/dev/null; then
+  printf 'Warning: %s also holds bte-stargate-network, which is incompatible with bte-stargate; disable or remove one\n' "$MODS_DIR" >&2
+fi
 
 python3 - "$MODS_DIR" "${@/#/$ROOT_DIR/}" <<'PY'
 import json
@@ -26,9 +44,10 @@ from pathlib import Path
 
 mods_dir = Path(sys.argv[1]).expanduser()
 # VISION.md and PLAN.md are repository planning documents (stargate/), not part of a mod.
-excluded_names = {".git", ".claude", ".DS_Store", "tests", "docs", "VISION.md", "PLAN.md"}
+# __pycache__ holds compiled generator scripts, which embed absolute paths.
+excluded_names = {".git", ".claude", ".DS_Store", "__pycache__", "tests", "docs", "VISION.md", "PLAN.md"}
 # The Mod Portal rejects archives containing executables, such as the audio generator script.
-excluded_suffixes = (".zip", ".exe", ".bat", ".ps1", ".sh", ".py")
+excluded_suffixes = (".zip", ".exe", ".bat", ".ps1", ".sh", ".py", ".pyc")
 
 
 def ignore(_directory, names):

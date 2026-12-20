@@ -7,6 +7,9 @@
   stargate/docs/portal-transit.svg      a character's jump as a timeline (portal-transit.md)
   stargate/docs/multi-hop-routing.svg   a dispatcher route through two gate pairs (logistic-trains.md)
 
+The first three are also written to stargate-network/docs/, with Stargate Network's prototype names
+(bte-sgn-*); that mod has no dispatcher diagram.
+
 Geometry comes from stargate/scripts/railway.lua and gate.lua (tile offsets from the gate's centre,
 south positive). Standard library only; a rerun over unchanged code writes identical files.
 Run from the repository root: python3 tools/stargate-diagrams.py
@@ -17,7 +20,10 @@ from __future__ import annotations
 from pathlib import Path
 from xml.sax.saxutils import escape
 
-OUT = Path(__file__).resolve().parent.parent / "stargate" / "docs"
+REPO = Path(__file__).resolve().parent.parent
+OUT = REPO / "stargate" / "docs"
+# Stargate Network shares the gate's geometry; only its prototype names differ.
+NETWORK_OUT = REPO / "stargate-network" / "docs"
 
 BG = "#0d2847"
 GRID = "#16385f"
@@ -98,10 +104,14 @@ class Svg:
         for i, row in enumerate(rows):
             self.text(x, y + i * step, row, cls, anchor, color)
 
-    def save(self, name):
+    def save(self, name, network=True):
         self.parts.append("</svg>")
-        (OUT / name).write_text("\n".join(self.parts) + "\n")
+        text = "\n".join(self.parts) + "\n"
+        (OUT / name).write_text(text)
         print(OUT / name)
+        if network:
+            (NETWORK_OUT / name).write_text(text.replace("bte-stargate-", "bte-sgn-"))
+            print(NETWORK_OUT / name)
 
 
 def station_layout():
@@ -383,7 +393,7 @@ def multi_hop():
         "LTN: gate hops are injected into the delivery schedule. Cybersyn 2: the train leaves its group while",
         "it crosses gates and rejoins it after the last one. The train returns to its depot the same way.",
     ], step=17)
-    svg.save("multi-hop-routing.svg")
+    svg.save("multi-hop-routing.svg", network=False)
 
 
 def main():

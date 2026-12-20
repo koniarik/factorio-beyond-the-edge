@@ -3,14 +3,14 @@
 
 READMEs reference item and fluid icons as `../docs/icons/<prototype-name>.png` and technology icons
 as `../docs/icons/technology/<prototype-name>.png`, so every mod shares one copy of each icon. This script finds every such reference, loads the
-resolved prototypes from a --dump-data run of every mod together (so mod prototypes resolve with
-their runtime tints and layers), and composites each icon as the game's GUI draws it: every
+resolved prototypes from --dump-data runs of the mods (so mod prototypes resolve with their runtime
+tints and layers; Stargate and Stargate Network are incompatible, so each loads in a set of its own), and composites each icon as the game's GUI draws it: every
 layer scaled, shifted, and tinted, and the whole stack fitted to the square. Items are written
 at 64 px and technologies at 128 px. Icons no README references any more are removed.
 
-    python3 tools/readme-icons.py [--dump data-raw-dump.json]
+    python3 tools/readme-icons.py [--dump data-raw-dump.json ...]
 
-Without --dump it runs Factorio in temporary mod and write-data directories, like
+--dump may be given once per mod set (see MOD_SETS); the dumps are merged. Without --dump it runs Factorio in temporary mod and write-data directories, like
 tests/run-prototype-tests.sh. FACTORIO_BIN and FACTORIO_DATA override the default install.
 Uses only the standard library: PNG decoding is limited to 8-bit RGB(A), grey(-alpha), and
 palette images, which covers Factorio's icons.
@@ -30,7 +30,9 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 FACTORIO_BIN = os.environ.get("FACTORIO_BIN", "/Applications/factorio.app/Contents/MacOS/factorio")
 FACTORIO_DATA = Path(os.environ.get("FACTORIO_DATA", "/Applications/factorio.app/Contents/data"))
-MODS = ["spacelab", "warp-drive", "stargate"]
+# Mods that can load together; each set is dumped on its own.
+MOD_SETS = [["spacelab", "warp-drive", "stargate"], ["stargate-network"]]
+MODS = [mod for mod_set in MOD_SETS for mod in mod_set]
 REFERENCE = re.compile(r"docs/icons/((?:technology/)?[a-z0-9-]+)\.png")
 # kind: (expected_icon_size, output size)
 SIZES = {"item": (64, 64), "technology": (256, 128)}
@@ -186,12 +188,12 @@ def icon(prototype, kind, cache={}):
     return result
 
 
-def dump_data():
+def dump_data(mod_set):
     with tempfile.TemporaryDirectory() as work:
         mods, write = Path(work, "mods"), Path(work, "write")
         mods.mkdir()
         write.mkdir()
-        subprocess.run([str(REPO / "make.sh"), *MODS], check=True, stdout=subprocess.DEVNULL,
+        subprocess.run([str(REPO / "make.sh"), *mod_set], check=True, stdout=subprocess.DEVNULL,
                        env={**os.environ, "FACTORIO_MODS_DIR": str(mods)})
         config = Path(work, "config.ini")
         config.write_text(f"[path]\nread-data=__PATH__system-read-data__\nwrite-data={write}\n")
@@ -202,9 +204,15 @@ def dump_data():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("--dump", type=Path)
+    parser.add_argument("--dump", type=Path, action="append")
     args = parser.parse_args()
-    raw = json.loads(args.dump.read_text()) if args.dump else dump_data()
+    dumps = [json.loads(path.read_text()) for path in args.dump] if args.dump else [dump_data(s) for s in MOD_SETS]
+    # Vanilla prototypes are the same in every dump; each mod's own come from the set that loads it.
+    raw = {}
+    for dump in dumps:
+        for kind, entries in dump.items():
+            if isinstance(entries, dict):
+                raw.setdefault(kind, {}).update({k: v for k, v in entries.items() if k not in raw.get(kind, {})})
     # Items of every item-like type (capsules, tools, ...) carry a stack size; fluids are separate.
     prototypes = {f"technology/{name}": p for name, p in raw.get("technology", {}).items()}
     for kind, entries in raw.items():
