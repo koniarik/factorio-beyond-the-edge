@@ -171,6 +171,7 @@ script.on_nth_tick(UPDATE_TICKS, function()
   Railway.maintain()
   Dhd.update()
   Belts.maintain()
+  Gate.update_glow()
   Gui.update()
 end)
 -- Gates fed in full run their steady draw without the script (scripts/power_bank.lua, direct mode);

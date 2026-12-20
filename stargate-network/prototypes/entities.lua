@@ -414,7 +414,7 @@ data:extend({{
   show_recipe_icon_on_map = false
 }})
 
--- The finished gate's heat store (scripts/gate.lua, Gate.frozen_now): where entities need heating,
+-- The finished gate's heat store (scripts/gate.lua, heat_store and Gate.frozen_now): on every planet,
 -- a hidden reactor over the gate's footprint, with no fuel and no output. Heat pipes connect to it
 -- only at its twelve ports, as to a nuclear reactor: four along each side, and one near each end of
 -- the back and of the front (clear of the belt slots), each drawn with the reactor's own connection
@@ -507,6 +507,25 @@ local store = {
   heat_connection_patches_disconnected = patches("heat_connection_patches_disconnected"),
 }
 data:extend({store})
+
+-- The hot gate (scripts/gate.lua, show_glow; rendered from the gate's model, tools/sprites/models/sgn-gate.js):
+-- its hoses, conduits, feed cables, and vents, and the address glyphs on its ring, which only heat
+-- shows. Drawn as the game draws a heated pipe (apply_heat_pipe_glow in base's entities.lua): tinted
+-- {0.5, 0.4, 0.3, 0.5}, with a copy drawn as light for the night. The sheet is opaque where the
+-- game's heated pipe sprite is about 20 % opaque, yet the full tint matched the pipes beside it: a
+-- quarter of it was invisible (seen in graphics screenshots). The script scales it by the heat.
+local function heat_layer(tint, light, sheet)
+  return util.sprite_load("__bte-stargate-network__/graphics/entity/stargate/stargate-" .. (sheet or "heat"),
+    {scale = 0.5, priority = "medium", draw_as_light = light or nil, tint = tint})
+end
+data:extend({{
+  type = "sprite",
+  name = "bte-sgn-gate-heat",
+  -- The glyphs again on top, untinted, with their own light: their thin strokes glowed too little at
+  -- the pipes' tint alone (seen in graphics screenshots).
+  layers = {heat_layer({0.5, 0.4, 0.3, 0.5}), heat_layer({1, 1, 1, 1}, true),
+    heat_layer({1, 1, 1, 1}, false, "heat-glyphs"), heat_layer({1, 1, 1, 1}, true, "heat-glyphs")}
+}})
 
 -- The portal forming and collapsing (models/sgn-gate.js, half-res baked cover+glow), played once
 -- by scripts/gate.lua. Opening plays the 15 frames forward (holding the last frame one extra slot

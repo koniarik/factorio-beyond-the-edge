@@ -171,6 +171,20 @@ Random jumps are removed (**shipped**). A gate can dial any planet whose address
 
 The construction kit and site keep the Space Age recipes of `bte-stargate` 0.1.
 
+### Automation (agreed on 2026-12-20, to do)
+
+The gate's quirks must be manageable by circuits, so a player can run it unattended. Each scenario becomes a runtime test that proves it can be built.
+
+- **Primary gate by circuit:** a gate with the primary signal on its circuit input is its planet's primary gate. Among several such gates, the oldest wins. Without any, the rule stays: the oldest gate with a DHD, else the oldest gate. One gate per planet still holds a connection at a time.
+- **Signals through the gate:** while a wormhole is open, signals pass both ways, as radio does in the shows. Each gate has a transmit point and a receive point: what one gate's transmit point carries appears on the other gate's receive point.
+- **Signal points:** the gate's own control pair (its circuit input and output) and the transmit and receive pair stand on both sides of the gate, mirrored, so the player wires whichever side suits the layout.
+- **Scenario tests:**
+  1. **Timeout:** a circuit closes the gate before its 38-minute limit, from its open-ticks output.
+  2. **Rebuilding after the kawoosh, without an iris:** roboports near the gate are switched off while it dials and its kawoosh lasts, from its outputs. Construction robots then rebuild what the kawoosh destroyed. The kawoosh kills robots, so none may fly in its zone.
+  3. **With an iris:** the iris holds the kawoosh, so opening the gate destroys nothing. Belts start to flow once it opens, and stop when it closes.
+  4. **Two gates on one planet:** a rail gate and a belt gate. A circuit opens the belt gate for 30 minutes, then the rail gate for 5 minutes, and the far planet picks its receiving gate to match, by the primary signal.
+  5. **One master:** Nauvis, with an iris and one belt gate, dials each other planet in turn. After each connection the planet dials Nauvis back to send its goods, 5 minutes each way. Signals through the gate coordinate the turns, so no dial back races Nauvis's next dial.
+
 ### Postponed: Gates on Space Platforms
 
 Not in the first release. Space Age forbids vehicles and rolling stock on space platforms, so a platform gate would carry only characters. The rules found so far:
@@ -202,10 +216,11 @@ Not in the first release. Space Age forbids vehicles and rolling stock on space 
 
 ### Aquilo and Belts (agreed on 2026-12-20; heat ports and store built in 0.1.0)
 
-- Lore first, and still six belts. The gate gets a heat pipe input on Aquilo and is hard to heat: it has a lot of mass. A warm gate heats the belts next to it.
+- Lore first, and still six belts. The gate gets heat pipe inputs (on every planet since 2026-12-20) and is hard to heat: it has a lot of mass. A warm gate heats the belts next to it.
 - It is fine if the only way to bring six belts in is underground belts ending in front of the gate, with heat pipes run right behind them.
 - **Heat ports (agreed on 2026-12-20):** two on the back and two on the front near the corners, and four along each side, moved a tile towards the back. The engine draws the nuclear reactor's own connection patch at each port, running into the gate's machinery, with a heat port box in the gate's art on every planet where the machinery leaves room (built). The back ports draw no patch: there the pipe stops at the gate's edge, where the machinery begins. A port with no pipe draws none either, so a frozen gate is clean frost. A heat inlet of the mod's own design was tried and dropped: it did not match the game's heat pipe style.
-- **The whole gate glows with heat (agreed on 2026-12-20, to do):** as its store heats up, the gate takes on the heat pipes' red glow, starting around 350 °C like a pipe's and strengthening towards 1,000 °C, so a gate soaking up a base's heat looks alarming. The glow is a layer rendered from the gate's model, and its strength follows the store's temperature. Through the 2-minute critical phase (the 38-minute limit), the gate heats far past 1,000 °C on every planet. Its glow builds up to the blast. It is lore only: the heat store stays capped at 1,000 °C, and the critical phase's heat is a temperature the script tracks itself, which the glow and anything shown to the player follow. The gate may output just 1,000 °C meanwhile (agreed on 2026-12-20).
+- **The gate glows with heat (agreed on 2026-12-20, built):** only what carries heat glows, as the game lights only a reactor's copper: the hoses, conduits, feed cables, and vents, in the game's heated pipe colours and drawn as it draws a heated pipe. The 32 address glyphs sit on the ring's tiles and show only while the gate is hot. The chevrons and the heat port boxes stay cold. A first version made the whole gate glow, which read as repainted, not hot. The glow starts at 350 °C and is at full strength at 1,000 °C. Heat ports, the store, and the glow are on every planet; only planets that need heating freeze the gate.
+- **Critical heat (agreed on 2026-12-20, built):** through the 2-minute critical phase the gate heats far past 1,000 °C on every planet, to 9,000 °C by the blast. Its glow builds up to the blast. It is lore only: the store stays capped at 1,000 °C and outputs no more, and the critical phase's heat is a temperature the script tracks itself, which the glow follows.
 - The manual says only that the gate can be heated. It never says how to bring belts in; players work that out.
 - **Heat capacity (agreed on 2026-12-20, built):** measured in reactor time, not raw numbers. The gate is warm at **30 °C**, as any Aquilo building is (Factorio gives planets no temperature, only a needs-heating flag). One nuclear reactor at full power (40 MW), heating only the gate from beside it, takes **10 minutes** to bring a frozen gate there: net of the gate's 5 MW draw, 1.4 GJ a degree. The store holds up to 1,000 °C, as a reactor does, so a gate filled that far stays warm for about 75 hours after its heat is cut. The intended feel (2026-12-20): early on the gate is a nuisance, swallowing most of a young base's heat for its first 10 minutes, so players manage it with care; later it becomes a large heat buffer for the base, since heat flows both ways through its ports, as through a reactor's (probed: a store at 500 °C warmed a cold pipe on a port to 498 °C in 10 s). Other heat figures should be stated the same way, as minutes of one reactor.
   - The engine has no warm-up mass: an entity's `heating_energy` is a steady draw. So the gate has a heat store of its own, a hidden reactor with twelve heat ports (four along each side, one near each end of the back and front) that player pipes connect to.

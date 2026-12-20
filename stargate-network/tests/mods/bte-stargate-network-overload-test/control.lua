@@ -93,16 +93,27 @@ local steps = {
     local a = storage.a
     expect("switched off and struck, it still stands", a.valid, true)
     expect("and stays connected", test("state", a.unit_number).partner ~= nil, true)
-    local glowing = false
+    local glowing, hot = false, nil
     for _, object in pairs(rendering.get_all_objects("bte-stargate-network")) do
       glowing = glowing or (object.type == "sprite" and object.sprite == "bte-sgn-heat-glow" and object.surface == a.surface)
+      if object.type == "sprite" and object.sprite == "bte-sgn-gate-heat" and object.surface == a.surface then
+        hot = object.color.a
+      end
     end
     expect("its heat shows", glowing, true)
+    -- A third of the way through, the script's heat is far past 1,000 degrees (lore only: the store
+    -- keeps its cap), so the whole gate glows at full strength, pulsing between 0.7 and 1.
+    expect("the whole gate glows with heat, on a planet that needs no heating", hot ~= nil and hot >= 0.69, true)
   end},
   -- Critical from the limit (600 ticks after the lock) for 180 ticks: over by 800.
   {120, function()
     storage.phase = "overload"
     expect("once its critical time is over, the dialing gate explodes", storage.a.valid, false)
+    local left = 0
+    for _, object in pairs(rendering.get_all_objects("bte-stargate-network")) do
+      if object.type == "sprite" and object.sprite == "bte-sgn-gate-heat" then left = left + 1 end
+    end
+    expect("its heat glow goes with it", left, 0)
     expect("the receiving gate survives", storage.b.valid, true)
     expect("and is freed", test("state", storage.b.unit_number).incoming, nil)
     expect("its output clears", storage.b.get_signal(OPEN_TICKS, defines.wire_connector_id.circuit_red), 0)

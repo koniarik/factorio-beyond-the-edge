@@ -285,33 +285,24 @@ local function write_outputs(record, now)
   record.shown_outputs = shown
 end
 
--- Whether the gate is frozen now. Where entities need heating, its heat store (bte-sgn-heat-store,
--- prototypes/entities.lua), placed on first use, decides: warm at HEAT_WARM or more. The store fills
--- only through its heat ports, and the gate draws HEAT_DRAW from it all the time, worked out here from
--- the ticks since the last look (1.4 GJ a degree: HEAT_CAPACITY, the prototype's specific heat).
+-- The gate's heat store (bte-sgn-heat-store, prototypes/entities.lua): every finished gate has one,
+-- on every planet, placed on first use. It fills only through its heat ports, and the gate draws
+-- HEAT_DRAW from it all the time, worked out here from the ticks since the last look (1.4 GJ a degree:
+-- HEAT_CAPACITY, the prototype's specific heat). Where entities need heating it decides whether the
+-- gate is frozen; elsewhere it only makes the gate glow (show_glow) and holds heat for the base.
 local HEAT_STORE = "bte-sgn-heat-store"
 local HEAT_WARM, HEAT_COLD = 30, 15
 local HEAT_DRAW, HEAT_CAPACITY = 5e6, 1.4e9
 Gate.HEAT_WARM = HEAT_WARM
-function Gate.frozen_now(record)
-  if record.can_freeze == false then
-    return false
-  end
+local function heat_store(record)
   local gate = record.entity
-  if record.can_freeze == nil then
-    local planet = gate.surface.planet
-    record.can_freeze = planet ~= nil and planet.prototype.entities_require_heating
-    if not record.can_freeze then
-      return false
-    end
-  end
   local now = game.tick
   local heat = record.heat_store
   if not (heat and heat.valid) then
     heat = gate.surface.create_entity({name = HEAT_STORE, position = gate.position, force = gate.force,
       create_build_effect_smoke = false})
     if not heat then
-      return false
+      return nil
     end
     heat.destructible = false
     record.heat_store, record.heat_tick = heat, now
@@ -319,9 +310,29 @@ function Gate.frozen_now(record)
   local elapsed = now - (record.heat_tick or now)
   if elapsed > 0 then
     record.heat_tick = now
-    heat.temperature = math.max(HEAT_COLD, heat.temperature - HEAT_DRAW * elapsed / 60 / HEAT_CAPACITY)
+    -- No write for a store already as cold as it gets: every idle gate off Aquilo.
+    if heat.temperature > HEAT_COLD then
+      heat.temperature = math.max(HEAT_COLD, heat.temperature - HEAT_DRAW * elapsed / 60 / HEAT_CAPACITY)
+    end
   end
-  return heat.temperature < HEAT_WARM
+  return heat
+end
+
+-- Whether the gate is frozen now: only where entities need heating, by its heat store, warm at
+-- HEAT_WARM or more.
+function Gate.frozen_now(record)
+  if record.can_freeze == false then
+    return false
+  end
+  if record.can_freeze == nil then
+    local planet = record.entity.surface.planet
+    record.can_freeze = planet ~= nil and planet.prototype.entities_require_heating
+    if not record.can_freeze then
+      return false
+    end
+  end
+  local heat = heat_store(record)
+  return heat ~= nil and heat.temperature < HEAT_WARM
 end
 
 local function partner_of(record)
@@ -348,6 +359,53 @@ local function geometry(record)
     record.count_filter = {type = TRAVELLERS, area = area, limit = 1}
   end
   return record.center
+end
+
+-- The hot gate (bte-sgn-gate-heat, prototypes/entities.lua): its hoses, conduits, feed cables, and
+-- vents glowing as heat pipes do, and the address glyphs on its ring, which only heat shows. Drawn over
+-- every picture of the gate, on every planet. It fades in from 350 °C, about where a heat pipe starts
+-- to glow, and is at full strength from 1,000 °C, the store's top. record.glow_fx is the drawing.
+local GLOW_FROM, GLOW_FULL = 350, 1000
+local function glow_level(temperature)
+  return math.max(0, math.min(1, (temperature - GLOW_FROM) / (GLOW_FULL - GLOW_FROM)))
+end
+local function show_glow(record, level)
+  local fx = record.glow_fx
+  if level <= 0.01 then
+    if fx and fx.valid then
+      fx.destroy()
+    end
+    record.glow_fx = nil
+    return
+  end
+  local colour = {r = level, g = level, b = level, a = level}
+  if fx and fx.valid then
+    if record.glow_level ~= level then
+      fx.color = colour
+    end
+    record.glow_level = level
+    return
+  end
+  record.glow_level = level
+  geometry(record)
+  -- Above the top picture (bte-sgn-top, elevated-object), so the arch glows too.
+  record.glow_fx = rendering.draw_sprite({sprite = "bte-sgn-gate-heat", target = {record.cx, record.cy},
+    surface = record.surface, render_layer = "elevated-higher-object", color = colour})
+end
+
+-- Every UPDATE_TICKS (control.lua): each gate's glow by its heat store, which this also places on a
+-- gate that has none yet, on any planet. A critical gate's glow is drawn by heat() instead, every
+-- update.
+function Gate.update_glow()
+  for _, record in pairs(storage.gates or {}) do
+    if record.entity.valid and not record.critical then
+      local store = heat_store(record)
+      local level = store and glow_level(store.temperature) or 0
+      if level > 0 or record.glow_fx then
+        show_glow(record, level)
+      end
+    end
+  end
 end
 
 local function center(record)
@@ -430,7 +488,10 @@ local function remove_companions(record)
   if record.heat_fx and record.heat_fx.valid then
     record.heat_fx.destroy()
   end
-  record.heat_fx = nil
+  if record.glow_fx and record.glow_fx.valid then
+    record.glow_fx.destroy()
+  end
+  record.heat_fx, record.glow_fx = nil, nil
   if record.heat_store and record.heat_store.valid then
     record.heat_store.destroy()
   end
@@ -1377,6 +1438,7 @@ end
 -- yellow-white and pulses faster, and smoke in the last third. record.critical is the tick it explodes,
 -- record.critical_from the tick it went critical; both outlive its connection.
 local HEAT_SMOKE = "smoke-building"
+local CRITICAL_HEAT = 9000
 function Gate.go_critical(record, now)
   if record.critical then
     return
@@ -1398,6 +1460,15 @@ local function heat(record, now)
   local phase = (now - record.critical_from) / 60 * (0.5 + 3.5 * t * t) * 2 * math.pi
   local level = (0.2 + 0.8 * t) * (0.75 + 0.25 * math.sin(phase))
   local colour = {r = level, g = level * (0.25 + 0.6 * t), b = level * (0.08 + 0.45 * t * t), a = level}
+  -- The gate's own heat, on every planet: far past the store's 1,000 °C (to CRITICAL_HEAT by the
+  -- blast), from what the store held or the ground's 15 °C. Lore only: the store keeps its cap, and the
+  -- whole gate glows from this, at full strength and pulsing with the ring once past 1,000 °C.
+  local store = record.heat_store
+  local start = store and store.valid and store.temperature or HEAT_COLD
+  local temperature = start + (CRITICAL_HEAT - start) * t ^ 1.5
+  -- Past 1,000 °C it pulses with the ring, blended in over the next 500 degrees so it never steps.
+  local over = 1 - 0.15 * (1 - math.sin(phase)) * math.max(0, math.min(1, (temperature - GLOW_FULL) / 500))
+  show_glow(record, glow_level(temperature) * over)
   local fx = record.heat_fx
   if not (fx and fx.valid) then
     geometry(record)
@@ -1423,7 +1494,10 @@ local function overload(record)
   if record.heat_fx and record.heat_fx.valid then
     record.heat_fx.destroy()
   end
-  record.heat_fx = nil
+  if record.glow_fx and record.glow_fx.valid then
+    record.glow_fx.destroy()
+  end
+  record.heat_fx, record.glow_fx = nil, nil
   -- Launched a tile from its target, so it arrives on the next tick. Its blast waves then take tens of
   -- ticks to spread (about 40 to reach 20 tiles, tests/mods/bte-stargate-network-overload-test).
   entity.surface.create_entity({name = "bte-sgn-overload", position = {c.x, c.y - 1}, target = c, speed = 1, force = "neutral"})

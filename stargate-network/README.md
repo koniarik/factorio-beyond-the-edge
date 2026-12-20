@@ -77,7 +77,7 @@ When all slots are full, the site consumes the materials and becomes an **Assemb
 | **Health** | 3,000 | 5,000 | 20,000 |
 | **Resistances** | 100% impact, 80% fire, 50% acid | 100% impact, 80% fire, 50% acid | 100% impact, 80% fire, 50% acid |
 | **Placement** | Planetary surfaces (gravity ≥ 0.1 m/s²) | Automatic (60 s assembly) | Permanent (not minable or blueprintable) |
-| **Aquilo heating** | Accepts materials while cold | Continues assembly while cold | Requires 1 MW from adjacent heat pipes |
+| **Heat** | Accepts materials while cold | Continues assembly while cold | 12 heat ports; on Aquilo warm at 30 °C (one reactor: 10 minutes) |
 | **Power bank** | None | None | 10 GJ capacitor (1 GW active upkeep) |
 | **Minable** | Refunds kit and all delivered items | No | No |
 
@@ -130,7 +130,7 @@ The network follows the Stargate shows and is shared by every force.
 - **Chevron seven will not lock:** a dial that reaches its last chevron fails if the destination has no gate, or if a gate there is already connected. The energy drawn is lost. The gate dials again once it is recharged, as long as it keeps its destination.
 - **Races:** the first dial to lock its last chevron wins. A connection that locks onto a planet cancels any dial in progress there. When two dials lock at the same moment, the older dialing gate wins.
 - **One-way travel:** only the dialing gate sends. Characters, vehicles, and wildlife that enter the receiving gate's veil from the front are **destroyed**, except a traveller that has just come out of it. A train driven into a receiving gate stops behind the ring.
-- **The 38-minute limit:** a connection must close before **38 minutes**. From 35 minutes the dialing gate warns its force with an alert, and its status counts down. At 38 minutes the dialing gate goes **critical**: for **2 minutes** nothing can stop it. It cannot be switched off, mined, or destroyed, and its connection stays open. Its ring glows hotter and pulses faster, and its status counts down. Then it **explodes**, with a blast half as large again as a nuclear reactor meltdown, and is destroyed. The receiving gate survives.
+- **The 38-minute limit:** a connection must close before **38 minutes**. From 35 minutes the dialing gate warns its force with an alert, and its status counts down. At 38 minutes the dialing gate goes **critical**: for **2 minutes** nothing can stop it. It cannot be switched off, mined, or destroyed, and its connection stays open. Its ring glows hotter and pulses faster, its hoses and conduits glow with heat and its glyphs show, and its status counts down. Then it **explodes**, with a blast half as large again as a nuclear reactor meltdown, and is destroyed. The receiving gate survives.
 - **Closing:** only the dialing gate closes a connection: by switching it off, by its circuit condition, by changing its destination, or by running out of charge. Destroying either gate also ends it. A gate cannot dial its own planet.
 
 ![A connection held past its limit, shortened for the picture to 10 s and a 6 s critical phase: the ring glows hotter and pulses faster, then the gate explodes and leaves a crater](docs/overload.gif)
@@ -247,14 +247,18 @@ A gate carries items on belts as well as travellers. It has six **belt slots**, 
   - An arriving Spidertron cannot re-enter the gate it came out of for **1 s** while it walks clear. Other gates, vehicles, and characters are not affected.
 - **Hostile wildlife:** Biters, spitters, and pentapods that wander into the front of a dialing gate cross to the receiving gate as well. They emerge south of the destination ring. Gates near active nests need defending.
 
-### Freezing on Aquilo
+### Heat and freezing
 
-On surfaces that require heating, such as Aquilo, a finished gate has **twelve heat ports**, as a nuclear reactor does: four along each side, and one near each end of its back and front. Heat pipes connect to the gate only there. The ports are on the gate's edge on every planet. They take heat only where buildings need heating.
+A finished gate has **twelve heat ports** on every planet, as a nuclear reactor does: four along each side, and one near each end of its back and front. Heat pipes connect to the gate only there.
 
-- **Warm at 30 °C,** like any other Aquilo building. Below that, the gate is frozen.
-- **A lot of mass:** one nuclear reactor beside the gate, heating nothing else, takes **10 minutes** to warm a frozen gate.
-- **Upkeep:** a warm gate loses **5 MW** of heat, an eighth of a reactor.
-- **Heat store:** the gate holds heat up to 1,000 °C, as a reactor does, and passes it on through its ports to pipes that run cooler. A gate heated far above 30 °C stays warm for a long time after its heat is cut.
+- **Heat store:** the gate holds heat up to 1,000 °C, as a reactor does, and passes it on through its ports to pipes that run cooler. A hot gate is a large heat buffer for the base. On any planet, a gate joined to a heat network also takes heat from it.
+- **A lot of mass:** one nuclear reactor beside the gate, heating nothing else, takes **10 minutes** to warm it from 15 °C to 30 °C.
+- **Upkeep:** a gate above 15 °C loses **5 MW** of heat, an eighth of a reactor.
+- **Glow:** from 350 °C the gate's hoses, conduits, feed cables, and vents glow as heat pipes do, and the 32 address glyphs on its ring appear. Both are at full strength at 1,000 °C. A cold gate shows no glyphs.
+
+![A gate on Nauvis at night, ringed by heat pipes and heated from cold to 1,000 °C: its hoses and conduits glow and its address glyphs appear on the ring](docs/heat.gif)
+
+On surfaces that require heating, such as Aquilo, the gate is **warm at 30 °C**, like any other Aquilo building. Below that, it is frozen. A gate heated far above 30 °C stays warm for a long time after its heat is cut: filled to 1,000 °C, about 75 hours.
 
 ![A frozen gate on Aquilo warmed through its east heat ports until it thaws and its ports glow (a timelapse)](docs/freeze.gif)
 

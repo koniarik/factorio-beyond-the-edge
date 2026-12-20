@@ -48,6 +48,7 @@ To check, insert an empty step (`{N, function() end},`) at the start of `steps` 
 - Steady-draw mode, on poles and on a global electric network without poles, including the window's power figures. Direct gates and empty switched-off gates leave `storage.active_gates` and rejoin it when power falls short.
 - On Aquilo an unheated gate freezes, stays closed, and does not charge. It shows its shared base frost and frozen upper arch.
 - A cold site gets a thermometer and its frozen picture but still takes materials. Heat pipes thaw both. Removing a site removes its thermometer.
+- On Vulcanus, where nothing needs heating, a gate has a heat store all the same and never freezes. It draws no heat glow while cold, full strength at 1,000 °C, half at 675 °C, and none below 350 °C. Removing the gate removes its store and glow.
 - No arcs (beams) are drawn while a gate charges, dials, locks, forms its veil, or stands open.
 
 **Travel** ([portal-transit.md](portal-transit.md))
@@ -167,7 +168,7 @@ Its pass marker is `STARGATE_BELT_TEST_PASS`, and failures use `error("STARGATE_
 
 ## Overload test
 
-The runner then runs `stargate-network/tests/mods/bte-stargate-network-overload-test`, for 2,000 ticks, with the limit shortened to 600 ticks (warnings from 300) and the critical phase to 180, a 63-tick dial, and a small capacitor. The receiving gate is switched off, so its output must clear without polling. It checks that both gates output about 120 for `bte-sgn-open-ticks` on red 120 ticks after connecting, nothing on green, and that the gate does not count as wired by its own output; that the gate is not critical just before the limit; that past it the dialing gate is critical, indestructible and unminable, outputs the ticks left, and its window says so; that switched off and struck for 10^9 it still stands, stays connected, and shows its heat glow; that once the critical time is over it is destroyed, the receiving gate survives and is freed, and its output clears; and that 240 ticks later a wooden chest 20 tiles from the dialing gate has been destroyed by the blast. Not covered: the alerts and the status countdown (headless runs have no player). Its markers are `STARGATE_OVERLOAD_TEST_PASS` and `STARGATE_OVERLOAD_TEST_FAIL`.
+The runner then runs `stargate-network/tests/mods/bte-stargate-network-overload-test`, for 2,000 ticks, with the limit shortened to 600 ticks (warnings from 300) and the critical phase to 180, a 63-tick dial, and a small capacitor. The receiving gate is switched off, so its output must clear without polling. It checks that both gates output about 120 for `bte-sgn-open-ticks` on red 120 ticks after connecting, nothing on green, and that the gate does not count as wired by its own output; that the gate is not critical just before the limit; that past it the dialing gate is critical, glowing with heat at full strength on Nauvis (`bte-sgn-gate-heat`), indestructible and unminable, outputs the ticks left, and its window says so; that switched off and struck for 10^9 it still stands, stays connected, and shows its heat glow; that once the critical time is over it is destroyed with its heat glow, the receiving gate survives and is freed, and its output clears; and that 240 ticks later a wooden chest 20 tiles from the dialing gate has been destroyed by the blast. Not covered: the alerts and the status countdown (headless runs have no player). Its markers are `STARGATE_OVERLOAD_TEST_PASS` and `STARGATE_OVERLOAD_TEST_FAIL`.
 
 ## Address test
 
@@ -235,6 +236,7 @@ How each is made: The dial and the kawoosh come from the screenshot test above (
 | `docs/overload.gif` | `stargate-network/tests/films/film.sh overload 2000 stargate-network/docs/overload.gif 480 20 80 "Critical past the limit (10 s, then 6 s, in this test)"` |
 | `docs/build.gif` | `stargate-network/tests/films/film.sh build 4000 stargate-network/docs/build.gif 360 25 80 "Building a gate (timelapse)"` |
 | `docs/freeze.gif` | `stargate-network/tests/films/film.sh freeze 5000 stargate-network/docs/freeze.gif 400 20 80 "Aquilo - a frozen gate warmed through its ports"` |
+| `docs/heat.gif` | `stargate-network/tests/films/film.sh heat 900 stargate-network/docs/heat.gif 400 20 80 "Nauvis at night - a gate heated from cold to 1,000 °C"` |
 
 Notes from filming them (December 2026):
 
@@ -243,4 +245,5 @@ Notes from filming them (December 2026):
 - A vehicle driven at the ring must stay within two tiles of its centre line: the ring's side blocks reach 2 tiles west of the centre.
 - A gate warms through its heat ports only. The freeze scene runs a heat pipe from a 1,000 °C heat interface past its four east ports.
 - ffmpeg's `drawtext` cannot take a colon in its text.
+- The heat scene holds its pipes and the gate's store at one temperature every tick (`temperature` on each), so both glow alike as it rises. Left to flow, the store's 1.4 GJ a degree would keep it far colder than the pipes.
 

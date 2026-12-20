@@ -483,6 +483,13 @@ def check_graphics(t):
         t.check("the heat store's capacity and top", (buffer.get("specific_heat"), buffer.get("max_temperature")), ("1.4GJ", 1000))
         t.check("it burns nothing", store.get("energy_source", {}).get("type"), "void")
         t.check("one patch for each port", len(store.get("heat_connection_patches_connected", [])), 12)
+    heat = t.prototype("sprite", "bte-sgn-gate-heat")
+    if heat:
+        # Drawn as the game draws a heated pipe: tinted, with a copy as light; then the glyphs again.
+        heat_layers = heat.get("layers", [])
+        t.check("the gate's heat glow has the heat and the glyphs, each with its light", len(heat_layers), 4)
+        t.check("half its layers are light", sum(1 for layer in heat_layers if layer.get("draw_as_light")), 2)
+        t.check("tinted as the game's heated pipes", heat_layers[0].get("tint") if heat_layers else None, [0.5, 0.4, 0.3, 0.5])
     thermometer = t.prototype("assembling-machine", "bte-sgn-thermometer")
     if thermometer:
         t.check("thermometer needs the gate's heating", thermometer.get("heating_energy"), "5MW")

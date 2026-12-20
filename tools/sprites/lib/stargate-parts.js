@@ -503,7 +503,17 @@ function flanks(root, m, spec) {
         const x = side * (6.05 + 0.26 * k);
         // Anchor on the ring plate halfway along each gap, clear of the lit V faces.
         const deg = k === 0 ? (50 + 10) / 2 : (-30 - 70) / 2;
-        const end = ringPoint(side > 0 ? deg : 180 - deg, 5.34, 0.52);
+        // Halfway between the chevrons is a joint between two of the ring's 10-degree tiles; plugged
+        // into its edge, the sunk ring's hose goes into the middle of the tile beside it instead.
+        const angle = (side > 0 ? 1 : -1) * (SUNK ? deg + 5 : deg) + (side > 0 ? 0 : 180);
+        // The sunk ring's hose (Stargate Network's) plugs into the ring's outer edge, along its radius:
+        // plugged into the front face it crossed the ring's glyphs (models/sgn-gate.js). Stargate's
+        // plugs into the front face.
+        const radial = new THREE.Vector3(Math.cos(angle * DEG), Math.sin(angle * DEG), 0);
+        const end = SUNK ? ringPoint(angle, RING.outer + 0.04, 0) : ringPoint(angle, 5.34, 0.52);
+        const approach = SUNK
+          ? [end.clone().addScaledVector(radial, 0.57).add(new THREE.Vector3(0, 0, 0.12)).toArray(), end.clone().addScaledVector(radial, 0.26).toArray()]
+          : [[end.x+side*0.13,end.y+0.10,end.z+0.57],[end.x,end.y,end.z+0.26]];
         const at = (dx, y, depth) => [side * dx, y, depth];
         // Fan out in front of the cradle first. Only turn back toward the ring
         // once inside the casing's curved edge, above the sloping concrete bed.
@@ -511,7 +521,7 @@ function flanks(root, m, spec) {
           : [at(6.12,2.00,z+0.56), at(5.75,1.22,z+0.57), at(5.22,0.55,z+0.48),
              at(4.59,-0.20,z+0.39), at(3.96,-0.87,z+0.18)];
         const points = [[x,2.45,z+0.07],[x,2.45,z+0.37],...bend,
-          [end.x+side*0.13,end.y+0.10,end.z+0.57],[end.x,end.y,end.z+0.26],end.toArray()];
+          ...approach, end.toArray()];
         // A shallow helical groove in the steel jacket catches the light on bends.
         // TubeGeometry samples by arc length, so the winding pitch stays constant.
         const path = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p)));
@@ -535,9 +545,13 @@ function flanks(root, m, spec) {
           if (verts.getY(i) - floorHeight(verts.getX(i), verts.getZ(i)) < 0.14)
             throw new Error('Chevron lead too close to the concrete');
         }
-        for (const [px,py,pz] of [[x,2.45,z+0.14],end.toArray()]) {
+        // The socket fittings, stacked out from each end along its axis: forward from the pylon face,
+        // and forward from the ring's face or out along its radius.
+        const forward = new THREE.Vector3(0, 0, 1);
+        for (const [at, axis] of [[new THREE.Vector3(x,2.45,z+0.14), forward], [end, SUNK ? radial : forward]]) {
           for (const [dz,r,len,mat,n] of [[0.035,0.154,0.10,m.plate,6],[0.12,0.117,0.09,m.silver,12],[0.20,0.096,0.09,m.castDark,16]]) {
-            part(root,new THREE.CylinderGeometry(r,r,len,n),mat,[px,py,pz+dz],[Math.PI/2,0,0]);
+            const fitting = part(root,new THREE.CylinderGeometry(r,r,len,n),mat,at.clone().addScaledVector(axis, dz).toArray());
+            fitting.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), axis);
           }
         }
       }

@@ -13,6 +13,15 @@ local function expect(label, actual, expected)
   end
 end
 
+-- The strength of the gate's heat glow (bte-sgn-gate-heat) on a surface, or nil when none is drawn.
+local function heat_glow(surface)
+  for _, object in pairs(rendering.get_all_objects("bte-stargate-network")) do
+    if object.type == "sprite" and object.sprite == "bte-sgn-gate-heat" and object.surface == surface then
+      return object.color.a
+    end
+  end
+end
+
 -- The power-sharing case (see its steps).
 SHARE = {supply = 400e6, load = 300e6, gates = 3}
 SHARE_TICKS = 900
@@ -2101,6 +2110,59 @@ local steps = {
     end
     expect("a removed site takes its thermometer with it", #fs.find_entities_filtered({name = "bte-sgn-thermometer"}), 0)
     game.delete_surface(fs)
+  end},
+
+  -- Heat on a planet that needs none (Vulcanus): the gate has its heat store and ports all the same,
+  -- never freezes, and glows by the store's heat (bte-sgn-gate-heat): from 350 degrees, at full
+  -- strength from 1,000.
+  {5, function()
+    local hs = game.planets.vulcanus.create_surface()
+    hs.request_to_generate_chunks({0, 0}, 2)
+    hs.force_generate_chunk_requests()
+    local tiles = {}
+    for x = -16, 16 do
+      for y = -16, 16 do
+        tiles[#tiles + 1] = {name = "lab-dark-1", position = {x, y}}
+      end
+    end
+    hs.set_tiles(tiles)
+    storage.warm = {hs = hs, gate = hs.create_entity({name = GATE, position = {0, 0}, force = "player", raise_built = true})}
+  end},
+  {60, function()
+    local w = storage.warm
+    local glow = function() return heat_glow(w.hs) end
+    local stores = w.hs.find_entities_filtered({name = "bte-sgn-heat-store"})
+    expect("a gate on a planet that needs no heating has a heat store too", #stores, 1)
+    expect("and does not freeze", remote.call("bte-sgn-test", "state", w.gate.unit_number).frozen, false)
+    expect("a cold gate does not glow", glow(), nil)
+    w.store = stores[1]
+    w.store.temperature = 1000
+  end},
+  {40, function()
+    local w = storage.warm
+    expect("at 1,000 degrees the gate glows at full strength", heat_glow(w.hs) and math.floor(heat_glow(w.hs) * 100 + 0.5), 100)
+    w.store.temperature = 675
+  end},
+  {40, function()
+    local w = storage.warm
+    expect("at 675 degrees, half way", heat_glow(w.hs) and math.floor(heat_glow(w.hs) * 100 + 0.5), 50)
+    w.store.temperature = 300
+  end},
+  {40, function()
+    local w = storage.warm
+    expect("below 350 degrees it glows no more", heat_glow(w.hs), nil)
+    w.store.temperature = 1000
+  end},
+  {40, function()
+    local w = storage.warm
+    w.gate.destroy({raise_destroy = true})
+  end},
+  {40, function()
+    local w = storage.warm
+    storage.warm = nil
+    expect("a removed gate takes its heat store", #w.hs.find_entities_filtered({name = "bte-sgn-heat-store"}), 0)
+    expect("and its glow", heat_glow(w.hs), nil)
+    game.delete_surface(w.hs)
   end},
   -- Mining a half-filled site returns the kit and everything delivered, and builds nothing.
   {5, function()
