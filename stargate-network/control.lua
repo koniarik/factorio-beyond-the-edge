@@ -258,7 +258,8 @@ if script.active_mods["bte-stargate-network-runtime-test"] or script.active_mods
     or script.active_mods["bte-stargate-network-screenshot-test"]
     or script.active_mods["bte-stargate-network-kawoosh-test"]
     or script.active_mods["bte-stargate-network-iris-test"]
-    or script.active_mods["bte-stargate-network-belt-test"] or (function()
+    or script.active_mods["bte-stargate-network-belt-test"]
+    or script.active_mods["bte-stargate-network-automation-test"] or (function()
       -- The film scenes (tests/films/), one helper mod each.
       for name in pairs(script.active_mods) do
         if name:find("^bte%-stargate%-network%-film%-") then

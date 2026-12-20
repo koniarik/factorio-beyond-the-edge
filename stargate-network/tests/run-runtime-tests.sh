@@ -82,4 +82,11 @@ if ! grep -q 'STARGATE_BELT_TEST_PASS: slots from belts, tiers, backing up, link
   printf 'Stargate Network belt test did not emit its pass marker\n' >&2
   exit 1
 fi
+# The gate run by circuits alone (PLAN.md, "Automation"): a timeout, robots kept out of the kawoosh,
+# and an iris that destroys nothing.
+"$RUN" run 12000 "$PACKAGE" "$ROOT_DIR/tests/mods/bte-stargate-network-automation-test" | tee "$TEST_ROOT/automation.log"
+if ! grep -q 'STARGATE_AUTOMATION_TEST_PASS: a circuit timeout, robots kept out of the kawoosh, and an iris that destroys nothing' "$TEST_ROOT/automation.log"; then
+  printf 'Stargate Network automation test did not emit its pass marker\n' >&2
+  exit 1
+fi
 printf 'STARGATE_TEST_PASS: all runtime tests\n'

@@ -193,6 +193,8 @@ Each gate also outputs its state on the same red wire:
 
 **Tip:** Wait until **Connected** is 1 and **Time left of the kawoosh** reads 0 before sending anything into the zone: robots to rebuild what it destroyed, trains held at a chain signal, or belts. The kawoosh signal alone also reads 0 throughout the dial, before the kawoosh.
 
+**Tip:** Cutting a roboport's power does not keep its robots out of the zone: an unpowered roboport still sends them out. Keep the replacement materials out of the network instead. Give the gate's area a small logistic network of its own, and let circuit-controlled inserters empty its storage chest while **Chevrons locked** is above 0 and **Connected** is 0, or while **Time left of the kawoosh** is above 0, and refill it otherwise. Robots then wait, and rebuild once the kawoosh is over.
+
 ### Iris
 
 An iris is a shield of interlocking tungsten blades that closes over the ring's opening. Once **Stargate Iris** is researched, a gate's window offers **Build iris**:
@@ -273,15 +275,9 @@ A frozen gate still **receives** travellers and trains from a warm dialing gate.
 
 Every planet has an **address** of seven glyphs from the Fulgoran script. Six **coordinate glyphs** fix the planet. The seventh, the **point of origin**, is a glyph of the planet's own. A gate dials the destination's six coordinates and then its own planet's point of origin, as in the Stargate shows. Space platforms and surfaces that are not planets have no address.
 
-| Planet | Address | Point of origin | Glyph meanings |
-| --- | --- | --- | --- |
-| Nauvis | ⵔ ⵤ ⵛ 𐊬 ⴲ ⵏ | ⴶ | world, grow, within, lineage, core, self |
-| Vulcanus | ⵔ ⵉ ⴲ ⴹ ⵛ ⴽ | ⵞ | world, flow, core, radiate, within, strike |
-| Gleba | ⵔ ⵤ ⵘ ⵛ ⵐ ⵡ | ⵄ | world, grow, swarm, within, invert, gather |
-| Fulgora | ⵔ ⵢ ⴽ ⴰ ⵂ 𐋂 | 𐋇 | world, surge, strike, void, sequence, signal |
-| Aquilo | ⵔ ⵉ ⵐ ⴹ ⵛ 𐊺 | ⵥ | world, flow, invert, radiate, within, limit |
+The addresses are for players to discover. A gate's window shows its own planet's address, and the address book fills as the force reaches new planets. Each Space Age address describes its planet in words of the Fulgoran script, so a reader of the script can work out the rest.
 
-Each Space Age address starts with the planet's name in the Fulgoran script (ⵔ is "world"). A planet added by another mod gets an address and a point of origin derived from its name. It is the same in every save with the same mods.
+A planet added by another mod gets an address and a point of origin derived from its name. It is the same in every save with the same mods.
 
 - The gate window shows its planet's address. Hovering over it lists what each glyph means.
 - Each glyph is also a **virtual signal**, under the signals tab: 32 coordinate glyphs, and one point of origin for each planet.
@@ -368,10 +364,6 @@ With one active gate per planet, a train going out and a train coming back canno
 6. **Blocked exits and collisions:** If the emerging train slows or stops before its tail clears the ring (a red signal, parked train, station, or dead end), the gate pushes it straight forward until every carriage is clear. If the front hits something that cannot move, any carriages still in the ring or not yet emerged collide and are destroyed with their cargo. Seated drivers are thrown clear onto the platform.
 
 **Tip:** On the arrival side, place the first rail signal at least one longest-train length plus 8 tiles past the gate, so a train waiting at it stays clear of the kawoosh's zone. The track between the gate and that signal then always has room for an arriving train. Place junctions and stations after it.
-
-The video below shows an arrival with too little free track. The wagons still in the gate when the train stops are destroyed.
-
-https://github.com/user-attachments/assets/327e9706-8cbd-4cf7-bd67-c6efa6742ae1
 
 ## Compatibility and technical details
 

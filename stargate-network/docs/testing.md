@@ -170,6 +170,18 @@ Its pass marker is `STARGATE_BELT_TEST_PASS`, and failures use `error("STARGATE_
 
 The runner then runs `stargate-network/tests/mods/bte-stargate-network-overload-test`, for 2,000 ticks, with the limit shortened to 600 ticks (warnings from 300) and the critical phase to 180, a 63-tick dial, and a small capacitor. The receiving gate is switched off, so its output must clear without polling. It checks that both gates output about 120 for `bte-sgn-open-ticks` on red 120 ticks after connecting, nothing on green, and that the gate does not count as wired by its own output; that the gate is not critical just before the limit; that past it the dialing gate is critical, glowing with heat at full strength on Nauvis (`bte-sgn-gate-heat`), indestructible and unminable, outputs the ticks left, and its window says so; that switched off and struck for 10^9 it still stands, stays connected, and shows its heat glow; that once the critical time is over it is destroyed with its heat glow, the receiving gate survives and is freed, and its output clears; and that 240 ticks later a wooden chest 20 tiles from the dialing gate has been destroyed by the blast. Not covered: the alerts and the status countdown (headless runs have no player). Its markers are `STARGATE_OVERLOAD_TEST_PASS` and `STARGATE_OVERLOAD_TEST_FAIL`.
 
+## Automation test
+
+The runner then runs `stargate-network/tests/mods/bte-stargate-network-automation-test`, for 12,000 ticks, with the limit shortened to 600 ticks and the critical phase to 180, a 3.5 s dial (longer than the iris's 1.5 s close, as a real dial is), and a small capacitor. Each scenario of [PLAN.md, "Automation"](../PLAN.md) is built as a player would, from vanilla parts and the gate's outputs:
+
+- **Timeout:** the gate's **Engage when** condition, open ticks below 400 read through a red wire to a pole, closes the connection after 395 to 440 ticks, every time, so it never goes critical.
+- **Robots without an iris:** the gate's own logistic network holds its building materials only while a decider combinator on the gate's outputs says it is safe (no chevron lit, or connected, and no kawoosh left). Two bulk inserters fill its storage chest while safe and empty it while not. A ghost placed during the dial waits, the kawoosh destroys a chest in its zone and leaves a ghost, and robots rebuild both afterwards, with none lost.
+- **With an iris:** each gate's decider closes its iris while it dials or is dialed and while its kawoosh lasts. Nothing in either zone is destroyed, belts and all. Items flow from a sending slot to the far receiving slot, and stop once the gate closes and is switched off.
+
+The engine behaviour it relies on is in [`docs/dev/factorio-runtime.md`](../../docs/dev/factorio-runtime.md#keeping-robots-out-of-an-area-by-circuit).
+
+Its markers are `STARGATE_AUTOMATION_TEST_PASS` and `STARGATE_AUTOMATION_TEST_FAIL`.
+
 ## Address test
 
 The runner runs `stargate-network/tests/mods/bte-stargate-network-address-test` with the three test planets, for 600 ticks. It checks:

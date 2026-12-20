@@ -389,8 +389,10 @@ local function show_glow(record, level)
   record.glow_level = level
   geometry(record)
   -- Above the top picture (bte-sgn-top, elevated-object), so the arch glows too.
+  -- `tint`: draw_sprite ignores a `color` key, which drew a new glow at full strength until the next
+  -- update set the object's colour (seen as a flash in the heat film).
   record.glow_fx = rendering.draw_sprite({sprite = "bte-sgn-gate-heat", target = {record.cx, record.cy},
-    surface = record.surface, render_layer = "elevated-higher-object", color = colour})
+    surface = record.surface, render_layer = "elevated-higher-object", tint = colour})
 end
 
 -- Every UPDATE_TICKS (control.lua): each gate's glow by its heat store, which this also places on a
@@ -1473,7 +1475,7 @@ local function heat(record, now)
   if not (fx and fx.valid) then
     geometry(record)
     fx = rendering.draw_sprite({sprite = "bte-sgn-heat-glow", target = {record.cx, record.cy}, surface = record.surface,
-      render_layer = "wires-above", color = colour})
+      render_layer = "wires-above", tint = colour})
     record.heat_fx = fx
   else
     fx.color = colour
