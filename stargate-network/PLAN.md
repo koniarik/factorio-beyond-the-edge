@@ -251,18 +251,13 @@ What should be achievable:
 - Open: the exact recipes, and how this fits the technologies in the table above.
 - **Changed on 2026-12-21:** the iris now needs the three inner planets, not Aquilo, and the DHD needs only one planet. The material's process is richer than plain furnace smelting. See the fourth draft of the technologies below.
 
-### Proposal: Gate Metal, Gate Parts, and Technologies (drafted on 2026-12-21, open)
+### Proposal: Velarium, Gate Parts, and Technologies (drafted on 2026-12-21, open)
 
-A draft that answers the two sections above together, since the parts are made from the gate metal. Nothing here is agreed. Every amount is a first guess to balance in the game. The decisions it needs are listed at the end, and the user's feedback on the first draft follows them.
+A draft that answers the two sections above together, since the parts are made from velarium. Nothing here is agreed. Every amount is a first guess to balance in the game. The decisions it needs are listed at the end, and the user's feedback on the first draft follows them.
 
-**The gate metal (second draft, 2026-12-21)**
+**Velarium (second draft, 2026-12-21)**
 
-The shows call it naquadah. The mod gives it a name of its own (asked on 2026-12-21), and this plan calls it **the gate metal** until one is picked. Candidates:
-
-- **Surgite:** from the Fulgoran glyph *surge* (amplify, project), since the metal amplifies energy.
-- **Velarium:** from *velum*, a veil, since the mod calls the event horizon the veil.
-- **Ringstone:** plain English, the stone the rings are made of.
-- **Kessite:** a made-up mineral name with no meaning.
+The shows call it naquadah. The mod gives it a name of its own, **velarium** (picked on 2026-12-21), from *velum*, a veil, since the mod calls the event horizon the veil. It ends in "-ium" like Space Age's own metals (holmium, lithium, and promethium). Web searches on 2026-12-21 found no game material by that name. Its items are the velarium chunk, velarium ore, crude velarium, unstable velarium, the velarium plate, and the velarium pellet. The other candidates were Surgite, Ringstone, and Kessite.
 
 What the shows say about naquadah, and what the mod takes from each fact (SG-1 Lexicon, [naquadah](https://rdanderson.com/stargate/lexicon/entries/naquadah.htm) and [naquadria](https://www.rdanderson.com/stargate/lexicon/entries/naquadria.htm)):
 
@@ -271,43 +266,43 @@ What the shows say about naquadah, and what the mod takes from each fact (SG-1 L
 | The gates are made of it. It does not occur in Earth's solar system, though most Goa'uld worlds have it. | It is never found in the ground of any Space Age planet. It comes only from space. |
 | In "Fail Safe" (season 5, episode 17), an asteroid with a naquadah core threatens Earth. | It comes in asteroid chunks. |
 | An extremely dense, dark grey, quartz-like metal. | Its plates are heavy: 100 fill a rocket, against 1,000 iron plates. |
-| Resonance scans measured an ore deposit of it. Hand-held scanners and ships in orbit detect it too. | Crude gate metal is purified in a centrifuge, by resonance separation. |
-| It greatly magnifies explosive energy, and a device set off near naquadah in the soil once started a chain reaction. | Resonance separation is where its energy shows: it throws off unstable gate metal. |
-| Naquadria is a heavier, unstable form made from raw naquadah by a chain reaction. It decays back over thousands of years, gives far more energy, and grows less stable the more energy is drawn from it. | That is unstable gate metal. It spoils back into crude gate metal, as Space Age's spoilable items do. |
-| The DHD has an internal naquadah power source ("The Torment of Tantalus", season 1, episode 11; [StargateWiki, DHD](https://stargate-sg1-solutions.com/wiki/Dial_Home_Device_(DHD))). | A use for unstable gate metal: the DHD's crystals and the gate power cell (below). |
+| Resonance scans measured an ore deposit of it. Hand-held scanners and ships in orbit detect it too. | Crude velarium is purified in a centrifuge, by resonance separation. |
+| It greatly magnifies explosive energy, and a device set off near naquadah in the soil once started a chain reaction. | Resonance separation is where its energy shows: it throws off unstable velarium. |
+| Naquadria is a heavier, unstable form made from raw naquadah by a chain reaction. It decays back over thousands of years, gives far more energy, and grows less stable the more energy is drawn from it. | That is unstable velarium. It spoils back into crude velarium, as Space Age's spoilable items do. |
+| The DHD has an internal naquadah power source ("The Torment of Tantalus", season 1, episode 11; [StargateWiki, DHD](https://stargate-sg1-solutions.com/wiki/Dial_Home_Device_(DHD))). | A use for unstable velarium: the DHD's crystals and the gate power cell (below). |
 
 Where the chunks are:
 
-- **A fourth chunk kind:** the **gate metal chunk** joins the metallic, carbonic, and oxide chunks. There are no larger gate metal asteroids, so turrets and damage stay as they are. Space Age adds promethium the same way, as a fourth kind in its spawn tables (`asteroid-spawn-definitions.lua`, the fourth ratio entry).
+- **A fourth chunk kind:** the **velarium chunk** joins the metallic, carbonic, and oxide chunks. There are no larger velarium asteroids, so turrets and damage stay as they are. Space Age adds promethium the same way, as a fourth kind in its spawn tables (`asteroid-spawn-definitions.lua`, the fourth ratio entry).
 - **Routes:** the three routes from Nauvis, to Vulcanus, Gleba, and Fulgora, along their whole length, at a small share of each route's chunks.
-- **Tuning:** a game probe sets the share. The yardstick ship (decision 2) flies round trips between Nauvis and each inner planet, and the share is set so that 10 round trips bring home one gate's gate metal.
+- **Tuning:** a game probe sets the share. The yardstick ship (decision 2) flies round trips between Nauvis and each inner planet, and the share is set so that 10 round trips bring home one gate's velarium.
 
 The process, in three steps:
 
-1. **Crushing (asteroid crusher, on the space platform):** 1 chunk gives 5 gate metal ore in 2 s. The chunk comes back 30% of the time, as in Space Age's basic crushing recipes (which give 5 to 20 ore).
-2. **Smelting (any furnace):** 5 ore give 1 crude gate metal. Stone, steel, and electric furnaces all work, on the platform or on the ground.
-3. **Resonance separation (centrifuge):** 10 crude gate metal give 8 gate metal plates and, with a 20% chance, 1 unstable gate metal. The centrifuge is Nauvis's own machine, unlocked by Uranium Processing.
+1. **Crushing (asteroid crusher, on the space platform):** 1 chunk gives 5 velarium ore in 2 s. The chunk comes back 30% of the time, as in Space Age's basic crushing recipes (which give 5 to 20 ore).
+2. **Smelting (any furnace):** 5 ore give 1 crude velarium. Stone, steel, and electric furnaces all work, on the platform or on the ground.
+3. **Resonance separation (centrifuge):** 10 crude velarium give 8 velarium plates and, with a 20% chance, 1 unstable velarium. The centrifuge is Nauvis's own machine, unlocked by Uranium Processing.
 
-- **Unstable gate metal:** it spoils back into 1 crude gate metal in 30 minutes, as naquadria decays. The shows take thousands of years; 30 minutes is the mod's choice. It is used fresh: the unstable gate metal pellet is made from it, close to where it is separated, or it is shipped quickly.
-- **How much:** the Control Crystal and the gate power cell take unstable gate metal through a small intermediate item, the unstable gate metal pellet (a placeholder name; see the gate power cell, below), so a DHD needs less than one unstable gate metal. The 20% chance and the ratio are tuned together (decision 9). Without the intermediate, a DHD's 8 Control Crystals would need 8 unstable gate metal, about as much separating as a whole gate.
-- **Optional hazard:** a building holding unstable gate metal explodes when it is destroyed, as naquadah magnifies blasts. Kept out of the draft unless wanted.
-- **Later, if wanted:** an enrichment loop for more unstable gate metal, as Kovarex enrichment is for uranium.
+- **Unstable velarium:** it spoils back into 1 crude velarium in 30 minutes, as naquadria decays. The shows take thousands of years; 30 minutes is the mod's choice. It is used fresh: the velarium pellet is made from it, close to where it is separated, or it is shipped quickly.
+- **How much:** the Control Crystal and the gate power cell take unstable velarium through a small intermediate item, the velarium pellet (see the gate power cell, below), so a DHD needs less than one unstable velarium. The 20% chance and the ratio are tuned together (decision 9). Without the intermediate, a DHD's 8 Control Crystals would need 8 unstable velarium, about as much separating as a whole gate.
+- **Optional hazard:** a building holding unstable velarium explodes when it is destroyed, as naquadah magnifies blasts. Kept out of the draft unless wanted.
+- **Later, if wanted:** an enrichment loop for more unstable velarium, as Kovarex enrichment is for uranium.
 
 **Gate parts (open again, 2026-12-21)**
 
 The first draft's eight big parts are withdrawn. An assembler making a whole housing or tower is not a realistic experience. Assembly now waits at each stage for that stage's parts (decided). There are three ways to read "parts made elsewhere":
 
 - **A. Components in bulk (recommended):** six small component types, made in assemblers. A gate needs tens of each, much as a rocket needs a hundred rocket parts. Each stage takes a batch. The big pieces (housings, towers, banks, and deck) are put together at the site from them.
-- **B. Only the ring's parts:** the ring castings, chevrons, and glyph tiles are made elsewhere, from the gate metal. The housings, towers, banks, and deck are built from plain materials delivered to the site at each stage. In the shows the gates are the ancient part, and people build the rooms and machines around them.
+- **B. Only the ring's parts:** the ring castings, chevrons, and glyph tiles are made elsewhere, from velarium. The housings, towers, banks, and deck are built from plain materials delivered to the site at each stage. In the shows the gates are the ancient part, and people build the rooms and machines around them.
 - **C. One kit per stage:** five stage kits, each made in an assembler from components. Few items and a clear order, but each kit is a big part again.
 
 Option A, as a sketch:
 
 | Component | Per gate | Made from (first guess) |
 | --- | --- | --- |
-| Ring casting | 36 | 8 gate metal plates, 10 steel plates, 2 low density structures |
-| Chevron | 9 | 4 gate metal plates, 5 processing units, 4 lamps, 2 electric engine units |
-| Glyph tile | 33 | 1 gate metal plate, 5 steel plates, 1 electric engine unit |
+| Ring casting | 36 | 8 velarium plates, 10 steel plates, 2 low density structures |
+| Chevron | 9 | 4 velarium plates, 5 processing units, 4 lamps, 2 electric engine units |
+| Glyph tile | 33 | 1 velarium plate, 5 steel plates, 1 electric engine unit |
 | Structural frame | 180 | 5 steel plates, 2 refined concrete |
 | Capacitor cell | 60 | 1 accumulator, 1 processing unit |
 | Control module | 20 | 5 processing units, 1 radar |
@@ -323,7 +318,7 @@ Option A, as a sketch:
 
 - **The chevrons:** they stand in the art wherever the ring under them does, 2 on the site's picture, then 4, 4, 6, 8, and 9. So each stage takes the chevrons its picture adds.
 - **Open:** each picture shows a stage built. Then the site's picture already shows its 9 castings before anything is delivered. Either the kit carries the site's parts, or a bare site picture is drawn and the site's parts move to the first delivery (decision 10).
-- **Gate metal per gate:** 36 × 8 + 9 × 4 + 33 × 1 = 357 plates. At 10 crude gate metal to 8 plates, that is 447 crude gate metal, 2,235 ore, and 447 chunks crushed, or about 313 chunks collected.
+- **Velarium per gate:** 36 × 8 + 9 × 4 + 33 × 1 = 357 plates. At 10 crude velarium to 8 plates, that is 447 crude velarium, 2,235 ore, and 447 chunks crushed, or about 313 chunks collected.
 - **Two gates, the least a network needs:** 714 plates, or 20 round trips by the yardstick.
 - **The construction kit:** it stays the item placed to make the site, under its published name. It carries the heat port boxes and the control cabinet, which stand from the site on. Its recipe becomes cheap Nauvis items (100 steel plates, 100 refined concrete, and 20 processing units).
 
@@ -333,8 +328,8 @@ Asked on 2026-12-21: an iris only on Aquilo comes too late, when the game is nea
 
 | Technology | Planet | Requires | Science packs | Cost (agreed) | Unlocks |
 | --- | --- | --- | --- | --- | --- |
-| **Gate Metal Processing** (new) | Nauvis, in space | Space Science Pack and Uranium Processing | Automation, Logistic, Chemical, and Space | 500 × 60 s | The chunk's crushing, the smelting, the resonance separation, and the unstable gate metal pellet |
-| **Experimental Gates** | Nauvis | Gate Metal Processing, Low Density Structure, Electric Engine, Electric Energy Accumulators, Lamp, and Radar | As Gate Metal Processing | 1,000 × 60 s | The construction kit, the gate's components, and the dialing computer |
+| **Velarium Processing** (new) | Nauvis, in space | Space Science Pack and Uranium Processing | Automation, Logistic, Chemical, and Space | 500 × 60 s | The chunk's crushing, the smelting, the resonance separation, and the velarium pellet |
+| **Experimental Gates** | Nauvis | Velarium Processing, Low Density Structure, Electric Engine, Electric Energy Accumulators, Lamp, and Radar | As Velarium Processing | 1,000 × 60 s | The construction kit, the gate's components, and the dialing computer |
 | **Belts Through the Gate** (new) | Nauvis | Experimental Gates | As Experimental Gates | 500 × 60 s | The gate's six belt slots |
 | **Stargate Radio** (new) | Nauvis | Experimental Gates | As Experimental Gates | 300 × 60 s | The radio: signals through the gate, on its Transmit and Receive posts |
 | **Dial Home Device** | Fulgora | Experimental Gates and Electromagnetic Plant | As Experimental Gates | 1,000 × 60 s | The Control Crystal and the DHD |
@@ -346,7 +341,7 @@ Asked on 2026-12-21: an iris only on Aquilo comes too late, when the game is nea
   - Electromagnetic Plant (Fulgora): craft 50 holmium plates. It unlocks the supercapacitors the DHD needs, and its prerequisite, Holmium Processing, the holmium plates.
   - Tungsten Carbide (Vulcanus): mine a big volcanic rock. Stargate Rail Transit needs no Vulcanus item.
   - Bioflux (Gleba): craft a biochamber. It gives bioflux, which spoils, as a candidate for the gate power cell's Gleba ingredient.
-- **Costs (agreed on 2026-12-21):** set against Space Age's technologies at the same stage, all at 60 s a unit. Gate Metal Processing matches the Space Platform Thruster (500), and Experimental Gates, the DHD, Stargate Rail Transit, and the Gate Power Cell match the Planet Discovery of Vulcanus, Fulgora, or Gleba (1,000). The iris stays below Planet Discovery Aquilo (3,000), since the iris takes seven packs, not Aquilo's nine. Every cost but Experimental Gates drops from today's (2,000 for the DHD, 5,000 for Stargate Rail Transit, and 10,000 for the iris), which were set when the gate came at the end of the game.
+- **Costs (agreed on 2026-12-21):** set against Space Age's technologies at the same stage, all at 60 s a unit. Velarium Processing matches the Space Platform Thruster (500), and Experimental Gates, the DHD, Stargate Rail Transit, and the Gate Power Cell match the Planet Discovery of Vulcanus, Fulgora, or Gleba (1,000). The iris stays below Planet Discovery Aquilo (3,000), since the iris takes seven packs, not Aquilo's nine. Every cost but Experimental Gates drops from today's (2,000 for the DHD, 5,000 for Stargate Rail Transit, and 10,000 for the iris), which were set when the gate came at the end of the game.
 - **The iris may take planet science packs (agreed on 2026-12-21):** it comes after all three planets, when a player has those packs. Its carbon fiber needs the Agricultural Science Pack anyway.
 
 Why each planet (agreed on 2026-12-21):
@@ -355,16 +350,16 @@ Why each planet (agreed on 2026-12-21):
 - **Vulcanus, Stargate Rail Transit:** only a visit to Vulcanus is needed. Heavy rail traffic suits the planet of foundries.
 - **Gleba, the gate power cell:** picked on 2026-12-21 from these candidates.
   - **Manual dialing:** turning the ring by hand with outside power, as SG-1 does without a DHD. PLAN.md has it as "no manual dialing for now".
-  - **A power source from unstable gate metal (the user's pick, 2026-12-21):** the shows' DHD has its own naquadah power source, and SG teams carry naquadah generators. It becomes the gate power cell, below.
+  - **A power source from unstable velarium (the user's pick, 2026-12-21):** the shows' DHD has its own naquadah power source, and SG teams carry naquadah generators. It becomes the gate power cell, below.
   - **A longer dial:** an eighth chevron for a distant target at much more power. Space Age has one solar system, so it would need a target beyond the four planets, such as the Solar System Edge or a space platform (postponed).
 
 **The gate power cell (direction agreed on 2026-12-21)**
 
 A portable power source, as SG teams bring a naquadah generator to a gate. It is meant to let a gate dial and hold a connection with no electric grid, as off-world gates with a DHD do in the shows. Whether cells alone cover the upkeep is part of the energy figures.
 
-- **Made from little metal:** a small intermediate item, the unstable gate metal pellet (a placeholder name). One unstable gate metal makes many of them, for example 100, a ratio to tune. The user's example said "out of 1 metal plate", read here as 1 unstable gate metal (to confirm). The cell and the Control Crystal each take a few, so the metal is needed but in small amounts.
-- **Unlocks:** the unstable gate metal pellet comes with Gate Metal Processing (agreed on 2026-12-21), so the DHD on Fulgora does not wait for Gleba. The cell's recipe, its machine, and its Gleba ingredient are open.
-- **It spoils.** Its spoil time, whether the unstable gate metal pellet spoils too, and what a spent or spoiled cell leaves are open.
+- **Made from little metal:** a small intermediate item, the velarium pellet. One unstable velarium makes many of them, for example 100, a ratio to tune. The user's example said "out of 1 metal plate", read here as 1 unstable velarium (to confirm). The cell and the Control Crystal each take a few, so the metal is needed but in small amounts.
+- **Unlocks:** the velarium pellet comes with Velarium Processing (agreed on 2026-12-21), so the DHD on Fulgora does not wait for Gleba. The cell's recipe, its machine, and its Gleba ingredient are open.
+- **It spoils.** Its spoil time, whether the velarium pellet spoils too, and what a spent or spoiled cell leaves are open.
 - **Up to 3 cells in a gate,** so players can automate feeding it.
 - **One cell pays the opening.** A cell holds exactly the energy of the baseline opening, a gate without a DHD dialing with its dialing computer (the user, 2026-12-21). The other cells pay the upkeep while the connection is open, so how long one holds a connection follows from the opening's cost and the upkeep.
 - **Cells first:** a cell burning in the gate comes before the grid. The gate draws from the grid only what its cells do not cover.
@@ -372,14 +367,14 @@ A portable power source, as SG teams bring a naquadah generator to a gate. It is
 
 | Recipe | Made in | Ingredients (first guess) |
 | --- | --- | --- |
-| Control Crystal | Electromagnetic plant | 5 gate metal plates, a few unstable gate metal pellets, 5 holmium plates, and 5 processing units |
-| DHD | Assembling machine | 8 Control Crystals, 20 gate metal plates, 10 supercapacitors, and 50 refined concrete |
-| Iris (at the gate's fitting site, 60 s) | | 100 gate metal plates, 50 tungsten plates, 50 holmium plates, 50 carbon fiber, and 10 processing units |
+| Control Crystal | Electromagnetic plant | 5 velarium plates, a few velarium pellets, 5 holmium plates, and 5 processing units |
+| DHD | Assembling machine | 8 Control Crystals, 20 velarium plates, 10 supercapacitors, and 50 refined concrete |
+| Iris (at the gate's fitting site, 60 s) | | 100 velarium plates, 50 tungsten plates, 50 holmium plates, 50 carbon fiber, and 10 processing units |
 
 - **Fulgora only, for the DHD:** holmium plates and supercapacitors, both early Fulgora products.
 - **All three, for the iris:** tungsten plates (Vulcanus), holmium plates (Fulgora), and carbon fiber (Gleba; it does not spoil).
 - **What moves:** the gate no longer needs quantum processors, the Fusion Reactor technology, the level 3 modules, tungsten plates, holmium plates, superconductors, or supercapacitors. Its technology no longer needs the four planets' science packs, nor Production and Utility. The iris no longer needs the Promethium Science Pack or Aquilo.
-- **Tests and manual:** the bill tests (`tests/mods/bte-stargate-network-bill-test`), `tests/prototypes.py`, the README's Technologies and Construction sections, and the README icons change with it. Sites already placed in a save keep their old filters until a migration empties them: it spills what was delivered beside the site and filters its slots for the parts. A migration researches Gate Metal Processing, Belts Through the Gate, and Stargate Radio for every force that already has Experimental Gates, so existing gates keep their components, belt slots, and radio.
+- **Tests and manual:** the bill tests (`tests/mods/bte-stargate-network-bill-test`), `tests/prototypes.py`, the README's Technologies and Construction sections, and the README icons change with it. Sites already placed in a save keep their old filters until a migration empties them: it spills what was delivered beside the site and filters its slots for the parts. A migration researches Velarium Processing, Belts Through the Gate, and Stargate Radio for every force that already has Experimental Gates, so existing gates keep their components, belt slots, and radio.
 - **Picture:** the tree is drawn for the user in `markup/tech-tree.png` (not committed).
 
 **Decisions this needs**
@@ -395,20 +390,20 @@ A portable power source, as SG teams bring a naquadah generator to a gate. It is
 4. **Withdrawn:** Stargate Rail Transit no longer requires the Dial Home Device. Its planet is part of decision 3.
 5. **Delivery (decided):** assembly waits at each stage for that stage's parts.
 6. **Parts:** option A, B, or C above. The first draft's eight big parts are withdrawn.
-7. **Art (decided):** the component icons rendered from the gate's own model pieces, and new icons for the gate metal chunk, gate metal ore, crude gate metal, unstable gate metal, and gate metal plates.
-8. **The gate metal's name:** one of the candidates above, or another.
-9. **The unstable gate metal:** its spoil time, the 20% chance, how many unstable gate metal pellets one makes, how many the Control Crystal and the gate power cell take, and the optional hazard.
+7. **Art (decided):** the component icons rendered from the gate's own model pieces, and new icons for the velarium chunk, velarium ore, crude velarium, unstable velarium, and velarium plates.
+8. **The name (decided):** velarium (2026-12-21).
+9. **Unstable velarium:** its spoil time, the 20% chance, how many velarium pellets one makes, how many the Control Crystal and the gate power cell take, and the optional hazard.
 10. **The site's picture:** the kit carries the site's parts, or a bare site picture is drawn.
 
 **Feedback on the draft (2026-12-21)**
 
-- **Gate metal processing:** two furnace passes are too simple for a material this rare. Look for lore that makes the process richer. The second draft above answers it.
-- **Name:** "naquadah" is the shows' word. The mod gives the material a name of its own (decision 8).
+- **Velarium processing:** two furnace passes are too simple for a material this rare. Look for lore that makes the process richer. The second draft above answers it.
+- **Name:** "naquadah" is the shows' word. The mod gives the material a name of its own: velarium (decision 8, picked on 2026-12-21).
 - **Parts:** the counts in the table were for one whole gate. Eight big parts made in an assembler is not a realistic experience, so the first draft's parts are withdrawn. Options A to C above replace them.
 - **Towers:** plain steel instead of heat pipes is right (first draft; under option A, towers are built at the site from structural frames).
 - **Technology tree:** the user wants a picture of the whole tree, with its dependencies, before deciding. Then: the iris needs all three inner planets, and the DHD, Stargate Rail Transit, and a third technology need one each. Then: belts and the radio become standalone technologies before the inner planets, and each single-planet technology needs a visit to its planet rather than its science pack (the fourth draft above, agreed on 2026-12-21).
 - **Decision 1, power:** look for lore that shows how a gate's cost should scale. The user's idea: opening a gate costs far more than keeping it open, so the gate first collects energy for the opening. If the store could also hold, say, 5 minutes of upkeep, a player could charge for 30 minutes to get 5 minutes of connection. To be iterated.
 - **Decision 2, the yardstick ship:** 4 asteroid collectors at 100 km/h, as the user gave it. Space Age states ship speed in km/s, so 100 km/s is assumed until the user says otherwise. Crushers and thrusters do not matter for the sum.
 - **Decision 5, delivery (decided):** assembly waits at each stage for that stage's parts.
-- **Decision 7, art (decided):** yes. The component icons are rendered from the gate's own model pieces, and the gate metal's icons are drawn new.
+- **Decision 7, art (decided):** yes. The component icons are rendered from the gate's own model pieces, and velarium's icons are drawn new.
 - **Scenario film:** the user wants a GIF of automation scenario 2, the robots kept out of the kawoosh and rebuilding after it. A first GIF placed chest ghosts in the zone during the dial: with the circuit all 10 robots survived, and without it 9 of 10 died. The user asked for it without ghosts, only rebuilding what stood in the zone from the start. Refilmed so (`markup/kawoosh-robots.gif`, not committed): both sides keep all 10 robots, because the kawoosh lasts 1.5 s and robots set out for the new ghosts only after it. The circuit matters only for robots already in the zone when the kawoosh fires.
