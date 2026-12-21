@@ -392,7 +392,7 @@ A portable power source, as SG teams bring a naquadah generator to a gate. It is
 6. **Components (decided):** A's six components, delivered in a different mix at each stage (2026-12-21).
 7. **Art (decided):** the component icons rendered from the gate's own model pieces, and new icons for the velarium chunk, velarium ore, crude velarium, unstable velarium, and velarium plates.
 8. **The name (decided):** velarium (2026-12-21).
-9. **Unstable velarium:** its spoil time, the 20% chance, how many velarium pellets one makes, how many pellets one unstable velarium makes (the Control Crystal's 11 and the cell's 7 are agreed), and the optional hazard.
+9. **Unstable velarium:** its spoil time, the 20% chance, how many pellets one unstable velarium makes (the Control Crystal's 11 and the cell's 7 are agreed), and the optional hazard.
 10. **The site's picture:** the kit carries the site's components, or a bare site picture is drawn.
 11. **Quality (raised on 2026-12-21, open):** how quality scales the gate, its components, the DHD, the gate power cell, and the iris. Today the finished gate keeps the construction site's quality and health percentage (README, "Site delivery and assembly"), and nothing else in this proposal covers quality.
 
