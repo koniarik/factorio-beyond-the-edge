@@ -365,13 +365,13 @@ A portable power source, as SG teams bring a naquadah generator to a gate. It is
 - **Balance rule (the user, 2026-12-21):** the gate power cell must be worth making. A player who reaches Gleba as the second planet after Nauvis (Nauvis, then Fulgora or Vulcanus, then Gleba) must find the cells a noticeable help. A player who reaches Gleba third, after both, must find them at least a small help, and may find them a noticeable one too (the user, 2026-12-21). Every energy figure (the opening, the upkeep, and a cell's energy) is checked against this rule.
 - **Power model (agreed on 2026-12-21):**
   - **Proof of a plant:** a player must show they can give one 2×2 nuclear plant to the gate (480 MW: four reactors of 40 MW, each with two neighbours, so 120 MW each), but the gate must not take the plant all the time.
-  - **The dial ramps up:** a baseline gate (no DHD) does not charge up. Its draw rises from 0 as the dial begins to 480 MW at "Chevron seven locked", and holds 480 MW through the kawoosh. With the dialing computer's 17.5 s and an even rise, that is 4.2 GJ, plus 0.72 GJ for the 1.5 s kawoosh: about 4.92 GJ, the baseline opening. Whether the rise is smooth or a step per chevron is open (a step per chevron makes it 4.8 GJ before the kawoosh).
-  - **Upkeep after the lock (agreed):** the two cells after the opening's (three in all) hold a connection for the full limit, so the upkeep is 2 openings over 38 minutes, about 4.3 MW. An opening costs 19 minutes of upkeep.
+  - **The dial ramps up:** a baseline gate (no DHD) does not charge up. Its draw rises from 0 as the dial begins to 480 MW at "Chevron seven locked", and holds 480 MW through the kawoosh. It rises a step per chevron (agreed on 2026-12-21): chevron k draws k/7 of 480 MW. With the dialing computer's 2.5 s chevrons, that is 4.8 GJ, plus 0.72 GJ for the 1.5 s kawoosh: about 5.52 GJ, the baseline opening.
+  - **Upkeep after the lock (agreed):** the two cells after the opening's (three in all) hold a connection for the full limit, so the upkeep is 2 openings over 38 minutes, about 4.8 MW. An opening costs 19 minutes of upkeep.
   - **Short of power (agreed):** whenever the grid and cells fall short, during the dial, the kawoosh, or the upkeep, the dial fails and the gate shuts down.
   - **Defined from the rules:** the opening comes from the dial time, the kawoosh's length, and 480 MW; the upkeep from the opening and the connection limit. Each figure follows any change to those.
-  - **The DHD (agreed):** it lets a gate charge up ahead, and it dials faster. Its total is lower, which is accepted: its 5.25 s dial costs 1.26 GJ before the 0.72 GJ kawoosh, about 1.98 GJ. Its store's size belongs to the DHD's role, the next big topic.
+  - **The DHD (agreed):** it lets a gate charge up ahead, and it dials faster. Its total is lower, which is accepted: its 0.75 s chevrons cost 1.44 GJ before the 0.72 GJ kawoosh, about 2.16 GJ. Its store is part of the DHD's role, the next big topic.
   - **Open:** whether a burning cell must also deliver the 480 MW peak, or only its energy.
-- **The energy figures:** all figures are stated for the baseline: a gate without a DHD, dialing with its dialing computer. A cell holds the baseline opening, about 4.92 GJ (it was 8 GJ under the old store).
+- **The energy figures:** all figures are stated for the baseline: a gate without a DHD, dialing with its dialing computer. A cell holds the baseline opening, about 5.52 GJ (it was 8 GJ under the old store).
 
 | Recipe | Made in | Ingredients (first guess) |
 | --- | --- | --- |
@@ -388,7 +388,7 @@ A portable power source, as SG teams bring a naquadah generator to a gate. It is
 
 **Decisions this needs**
 
-1. **Power (decided on 2026-12-21):** the power model above. The old store (10 GJ, a 1 GW upkeep, and a 0.5% leak) is removed from the baseline gate. When built, this replaces the shipped figures described under Dialing and Wormhole Rules above. Still open: the ramp's shape, whether a cell must deliver the 480 MW peak, and the DHD's store size.
+1. **Power (decided on 2026-12-21):** the power model above. The old store (10 GJ, a 1 GW upkeep, and a 0.5% leak) is removed from the baseline gate. When built, this replaces the shipped figures described under Dialing and Wormhole Rules above. Still open: whether a cell must deliver the 480 MW peak. The DHD's store is part of the DHD's role.
 2. **The yardstick ship (decided, unit to confirm):** 4 asteroid collectors at 100 km/s (see the feedback below).
 3. **Planets (decided):** the Dial Home Device on Fulgora, Stargate Rail Transit on Vulcanus, and the Gate Power Cell on Gleba, each needing a visit rather than a science pack (2026-12-21).
 4. **Withdrawn:** Stargate Rail Transit no longer requires the Dial Home Device. Its planet is part of decision 3.
@@ -412,5 +412,5 @@ A portable power source, as SG teams bring a naquadah generator to a gate. It is
 - **Decision 5, delivery (decided):** assembly waits at each stage for that stage's parts.
 - **Decision 7, art (decided):** yes. The component icons are rendered from the gate's own model pieces, and velarium's icons are drawn new.
 - **Next (2026-12-21):** go over the DHD, the gate power cell, and the iris, now that the components are settled. The DHD's resources are agreed.
-- **The next big topic, the DHD's role (marked on 2026-12-21):** its own art (it still uses the base game's accumulator, and the Control Crystal a tinted quantum processor icon); its value, now that it comes mid-game; Control Crystals burning out with use, as in the shows; the size of its store; and what a DHD dial does with the rest of a power cell (a cell holds the baseline 4.92 GJ, a DHD opening takes about 1.98 GJ).
+- **The next big topic, the DHD's role (marked on 2026-12-21):** its own art (it still uses the base game's accumulator, and the Control Crystal a tinted quantum processor icon); its value, now that it comes mid-game; Control Crystals burning out with use, as in the shows; the size of its store; and what a DHD dial does with the rest of a power cell (a cell holds the baseline 5.52 GJ, a DHD opening takes about 2.16 GJ).
 - **Scenario film:** the user wants a GIF of automation scenario 2, the robots kept out of the kawoosh and rebuilding after it. A first GIF placed chest ghosts in the zone during the dial: with the circuit all 10 robots survived, and without it 9 of 10 died. The user asked for it without ghosts, only rebuilding what stood in the zone from the start. Refilmed so (`markup/kawoosh-robots.gif`, not committed): both sides keep all 10 robots, because the kawoosh lasts 1.5 s and robots set out for the new ghosts only after it. The circuit matters only for robots already in the zone when the kawoosh fires.
