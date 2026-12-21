@@ -359,9 +359,9 @@ A portable power source, as SG teams bring a naquadah generator to a gate. It is
 - **Unlocks:** the unstable gate metal pellet comes with Gate Metal Processing (suggested), so the DHD on Fulgora does not wait for Gleba. The cell's recipe, its machine, and its Gleba ingredient are open.
 - **It spoils.** Its spoil time, whether the unstable gate metal pellet spoils too, and what a spent or spoiled cell leaves are open.
 - **Up to 3 cells in a gate,** so players can automate feeding it.
-- **One cell pays the opening.** The other cells pay the upkeep while the connection is open.
+- **One cell pays the opening.** A cell holds exactly the energy an opening takes (the user, 2026-12-21). The other cells pay the upkeep while the connection is open, so how long one holds a connection follows from the opening's cost and the upkeep.
 - **Cells first:** a cell burning in the gate comes before the grid. The gate draws from the grid only what its cells do not cover.
-- **The energy figures are separate:** a cell's energy, the opening's cost, and the upkeep are settled together with decision 1.
+- **The energy figures are separate:** the opening's cost (and so a cell's energy) and the upkeep are settled together with decision 1. Open there too: today a dialing computer opening costs 8 GJ and a DHD opening about 7.27 GJ, so which one a cell matches.
 
 | Recipe | Made in | Ingredients (first guess) |
 | --- | --- | --- |
