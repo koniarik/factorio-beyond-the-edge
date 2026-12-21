@@ -327,7 +327,7 @@ Option A, as a sketch:
 - **Two gates, the least a network needs:** 714 plates, or 20 round trips by the yardstick.
 - **The construction kit:** it stays the item placed to make the site, under its published name. It carries the heat port boxes and the control cabinet, which stand from the site on. Its recipe becomes cheap Nauvis items (100 steel plates, 100 refined concrete, and 20 processing units).
 
-**Technologies (fourth draft, 2026-12-21)**
+**Technologies (fourth draft, 2026-12-21; the layout and requirements agreed, the costs open)**
 
 Asked on 2026-12-21: an iris only on Aquilo comes too late, when the game is nearly over. So the iris becomes the technology that needs all three inner planets. The DHD and Stargate Rail Transit each need only one of them, and a third technology takes the remaining planet. Then: belts through the gate are too basic to wait for Gleba, so Belts Through the Gate and Stargate Radio become standalone technologies right after Experimental Gates. The Gleba slot is the gate power cell (below). Aquilo adds no technology; the gate already needs heat there.
 
@@ -337,15 +337,21 @@ Asked on 2026-12-21: an iris only on Aquilo comes too late, when the game is nea
 | **Experimental Gates** | Nauvis | Gate Metal Processing, Low Density Structure, Electric Engine, Electric Energy Accumulators, Lamp, and Radar | As Gate Metal Processing | The construction kit, the gate's components, and the dialing computer |
 | **Belts Through the Gate** (new) | Nauvis | Experimental Gates | As Experimental Gates | The gate's six belt slots |
 | **Stargate Radio** (new) | Nauvis | Experimental Gates | As Experimental Gates | The radio: signals through the gate, on its Transmit and Receive posts |
-| **Dial Home Device** | Fulgora | Experimental Gates and Electromagnetic Science Pack | As Experimental Gates, with Electromagnetic | The Control Crystal and the DHD |
-| **Stargate Rail Transit** | Vulcanus | Experimental Gates and Metallurgic Science Pack | As Experimental Gates, with Metallurgic | Train station mode |
-| **Gate Power Cell** (new) | Gleba | Experimental Gates and Agricultural Science Pack | As Experimental Gates, with Agricultural | The gate power cell |
-| **Stargate Iris** | All three | Dial Home Device, Stargate Rail Transit, Gate Power Cell, and Carbon Fiber | As Experimental Gates, with Metallurgic, Electromagnetic, and Agricultural | Building the iris at a gate |
+| **Dial Home Device** | Fulgora | Experimental Gates and Electromagnetic Plant | As Experimental Gates | The Control Crystal and the DHD |
+| **Stargate Rail Transit** | Vulcanus | Experimental Gates and Tungsten Carbide | As Experimental Gates | Train station mode |
+| **Gate Power Cell** (new) | Gleba | Experimental Gates and Bioflux | As Experimental Gates | The gate power cell |
+| **Stargate Iris** | All three | Dial Home Device, Stargate Rail Transit, Gate Power Cell, Carbon Fiber, and the Metallurgic and Electromagnetic Science Packs | As Experimental Gates, with Metallurgic, Electromagnetic, and Agricultural | Building the iris at a gate |
 
-Why each planet (a suggestion; decision 3 is the pick):
+- **A visit, not a science pack (agreed on 2026-12-21):** each single-planet technology requires one of that planet's first technologies, which complete by doing something there, with no science packs. Its research then costs only the Nauvis packs and can run on Nauvis.
+  - Electromagnetic Plant (Fulgora): craft 50 holmium plates. It unlocks the supercapacitors the DHD needs, and its prerequisite, Holmium Processing, the holmium plates.
+  - Tungsten Carbide (Vulcanus): mine a big volcanic rock. Stargate Rail Transit needs no Vulcanus item.
+  - Bioflux (Gleba): craft a biochamber. It gives bioflux, which spoils, as a candidate for the gate power cell's Gleba ingredient.
+- **The iris may take planet science packs (agreed on 2026-12-21):** it comes after all three planets, when a player has those packs. Its carbon fiber needs the Agricultural Science Pack anyway.
+
+Why each planet (agreed on 2026-12-21):
 
 - **Fulgora, the DHD:** the DHD's glyphs are the Fulgoran script, found in Fulgora's ruins. Its Control Crystals are made in the electromagnetic plant, Fulgora's own machine.
-- **Vulcanus, Stargate Rail Transit:** only Vulcanus's science pack is needed; heavy rail traffic suits the planet of foundries.
+- **Vulcanus, Stargate Rail Transit:** only a visit to Vulcanus is needed. Heavy rail traffic suits the planet of foundries.
 - **Gleba, the gate power cell:** picked on 2026-12-21 from these candidates.
   - **Manual dialing:** turning the ring by hand with outside power, as SG-1 does without a DHD. PLAN.md has it as "no manual dialing for now".
   - **A power source from unstable gate metal (the user's pick, 2026-12-21):** the shows' DHD has its own naquadah power source, and SG teams carry naquadah generators. It becomes the gate power cell, below.
@@ -384,7 +390,7 @@ A portable power source, as SG teams bring a naquadah generator to a gate. It is
    - the user's idea: opening costs far more than keeping the gate open, and the store also holds some minutes of upkeep, so a player charges for a long time to get a short connection;
    - replaced on 2026-12-21 by the gate power cell, which goes in the gate, not the DHD.
 2. **The yardstick ship (decided, unit to confirm):** 4 asteroid collectors at 100 km/s (see the feedback below).
-3. **Planets:** which single-planet technology goes with which planet. The Gleba slot is the gate power cell (the user's pick, 2026-12-21).
+3. **Planets (decided):** the Dial Home Device on Fulgora, Stargate Rail Transit on Vulcanus, and the Gate Power Cell on Gleba, each needing a visit rather than a science pack (2026-12-21).
 4. **Withdrawn:** Stargate Rail Transit no longer requires the Dial Home Device. Its planet is part of decision 3.
 5. **Delivery (decided):** assembly waits at each stage for that stage's parts.
 6. **Parts:** option A, B, or C above. The first draft's eight big parts are withdrawn.
@@ -399,7 +405,7 @@ A portable power source, as SG teams bring a naquadah generator to a gate. It is
 - **Name:** "naquadah" is the shows' word. The mod gives the material a name of its own (decision 8).
 - **Parts:** the counts in the table were for one whole gate. Eight big parts made in an assembler is not a realistic experience, so the first draft's parts are withdrawn. Options A to C above replace them.
 - **Towers:** plain steel instead of heat pipes is right (first draft; under option A, towers are built at the site from structural frames).
-- **Technology tree:** the user wants a picture of the whole tree, with its dependencies, before deciding. Then: the iris needs all three inner planets, and the DHD, Stargate Rail Transit, and a third technology need one each. Then: belts and the radio become standalone technologies before the inner planets (the fourth draft above).
+- **Technology tree:** the user wants a picture of the whole tree, with its dependencies, before deciding. Then: the iris needs all three inner planets, and the DHD, Stargate Rail Transit, and a third technology need one each. Then: belts and the radio become standalone technologies before the inner planets, and each single-planet technology needs a visit to its planet rather than its science pack (the fourth draft above, agreed on 2026-12-21).
 - **Decision 1, power:** look for lore that shows how a gate's cost should scale. The user's idea: opening a gate costs far more than keeping it open, so the gate first collects energy for the opening. If the store could also hold, say, 5 minutes of upkeep, a player could charge for 30 minutes to get 5 minutes of connection. To be iterated.
 - **Decision 2, the yardstick ship:** 4 asteroid collectors at 100 km/h, as the user gave it. Space Age states ship speed in km/s, so 100 km/s is assumed until the user says otherwise. Crushers and thrusters do not matter for the sum.
 - **Decision 5, delivery (decided):** assembly waits at each stage for that stage's parts.
