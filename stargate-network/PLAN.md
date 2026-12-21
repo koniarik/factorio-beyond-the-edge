@@ -355,7 +355,7 @@ Why each planet (agreed on 2026-12-21):
 
 A portable power source, as SG teams bring a naquadah generator to a gate. It is meant to let a gate dial and hold a connection with no electric grid, as off-world gates with a DHD do in the shows. Whether cells alone cover the upkeep is part of the energy figures.
 
-- **Made from little metal:** a small intermediate item, the velarium pellet. One unstable velarium makes many of them, for example 100, a ratio to tune. The user's example said "out of 1 metal plate", read here as 1 unstable velarium (to confirm). The cell and the Control Crystal each take a few, so the metal is needed but in small amounts.
+- **Made from little metal:** a small intermediate item, the velarium pellet. One unstable velarium makes many of them, for example 100, a ratio to tune. The user's example said "out of 1 metal plate", read here as 1 unstable velarium (to confirm). The Control Crystal takes 11 (agreed), and the cell a few, so the metal is needed but in small amounts.
 - **Unlocks:** the velarium pellet comes with Velarium Processing (agreed on 2026-12-21), so the DHD on Fulgora does not wait for Gleba. The cell's recipe, its machine, and its Gleba ingredient are open.
 - **It spoils.** Its spoil time, whether the velarium pellet spoils too, and what a spent or spoiled cell leaves are open.
 - **Up to 3 cells in a gate,** so players can automate feeding it.
@@ -365,11 +365,12 @@ A portable power source, as SG teams bring a naquadah generator to a gate. It is
 
 | Recipe | Made in | Ingredients (first guess) |
 | --- | --- | --- |
-| Control Crystal | Electromagnetic plant | 5 velarium plates, a few velarium pellets, 5 holmium plates, and 5 processing units |
-| DHD | Assembling machine | 8 Control Crystals, 20 velarium plates, 10 supercapacitors, and 50 refined concrete |
+| Control Crystal (agreed) | Electromagnetic plant, 10 s | 5 velarium plates, 11 velarium pellets, 5 holmium plates, and 2 processing units |
+| DHD (agreed) | Assembling machine, 30 s | 8 Control Crystals, 20 velarium plates, 10 supercapacitors, and 50 refined concrete |
 | Iris (at the gate's fitting site, 60 s) | | 100 velarium plates, 50 tungsten plates, 50 holmium plates, 50 carbon fiber, and 10 processing units |
 
 - **Fulgora only, for the DHD:** holmium plates and supercapacitors, both early Fulgora products.
+- **One DHD in total (agreed on 2026-12-21):** 60 velarium plates (about a sixth of a gate's 357), 88 velarium pellets (just under one unstable velarium at the example 100 pellets each), 60 holmium plates (40 in the crystals and 20 in the supercapacitors), 16 processing units, and 50 refined concrete. For comparison, an electromagnetic plant takes 150 holmium plates. Each crystal takes 11 pellets, an unusual number the user asked for.
 - **All three, for the iris:** tungsten plates (Vulcanus), holmium plates (Fulgora), and carbon fiber (Gleba; it does not spoil).
 - **What moves:** the gate no longer needs quantum processors, the Fusion Reactor technology, the level 3 modules, tungsten plates, holmium plates, superconductors, or supercapacitors. Its technology no longer needs the four planets' science packs, nor Production and Utility. The iris no longer needs the Promethium Science Pack or Aquilo.
 - **Tests and manual:** the bill tests (`tests/mods/bte-stargate-network-bill-test`), `tests/prototypes.py`, the README's Technologies and Construction sections, and the README icons change with it. Sites already placed in a save keep their old filters until a migration empties them: it spills what was delivered beside the site and filters its slots for the parts. A migration researches Velarium Processing, Belts Through the Gate, and Stargate Radio for every force that already has Experimental Gates, so existing gates keep their components, belt slots, and radio.
@@ -390,7 +391,7 @@ A portable power source, as SG teams bring a naquadah generator to a gate. It is
 6. **Components (decided):** A's six components, delivered in a different mix at each stage (2026-12-21).
 7. **Art (decided):** the component icons rendered from the gate's own model pieces, and new icons for the velarium chunk, velarium ore, crude velarium, unstable velarium, and velarium plates.
 8. **The name (decided):** velarium (2026-12-21).
-9. **Unstable velarium:** its spoil time, the 20% chance, how many velarium pellets one makes, how many the Control Crystal and the gate power cell take, and the optional hazard.
+9. **Unstable velarium:** its spoil time, the 20% chance, how many velarium pellets one makes, how many the gate power cell takes (the Control Crystal's 11 are agreed), and the optional hazard.
 10. **The site's picture:** the kit carries the site's components, or a bare site picture is drawn.
 
 **Feedback on the draft (2026-12-21)**
@@ -404,5 +405,6 @@ A portable power source, as SG teams bring a naquadah generator to a gate. It is
 - **Decision 2, the yardstick ship:** 4 asteroid collectors at 100 km/h, as the user gave it. Space Age states ship speed in km/s, so 100 km/s is assumed until the user says otherwise. Crushers and thrusters do not matter for the sum.
 - **Decision 5, delivery (decided):** assembly waits at each stage for that stage's parts.
 - **Decision 7, art (decided):** yes. The component icons are rendered from the gate's own model pieces, and velarium's icons are drawn new.
-- **Next (2026-12-21):** go over the DHD, the gate power cell, and the iris, now that the components are settled.
+- **Next (2026-12-21):** go over the DHD, the gate power cell, and the iris, now that the components are settled. The DHD's resources are agreed.
+- **The next big topic, the DHD's role (marked on 2026-12-21):** its own art (it still uses the base game's accumulator, and the Control Crystal a tinted quantum processor icon); its value, now that it comes mid-game; Control Crystals burning out with use, as in the shows; and what a DHD dial does with the rest of a power cell (a cell holds the baseline 8 GJ, a DHD opening takes about 7.27 GJ).
 - **Scenario film:** the user wants a GIF of automation scenario 2, the robots kept out of the kawoosh and rebuilding after it. A first GIF placed chest ghosts in the zone during the dial: with the circuit all 10 robots survived, and without it 9 of 10 died. The user asked for it without ghosts, only rebuilding what stood in the zone from the start. Refilmed so (`markup/kawoosh-robots.gif`, not committed): both sides keep all 10 robots, because the kawoosh lasts 1.5 s and robots set out for the new ghosts only after it. The circuit matters only for robots already in the zone when the kawoosh fires.
