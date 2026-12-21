@@ -5,8 +5,8 @@
 // - The gate power cell: a ball of dark velarium (the user's "balls of metal") in a cage of three iron
 //   straps under a steel cap, with the cyan light of its charge in a seam round its middle. Made on
 //   Gleba from velarium pellets, bioflux, carbon, and iron plates; one holds a gate opening's energy.
-// - The iris blade: one of the iris's ten curved blades (models/sgn-iris.js), in the iris's tungsten with its
-//   holmium rose sheen, a bright bevel along its working edge, and its pivot pin at the heel.
+// - The iris blade: one of the iris's ten curved blades (models/sgn-iris.js), a slim sickle in the iris's
+//   tungsten with its holmium rose sheen and a bright bevel along its working edge.
 //
 // Each is painted on the CPU by the velarium icons' ray tracer (lib/sgn-velarium-tracer.js) and shown
 // on a square plane that faces a level camera, as the velarium icons are (lib/sgn-velarium-icons.js).
@@ -70,36 +70,67 @@ function blade2(x, z) {
 const MIRROR = (q) => [q[0] + MIDDLE[0], 0, -(q[2] + MIDDLE[2])];
 // The middle of the blade's bounds, which the painter frames.
 const MIDDLE = [-0.4, 0, -0.37];
-function irisBlade() {
+// The sickle: a slim crescent with a rounded heel, running to a long point, in the first draft's
+// tungsten without its pin. Picked by the user on 2026-12-21 from three outlines (a leaf pointed at
+// both ends, a broader petal, and this), as closest to the iris blades of a fan's 3D-printing model
+// of a gate. The first draft's colour was right; its pin and square-cut heel were not.
+const SHAPES = {
+  sickle: { lune: 0.3, heel: "round", turn: -20 }
+};
+function outline(shape) {
+  const { lune, heel } = SHAPES[shape];
+  return (x, z) => {
+    const outer = Math.hypot(x, z) - 1;
+    const edge = 1 - Math.hypot(x - lune, z);
+    let d = Math.max(outer, edge);
+    if (heel === "round") {
+      // Cut off below z = -0.35, with a round end of the blade's width there.
+      const zc = -0.35, w = (1 - Math.sqrt(Math.max(0, 1 - zc * zc))) + (Math.sqrt(Math.max(0, 1 - zc * zc)) - (lune - Math.sqrt(Math.max(0, 1 - zc * zc))));
+      const xo = -Math.sqrt(1 - zc * zc), xi = lune - Math.sqrt(1 - zc * zc);
+      const cx = (xo + xi) / 2, r = (xi - xo) / 2;
+      d = Math.min(Math.max(d, zc - z), Math.hypot(x - cx, z - zc) - r);
+    }
+    return d;
+  };
+}
+function irisBlade(shape = "sickle") {
+  const f = outline(shape), { turn } = SHAPES[shape];
+  // The outline's own bounds, for framing.
+  let x0 = 9, x1 = -9, z0 = 9, z1 = -9;
+  for (let i = 0; i <= 240; i++) for (let j = 0; j <= 240; j++) {
+    const x = -1.3 + 2.6 * i / 240, z = -1.3 + 2.6 * j / 240;
+    if (f(x, z) < 0) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+  }
+  const mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, hx = (x1 - x0) / 2 + 0.05, hz = (z1 - z0) / 2 + 0.05;
+  const c = Math.cos(turn * RAD), sn = Math.sin(turn * RAD);
+  // The blade's plane turned in itself, so it lies on a diagonal as vanilla items do.
+  const local = (q) => [c * q[0] - sn * q[2] + mx, 0, -(sn * q[0] + c * q[2]) + mz];
   // After the iris painter's colours (models/sgn-iris.js TUNGSTEN, SHEEN, EDGE), darker: the painter's
   // tungsten, facing the studio's sky, came out a pale lilac (seen in a draft).
   const body = hex(0x3c3e4f), bevel = hex(0xd6dbe5);
+  const lune = SHAPES[shape].lune;
   const tungsten = metal(0x3c3e4f, 0.5, { diffuse: 0.3,
     metalness: 0.72, grain: 7, pit: 0.4, sheen: [0.7, 0.36, 0.33], mirrorTint: [0.5, 0.44, 0.5],
     vary(q) {
       // A bright bevel along the working edge.
-      const [x, , z] = MIRROR(q);
-      const edge = smooth(0.07, 0.0, Math.abs(Math.hypot(x - LUNE, z) - 1));
+      const [x, , z] = local(q);
+      const edge = smooth(0.07, 0.0, Math.abs(Math.hypot(x - lune, z) - 1));
       return { color: mix(body, bevel, edge * 0.85), rough: 0.5 - 0.36 * edge };
     }
   });
-  const steel = metal(0x9aa1a9, 0.22, { metalness: 0.9, grain: 10 });
   const t = 0.04, r = 0.02;
   const sdf = (q) => {
-    const [x, , z] = MIRROR(q);
-    const d = blade2(x, z) + r, h = Math.abs(q[1]) - t;
+    const [x, , z] = local(q);
+    const d = f(x, z) + r, h = Math.abs(q[1]) - t;
     return Math.hypot(Math.max(d, 0), Math.max(h, 0)) + Math.min(Math.max(d, h), 0) - r;
   };
   const tilt = pitch(40 * RAD);
-  const parts = [sdfPart(sdf, [0.6, 0.07, 0.65], tungsten, { R: tilt })];
-  // The pivot pin near the heel, through the blade.
-  const pin = [-0.78 - MIDDLE[0], 0, 0.12 - MIDDLE[2]];
-  parts.push(part(cylinder(0.07, -0.08, 0.08), steel, { R: tilt, at: rot(tilt, pin), bevel: 0.02 }));
-  return { parts, elevation: 30, exposure: 0.72, fill: 0.94, near: 0.9 };
+  const half = Math.max(hx, hz);
+  return { parts: [sdfPart(sdf, [half, 0.07, half], tungsten, { R: tilt })], elevation: 30, exposure: 0.72, fill: 0.94, near: 0.9 };
 }
 
 // ---------------------------------------------------------------------------------------------
-export const SCENES = { "power-cell": powerCell, "iris-blade": irisBlade };
+export const SCENES = { "power-cell": powerCell, "iris-blade": () => irisBlade("sickle") };
 
 /** Paints icon `name` (one of SCENES) as a square of `size` pixels: RGBA bytes (straight alpha). */
 export function paintTraced(name, size = 512, { samples = 2 } = {}) {

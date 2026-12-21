@@ -71,6 +71,17 @@ Found while filming the Warp Drive demo (the former Warp Drive's `video`), check
 - **Game time against wall time:** while filming at 1920x1080 with `screencapture`, the game ran about 2% slower than real time, so marks in game seconds drifted about 6 s behind the recording over 5 minutes. The log's wall-clock prefix on each `log()` line keeps marks in step with the recording.
 - **Text fields:** a click in a signal value field puts the cursor at the click, so backspaces do not clear it, and Cmd+A did not select it. Set such values by script.
 
+### Video With Sound, 1:1 With the Game
+
+The dial videos of December 2026 (`markup/dial-*-with-sound.mp4`, the user's requirement: 1:1 with what a player sees and hears) were filmed and mixed so:
+
+- **Every tick at 60 fps:** a screenshot every tick at 800 by 640 and zoom 1 (32 px a tile, the game's normal zoom) kept 60 UPS; every frame differed from the one before, and two takes were byte-identical. Mux at `-framerate 60`.
+- **Sounds by tick:** the mod's test remote logs each sound a gate or console plays (`record_sounds`, then `sounds`, from `storage.sound_log`). The log uses `game.tick`, which in the film was one less than the scene's own counter: convert with `s.tick - game.tick + t`, or every sound lands a frame early.
+- **Set the zero tick ahead:** a scene that sets its zero on the tick of the action cannot film the frames before it.
+- **Working sounds are not logged:** the gate's looping hum is an engine working sound. Log the gate's `entity.status`; it turned `working` 121 ticks after the open sound.
+- **The track:** delay each sound with `adelay=delays=<tick × 800>S:all=1` (800 samples a tick at 48 kHz), mix with `amix=normalize=0`, then `apad,atrim=end_sample=<frames × 800>`. AAC onsets in the MP4 measured within about 1 to 5 ms of their ticks. Model a sound prototype's `aggregation` (at most 2 at once, the oldest cut) if sounds overlap. The track is mono, at each sound's volume, without the engine's distance falloff or panning, and the summed track clipped briefly at the lock (peak 1.12 to 1.24), which the game's mixer may not.
+- **Mod state can read a tick late:** what the mod updates on its 3-tick poll showed in the scene's `on_tick` one tick after its sound; the screenshot of that tick already shows it.
+
 ## Without `/Applications/factorio.app` (Steam-Only macOS)
 
 When only the Steam build is installed, export:
