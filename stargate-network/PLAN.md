@@ -249,83 +249,147 @@ What should be achievable:
   - An iris needs naquadah and Aquilo resources obtainable early.
 - **Amount (2026-12-20):** the exact numbers matter less than feeling natural beside the other recipes. The yardstick: a basic ship with a decent asteroid-collecting setup (to be defined) should need about 10 round trips from Nauvis to another planet to gather the naquadah for one gate.
 - Open: the exact recipes, and how this fits the technologies in the table above.
+- **Changed on 2026-12-21:** the iris now needs the three inner planets, not Aquilo, and the DHD needs only one planet. The material's process is richer than plain furnace smelting. See the fourth draft of the technologies below.
 
-### Proposal: Naquadah, Gate Parts, and Technologies (drafted on 2026-12-21, open)
+### Proposal: Gate Metal, Gate Parts, and Technologies (drafted on 2026-12-21, open)
 
-A draft that answers the two sections above together, since the parts are made from naquadah. Nothing here is agreed. Every amount is a first guess to balance in the game. The decisions it needs are listed at the end.
+A draft that answers the two sections above together, since the parts are made from the gate metal. Nothing here is agreed. Every amount is a first guess to balance in the game. The decisions it needs are listed at the end, and the user's feedback on the first draft follows them.
 
-**Naquadah**
+**The gate metal (second draft, 2026-12-21)**
 
-- **Asteroid chunks only:** a fourth chunk kind, the **naquadah chunk**, joins the metallic, carbonic, and oxide chunks. There are no larger naquadah asteroids, so no turret or damage balance changes. Space Age adds promethium the same way, as a fourth kind in its spawn tables (`asteroid-spawn-definitions.lua`, the fourth ratio entry).
-- **Where:** on the three routes from Nauvis (to Vulcanus, Gleba, and Fulgora), spread along the whole route, at a small share of the route's chunks. None near Aquilo or beyond: by then players have all they need.
-- **Crushing:** an asteroid crusher turns 1 chunk into 5 naquadah ore in 2 s, returning the chunk 30% of the time, as Space Age's basic crushing recipes do. The technology that unlocks it is the first in the tree (below).
-- **Smelting, in two passes (as steel is):** any furnace smelts 5 naquadah ore into 1 crude naquadah (6.4 s), then 1 crude naquadah into 1 naquadah plate (3.2 s). Stone, steel, and electric furnaces all work, so the ore can be smelted on the ship or on the ground.
-- **Tuning the yardstick:** the share of naquadah chunks is set by a game probe, not by hand. A defined basic ship (its collectors, crushers, and speed are a decision below) flies round trips between Nauvis and each inner planet. The share is set so that 10 round trips bring home one gate's naquadah plates.
+The shows call it naquadah. The mod gives it a name of its own (asked on 2026-12-21), and this plan calls it **the gate metal** until one is picked. Candidates:
 
-**Gate parts**
+- **Surgite:** from the Fulgoran glyph *surge* (amplify, project), since the metal amplifies energy.
+- **Velarium:** from *velum*, a veil, since the mod calls the event horizon the veil.
+- **Ringstone:** plain English, the stone the rings are made of.
+- **Kessite:** a made-up mineral name with no meaning.
 
-Each part is made in an assembling machine from its own recipe. The construction site takes only these parts. Their counts follow the art: the ring is 36 castings, and the track 33 tiles. Each part's stack size divides its count, so the site's slots hold exactly the bill, as they do now (`prototypes/construction.lua`).
+What the shows say about naquadah, and what the mod takes from each fact (SG-1 Lexicon, [naquadah](https://rdanderson.com/stargate/lexicon/entries/naquadah.htm) and [naquadria](https://www.rdanderson.com/stargate/lexicon/entries/naquadria.htm)):
 
-| Part | Per gate | Stack (site slots) | Made from (first guess) | Weight |
-| --- | --- | --- | --- | --- |
-| Ring casting | 36 | 12 (3) | 8 naquadah plates, 10 steel plates, 2 low density structures | 50 kg |
-| Chevron | 9 | 9 (1) | 4 naquadah plates, 5 processing units, 4 lamps, 2 electric engine units | 50 kg |
-| Glyph track tile | 33 | 11 (3) | 1 naquadah plate, 5 steel plates, 1 electric engine unit | 20 kg |
-| Capacitor bank | 3 | 1 (3) | 20 accumulators, 10 processing units, 20 copper cables | 200 kg |
-| Gate housing | 2 | 1 (2) | 100 steel plates, 50 refined concrete, 20 electric engine units, 10 processing units | 500 kg |
-| Gate tower | 2 | 1 (2) | 60 steel plates, 20 pipes, 10 processing units | 250 kg |
-| Deck section | 8 | 4 (2) | 50 refined concrete, 10 steel plates | 250 kg |
-| Circuit unit | 2 | 1 (2) | 20 processing units, 5 radars, 10 copper cables | 100 kg |
+| Lore | In the mod |
+| --- | --- |
+| The gates are made of it. It does not occur in Earth's solar system, though most Goa'uld worlds have it. | It is never found in the ground of any Space Age planet. It comes only from space. |
+| In "Fail Safe" (season 5, episode 17), an asteroid with a naquadah core threatens Earth. | It comes in asteroid chunks. |
+| An extremely dense, dark grey, quartz-like metal. | Its plates are heavy: 100 fill a rocket, against 1,000 iron plates. |
+| Resonance scans measured an ore deposit of it. Hand-held scanners and ships in orbit detect it too. | Crude gate metal is purified in a centrifuge, by resonance separation. |
+| It greatly magnifies explosive energy, and a device set off near naquadah in the soil once started a chain reaction. | Resonance separation is where its energy shows: it throws off unstable gate metal. |
+| Naquadria is a heavier, unstable form made from raw naquadah by a chain reaction. It decays back over thousands of years, gives far more energy, and grows less stable the more energy is drawn from it. | That is unstable gate metal. It spoils back into crude gate metal, as Space Age's spoilable items do. |
+| The DHD has an internal naquadah power source ("The Torment of Tantalus", season 1, episode 11; [StargateWiki, DHD](https://stargate-sg1-solutions.com/wiki/Dial_Home_Device_(DHD))). | A use for unstable gate metal: the DHD's crystals (below), and possibly part of the gate's power (decision 1). |
 
-- **Site slots:** 18, against 11 now.
-- **Naquadah per gate:** 36 × 8 + 9 × 4 + 33 × 1 = 357 plates. That is 1,785 ore, from 357 chunks crushed, or about 250 chunks collected, since 30% come back from the crusher.
-- **Weight per gate:** 7,210 kg of parts and the 1,000 kg kit, so 9 rockets for a gate built from parts made on Nauvis. A player can instead ship naquadah plates and make the parts on the far planet.
-- **Two gates, the least a network needs:** 714 naquadah plates (20 round trips by the yardstick) and 18 rockets.
-- **Nauvis materials, kit included:** 1,025 steel plates, 600 refined concrete, 175 processing units, and 91 electric engine units per gate. For comparison, a rocket silo takes 1,000 steel plates, 1,000 concrete (plain, not refined), 200 processing units, 200 electric engine units, and 100 pipes.
-- **The construction kit:** it stays the item placed to make the site, under its published name. Its recipe becomes cheap Nauvis items (100 steel plates, 100 refined concrete, 20 processing units), since the parts now carry the cost.
+Where the chunks are:
 
-How the stages show the parts going in (`tools/sprites/lib/stargate-parts.js`, `STATES`):
+- **A fourth chunk kind:** the **gate metal chunk** joins the metallic, carbonic, and oxide chunks. There are no larger gate metal asteroids, so turrets and damage stay as they are. Space Age adds promethium the same way, as a fourth kind in its spawn tables (`asteroid-spawn-definitions.lua`, the fourth ratio entry).
+- **Routes:** the three routes from Nauvis, to Vulcanus, Gleba, and Fulgora, along their whole length, at a small share of each route's chunks.
+- **Tuning:** a game probe sets the share. The yardstick ship (decision 2) flies round trips between Nauvis and each inner planet, and the share is set so that 10 round trips bring home one gate's gate metal.
 
-| Stage | Ring standing | What it adds |
+The process, in three steps:
+
+1. **Crushing (asteroid crusher, on the space platform):** 1 chunk gives 5 gate metal ore in 2 s. The chunk comes back 30% of the time, as in Space Age's basic crushing recipes (which give 5 to 20 ore).
+2. **Smelting (any furnace):** 5 ore give 1 crude gate metal. Stone, steel, and electric furnaces all work, on the platform or on the ground.
+3. **Resonance separation (centrifuge):** 10 crude gate metal give 8 gate metal plates and, with a 20% chance, 1 unstable gate metal. The centrifuge is Nauvis's own machine, unlocked by Uranium Processing.
+
+- **Unstable gate metal:** it spoils back into 1 crude gate metal in 30 minutes, as naquadria decays. The shows take thousands of years; 30 minutes is the mod's choice. It is used fresh: the Control Crystal needs it, so a DHD is made close to where its unstable gate metal is separated, or shipped quickly.
+- **How much:** a DHD's 8 Control Crystals need 8 unstable gate metal. At a 20% chance per 10 crude gate metal, that is 400 crude gate metal (2,000 ore, about 280 chunks collected), nearly as much as a gate. One gate's 447 crude gate metal yields about 9 on average, so often not enough for a DHD's 8, and only if used within 30 minutes. Whether that is intended is part of decision 9; the chance or the crystal's need can change.
+- **Optional hazard:** a building holding unstable gate metal explodes when it is destroyed, as naquadah magnifies blasts. Kept out of the draft unless wanted.
+- **Later, if wanted:** an enrichment loop for more unstable gate metal, as Kovarex enrichment is for uranium.
+
+**Gate parts (open again, 2026-12-21)**
+
+The first draft's eight big parts are withdrawn. An assembler making a whole housing or tower is not a realistic experience. Assembly now waits at each stage for that stage's parts (decided). There are three ways to read "parts made elsewhere":
+
+- **A. Components in bulk (recommended):** six small component types, made in assemblers. A gate needs tens of each, much as a rocket needs a hundred rocket parts. Each stage takes a batch. The big pieces (housings, towers, banks, and deck) are put together at the site from them.
+- **B. Only the ring's parts:** the ring castings, chevrons, and glyph tiles are made elsewhere, from the gate metal. The housings, towers, banks, and deck are built from plain materials delivered to the site at each stage. In the shows the gates are the ancient part, and people build the rooms and machines around them.
+- **C. One kit per stage:** five stage kits, each made in an assembler from components. Few items and a clear order, but each kit is a big part again.
+
+Option A, as a sketch:
+
+| Component | Per gate | Made from (first guess) |
 | --- | --- | --- |
-| Construction site | 90° (9 castings, 8 track tiles) | The deck sections around the pit, the front capacitor bank, and the two circuit units |
-| Stage 1 | 130° (13 castings, 12 track tiles) | The two gate housings, bare |
-| Stage 2 | 180° (18 castings, 16 track tiles) | The two gate towers, clad |
-| Stage 3 | 240° (24 castings, 22 track tiles) | The west capacitor bank, and the pit's sides |
-| Stage 4 | 310° (31 castings, 28 track tiles) | The housings finished, and the east capacitor bank |
-| Stage 5 | 360° (all 36 castings and 33 tiles) | The towers finished, the deck over the pit, and the hoses |
-| Finished gate | | The finishing details only |
+| Ring casting | 36 | 8 gate metal plates, 10 steel plates, 2 low density structures |
+| Chevron | 9 | 4 gate metal plates, 5 processing units, 4 lamps, 2 electric engine units |
+| Glyph tile | 33 | 1 gate metal plate, 5 steel plates, 1 electric engine unit |
+| Structural frame | 180 | 5 steel plates, 2 refined concrete |
+| Capacitor cell | 60 | 1 accumulator, 1 processing unit |
+| Control module | 20 | 5 processing units, 1 radar |
 
-- The chevrons go up with the ring: each stands once the castings under it do.
-- The heat port boxes and the control cabinet stand from the site on. They come with the kit, not with a part.
-- The site still takes the whole delivery before the 60 s assembly starts. The table only says which part each picture shows.
-
-**Technologies**
-
-| Technology | Requires | Science packs | Unlocks |
+| Stage | Ring standing | It waits for | What its picture adds |
 | --- | --- | --- | --- |
-| **Naquadah Processing** (new) | Space Science Pack | Automation, Logistic, Chemical, and Space | The naquadah chunk's crushing, and both smelting recipes |
-| **Experimental Gates** | Naquadah Processing, Low Density Structure, Electric Engine, Electric Energy Accumulators, Lamp, and Radar | Automation, Logistic, Chemical, and Space | The construction kit, the eight gate parts, and the dialing computer |
-| **Dial Home Device** | Experimental Gates, Carbon Fiber, and the Metallurgic, Electromagnetic, and Agricultural Science Packs | As Experimental Gates, with Metallurgic, Electromagnetic, and Agricultural | The Control Crystal and the DHD |
-| **Stargate Rail Transit** | Experimental Gates | As Experimental Gates | Train station mode |
-| **Stargate Iris** | Dial Home Device and Cryogenic Science Pack | As Dial Home Device, with Cryogenic | Building the iris at a gate |
+| Construction site | 90° | 9 castings, 8 glyph tiles, 2 chevrons, 40 frames, 20 cells, 4 modules | The deck around the pit, the front capacitor bank, and the two circuit units (from control modules) |
+| Stage 1 | 130° | 4 castings, 4 glyph tiles, 2 chevrons, 40 frames | The two housings, bare |
+| Stage 2 | 180° | 5 castings, 4 glyph tiles, 40 frames | The two towers, clad |
+| Stage 3 | 240° | 6 castings, 6 glyph tiles, 2 chevrons, 20 cells, 4 modules | The west capacitor bank, and the pit's sides |
+| Stage 4 | 310° | 7 castings, 6 glyph tiles, 2 chevrons, 20 frames, 20 cells, 4 modules | The housings finished, and the east capacitor bank |
+| Stage 5 | 360° | 5 castings, 5 glyph tiles, 1 chevron, 40 frames, 8 modules | The towers finished, the deck over the pit, and the hoses |
+
+- **The chevrons:** they stand in the art wherever the ring under them does, 2 on the site's picture, then 4, 4, 6, 8, and 9. So each stage takes the chevrons its picture adds.
+- **Open:** each picture shows a stage built. Then the site's picture already shows its 9 castings before anything is delivered. Either the kit carries the site's parts, or a bare site picture is drawn and the site's parts move to the first delivery (decision 10).
+- **Gate metal per gate:** 36 × 8 + 9 × 4 + 33 × 1 = 357 plates. At 10 crude gate metal to 8 plates, that is 447 crude gate metal, 2,235 ore, and 447 chunks crushed, or about 313 chunks collected.
+- **Two gates, the least a network needs:** 714 plates, or 20 round trips by the yardstick.
+- **The construction kit:** it stays the item placed to make the site, under its published name. It carries the heat port boxes and the control cabinet, which stand from the site on. Its recipe becomes cheap Nauvis items (100 steel plates, 100 refined concrete, and 20 processing units).
+
+**Technologies (fourth draft, 2026-12-21)**
+
+Asked on 2026-12-21: an iris only on Aquilo comes too late, when the game is nearly over. So the iris becomes the technology that needs all three inner planets. The DHD and Stargate Rail Transit each need only one of them, and a third technology takes the remaining planet. Then: belts through the gate are too basic to wait for Gleba, so Belts Through the Gate and Stargate Radio become standalone technologies right after Experimental Gates. The Gleba slot is open. Aquilo adds no technology; the gate already needs heat there.
+
+| Technology | Planet | Requires | Science packs | Unlocks |
+| --- | --- | --- | --- | --- |
+| **Gate Metal Processing** (new) | Nauvis, in space | Space Science Pack and Uranium Processing | Automation, Logistic, Chemical, and Space | The chunk's crushing, the smelting, and the resonance separation |
+| **Experimental Gates** | Nauvis | Gate Metal Processing, Low Density Structure, Electric Engine, Electric Energy Accumulators, Lamp, and Radar | As Gate Metal Processing | The construction kit, the gate's components, and the dialing computer |
+| **Belts Through the Gate** (new) | Nauvis | Experimental Gates | As Experimental Gates | The gate's six belt slots |
+| **Stargate Radio** (new) | Nauvis | Experimental Gates | As Experimental Gates | The radio: signals through the gate, on its Transmit and Receive posts |
+| **Dial Home Device** | Fulgora | Experimental Gates and Electromagnetic Science Pack | As Experimental Gates, with Electromagnetic | The Control Crystal and the DHD |
+| **Stargate Rail Transit** | Vulcanus | Experimental Gates and Metallurgic Science Pack | As Experimental Gates, with Metallurgic | Train station mode |
+| **Open** | Gleba | Experimental Gates and Agricultural Science Pack | As Experimental Gates, with Agricultural | To be chosen (below) |
+| **Stargate Iris** | All three | Dial Home Device, Stargate Rail Transit, the Gleba technology, and Carbon Fiber | As Experimental Gates, with Metallurgic, Electromagnetic, and Agricultural | Building the iris at a gate |
+
+Why each planet (a suggestion; decision 3 is the pick):
+
+- **Fulgora, the DHD:** the DHD's glyphs are the Fulgoran script, found in Fulgora's ruins. Its Control Crystals are made in the electromagnetic plant, Fulgora's own machine.
+- **Vulcanus, Stargate Rail Transit:** only Vulcanus's science pack is needed; heavy rail traffic suits the planet of foundries.
+- **Gleba, open:** candidates from the shows and from this plan.
+  - **Manual dialing:** turning the ring by hand with outside power, as SG-1 does without a DHD. PLAN.md has it as "no manual dialing for now".
+  - **A power source from unstable gate metal:** the shows' DHD has its own naquadah power source, and SG teams carry naquadah generators. A generator that burns unstable gate metal would answer part of decision 1.
+  - **A longer dial:** an eighth chevron for a distant target at much more power. Space Age has one solar system, so it would need a target beyond the four planets, such as the Solar System Edge or a space platform (postponed).
 
 | Recipe | Made in | Ingredients (first guess) |
 | --- | --- | --- |
-| Control Crystal | Electromagnetic plant | 5 naquadah plates, 5 holmium plates, 5 processing units |
-| DHD | Assembling machine | 8 Control Crystals, 20 naquadah plates, 20 tungsten carbide, 20 carbon fiber, 50 refined concrete |
-| Iris (at the gate's fitting site, 60 s) | | 100 naquadah plates, 100 lithium plates, 50 steel plates, 10 processing units |
+| Control Crystal | Electromagnetic plant | 5 gate metal plates, 1 unstable gate metal, 5 holmium plates, and 5 processing units |
+| DHD | Assembling machine | 8 Control Crystals, 20 gate metal plates, 10 supercapacitors, and 50 refined concrete |
+| Iris (at the gate's fitting site, 60 s) | | 100 gate metal plates, 50 tungsten plates, 50 holmium plates, 50 carbon fiber, and 10 processing units |
 
-- **Early items per planet:** tungsten carbide (Vulcanus, made in an assembling machine before the foundry), holmium plates in the Control Crystal (Fulgora), carbon fiber (Gleba; it does not spoil), and lithium plates (Aquilo). Carbon fiber is the latest of the three: it is made in a biochamber, after the Carbon Fiber technology.
-- **What moves:** the gate no longer needs quantum processors, the Fusion Reactor technology, the level 3 modules, tungsten plates, holmium plates, superconductors, or supercapacitors. Its technology no longer needs the four planets' science packs, nor Production and Utility. The iris no longer needs the Promethium Science Pack.
-- **Tests and manual:** the bill tests (`tests/mods/bte-stargate-network-bill-test`), `tests/prototypes.py`, the README's Technologies and Construction sections, and the README icons change with it. Sites already placed in a save keep their old filters until a migration empties them: it spills what was delivered beside the site and filters its slots for the parts.
+- **Fulgora only, for the DHD:** holmium plates and supercapacitors, both early Fulgora products.
+- **All three, for the iris:** tungsten plates (Vulcanus), holmium plates (Fulgora), and carbon fiber (Gleba; it does not spoil).
+- **What moves:** the gate no longer needs quantum processors, the Fusion Reactor technology, the level 3 modules, tungsten plates, holmium plates, superconductors, or supercapacitors. Its technology no longer needs the four planets' science packs, nor Production and Utility. The iris no longer needs the Promethium Science Pack or Aquilo.
+- **Tests and manual:** the bill tests (`tests/mods/bte-stargate-network-bill-test`), `tests/prototypes.py`, the README's Technologies and Construction sections, and the README icons change with it. Sites already placed in a save keep their old filters until a migration empties them: it spills what was delivered beside the site and filters its slots for the parts. A migration researches Gate Metal Processing, Belts Through the Gate, and Stargate Radio for every force that already has Experimental Gates, so existing gates keep their components, belt slots, and radio.
+- **Picture:** the tree is drawn for the user in `markup/tech-tree.png` (not committed).
 
 **Decisions this needs**
 
-1. **Power for an early gate:** the gate draws 1 GW while open and stores 10 GJ (`docs/power.md`). A base that has just reached space rarely has 1 GW. Options: keep it, so the first gates open only for short connections; lower the upkeep for gates without a DHD; or scale the upkeep with distance.
-2. **The basic ship for the yardstick:** its collectors, crushers, thrusters, and speed, so the probe can be built.
-3. **DHD timing:** "one item from each planet" means a DHD after all three inner planets (as drafted). Or it can need only the planet where it is built, so the first DHD comes earlier.
-4. **Rail Transit:** right after Experimental Gates (as drafted, since trains are built on Nauvis), or after the DHD as now.
-5. **Delivery:** the whole delivery before assembly (as drafted, as now), or assembly that waits at each stage for that stage's parts.
-6. **Parts:** eight parts as drafted, or fewer, larger ones (for example a ring segment of 30° instead of 36 castings).
-7. **Art:** icons for the eight parts rendered from the gate's own model pieces, and the naquadah chunk, ore, crude naquadah, and plate icons drawn new.
+1. **Power for an early gate:** the gate draws 1 GW while open and stores 10 GJ (`docs/power.md`). A base that has just reached space rarely has 1 GW. Options:
+   - keep it, so the first gates open only for short connections;
+   - lower the upkeep for gates without a DHD;
+   - scale the upkeep with distance;
+   - the user's idea: opening costs far more than keeping the gate open, and the store also holds some minutes of upkeep, so a player charges for a long time to get a short connection;
+   - the DHD supplies part of the power from unstable gate metal, as the shows' DHD has its own power source.
+2. **The yardstick ship (decided, unit to confirm):** 4 asteroid collectors at 100 km/s (see the feedback below).
+3. **Planets:** which single-planet technology goes with which planet, and what takes the Gleba slot.
+4. **Withdrawn:** Stargate Rail Transit no longer requires the Dial Home Device. Its planet is part of decision 3.
+5. **Delivery (decided):** assembly waits at each stage for that stage's parts.
+6. **Parts:** option A, B, or C above. The first draft's eight big parts are withdrawn.
+7. **Art (decided):** the component icons rendered from the gate's own model pieces, and new icons for the gate metal chunk, gate metal ore, crude gate metal, unstable gate metal, and gate metal plates.
+8. **The gate metal's name:** one of the candidates above, or another.
+9. **The unstable gate metal:** whether it is wanted, its spoil time, the 20% chance and the Control Crystal's need, and the optional hazard.
+10. **The site's picture:** the kit carries the site's parts, or a bare site picture is drawn.
+
+**Feedback on the draft (2026-12-21)**
+
+- **Gate metal processing:** two furnace passes are too simple for a material this rare. Look for lore that makes the process richer. The second draft above answers it.
+- **Name:** "naquadah" is the shows' word. The mod gives the material a name of its own (decision 8).
+- **Parts:** the counts in the table were for one whole gate. Eight big parts made in an assembler is not a realistic experience, so the first draft's parts are withdrawn. Options A to C above replace them.
+- **Towers:** plain steel instead of heat pipes is right (first draft; under option A, towers are built at the site from structural frames).
+- **Technology tree:** the user wants a picture of the whole tree, with its dependencies, before deciding. Then: the iris needs all three inner planets, and the DHD, Stargate Rail Transit, and a third technology need one each. Then: belts and the radio become standalone technologies before the inner planets (the fourth draft above).
+- **Decision 1, power:** look for lore that shows how a gate's cost should scale. The user's idea: opening a gate costs far more than keeping it open, so the gate first collects energy for the opening. If the store could also hold, say, 5 minutes of upkeep, a player could charge for 30 minutes to get 5 minutes of connection. To be iterated.
+- **Decision 2, the yardstick ship:** 4 asteroid collectors at 100 km/h, as the user gave it. Space Age states ship speed in km/s, so 100 km/s is assumed until the user says otherwise. Crushers and thrusters do not matter for the sum.
+- **Decision 5, delivery (decided):** assembly waits at each stage for that stage's parts.
+- **Decision 7, art (decided):** yes. The component icons are rendered from the gate's own model pieces, and the gate metal's icons are drawn new.
+- **Scenario film:** the user wants a GIF of automation scenario 2, the robots kept out of the kawoosh and rebuilding after it. A first GIF placed chest ghosts in the zone during the dial: with the circuit all 10 robots survived, and without it 9 of 10 died. The user asked for it without ghosts, only rebuilding what stood in the zone from the start. Refilmed so (`markup/kawoosh-robots.gif`, not committed): both sides keep all 10 robots, because the kawoosh lasts 1.5 s and robots set out for the new ghosts only after it. The circuit matters only for robots already in the zone when the kawoosh fires.
