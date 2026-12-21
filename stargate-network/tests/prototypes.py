@@ -230,10 +230,23 @@ def check_buildings(t):
     remnants = t.prototype("corpse", "bte-sgn-remnants")
     if remnants:
         t.check("remnants lie on the remnants layer", remnants.get("final_render_layer"), "remnants")
-    for type_name, name in [("container", BUILDINGS[0]), ("assembling-machine", BUILDINGS[2])]:
-        building = t.prototype(type_name, name)
-        if building:
-            t.check(f"{name} leaves the gate's remnants", building.get("corpse"), "bte-sgn-remnants")
+    for wreck in ("pit", "half"):
+        corpse = t.prototype("corpse", "bte-sgn-remnants-" + wreck)
+        if corpse:
+            t.check(f"the {wreck} remnants lie on the remnants layer, as the gate's", [corpse.get("final_render_layer"),
+                    corpse.get("tile_width"), corpse.get("tile_height")], ["remnants", 14, 14])
+            t.check(f"the {wreck} remnants have their own wreck and shadow",
+                    [layer.get("filename", "").rsplit("/", 1)[-1] for layer in corpse.get("animation", {}).get("layers", [])],
+                    [f"remnants-{wreck}-main.png", f"remnants-{wreck}-shadow.png"])
+    t.check("a destroyed construction site leaves the pit",
+            (t.prototype("container", BUILDINGS[0]) or {}).get("corpse"), "bte-sgn-remnants-pit")
+    t.check("an assembling gate has no corpse of its own: the script places its stage's",
+            (t.prototype("simple-entity-with-owner", BUILDINGS[1]) or {}).get("corpse"), None)
+    t.check("a destroyed gate leaves the finished gate's remnants",
+            (t.prototype("assembling-machine", BUILDINGS[2]) or {}).get("corpse"), "bte-sgn-remnants")
+    plan = (t.prototype("mod-data", "bte-sgn-construction") or {}).get("data", {})
+    t.check("the plan names a wreck for each of the six pictures", plan.get("remnants"),
+            ["bte-sgn-remnants-pit"] * 3 + ["bte-sgn-remnants-half"] * 2 + ["bte-sgn-remnants"])
     site = t.prototype("container", "bte-sgn-construction-site")
     assembling = t.prototype("simple-entity-with-owner", "bte-sgn-assembling")
     gate = t.prototype("assembling-machine", "bte-sgn-gate")
@@ -669,6 +682,9 @@ def check_dhd(t):
             found = t.prototype(kind, name) or {}
             icons.append(found.get("icon") or (found.get("icons") or [{}])[0].get("icon"))
         t.check("the dialing console, its item, idle recipe, heat store, and remnants have its own icon", icons, [icon] * 5)
+        crystal = t.prototype("item", "bte-sgn-control-crystal") or {}
+        t.check("the Control Crystal has its own icon", crystal.get("icon"),
+                "__bte-stargate-network__/graphics/icons/control-crystal.png")
         t.check("a destroyed dialing console leaves its own remnants", dhd.get("corpse"), "bte-sgn-dhd-remnants")
         wreck = t.prototype("corpse", "bte-sgn-dhd-remnants")
         if wreck:

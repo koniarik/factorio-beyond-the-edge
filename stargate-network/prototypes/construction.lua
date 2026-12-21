@@ -11,6 +11,12 @@ return {
   -- is the construction site's own, so nothing changes the moment the delivery is complete; the rest are
   -- graphics/entity/assembling/assembling-<n>-* (see prototypes/entities.lua).
   stages = 6,
+  -- What a gate destroyed in each picture leaves (prototypes/entities.lua; three wrecks, picked on
+  -- 2026-12-21): the site and stages 1 and 2 the pit, stages 3 and 4 the half ring, stage 5 the
+  -- finished gate's. The construction site's own corpse is the first; scripts/construction.lua places
+  -- the assembling gate's by the picture it shows, since a prototype has only one corpse.
+  remnants = {"bte-sgn-remnants-pit", "bte-sgn-remnants-pit", "bte-sgn-remnants-pit",
+    "bte-sgn-remnants-half", "bte-sgn-remnants-half", "bte-sgn-remnants"},
   requirements = {
     {name = "tungsten-plate", amount = 250},
     -- 250 asked for, rounded up to whole stacks of 100.

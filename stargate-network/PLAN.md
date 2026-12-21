@@ -4,6 +4,10 @@ This is the planning document for `bte-stargate-network`. Everything here is a p
 
 The mod started as a copy of `bte-stargate` 0.1.2 ([`../stargate/`](../stargate/)). Until a feature below ships, the copied code still behaves like `bte-stargate`. Player requests collected for `bte-stargate` are in [its plan](../stargate/PLAN.md).
 
+## Before the First Release
+
+- **A performance audit (asked on 2026-12-21, held until just before v1):** the user worries that the mod could slow the game. An Opus subagent at high effort audits everything that runs every tick or every update: the ring turning while a gate dials, the chevron and console lights, `Dhd.update`, the heat glows, and the kawoosh's area scans. It profiles a large save with many gates rather than judging by reading the code alone, and its fixes come with the save's numbers before and after.
+
 ## Agreed Design
 
 Agreed on 2026-12-19. Implementation is in progress: a section marked **Shipped** is in the mod, and the rest is not yet. The design follows the rules of the Stargate shows: addresses, dialing, a DHD, chevrons, the kawoosh, one-way travel, and the 38-minute limit.
@@ -286,7 +290,7 @@ The process (agreed on 2026-12-21):
 
 - **Unstable velarium:** it spoils into 1 stable velarium in 30 minutes, as naquadria decays into naquadah. The shows take thousands of years; 30 minutes is the mod's choice. It is used fresh: it is quenched into liquid velarium (the pellet chain, below) close to where it is separated, or shipped quickly.
 - **How much:** the Control Crystal and the gate power cell take unstable velarium through a small intermediate item, the velarium pellet (see the gate power cell, below), so a dialing console needs less than one unstable velarium. The 20% chance and the ratio are tuned together (decision 9). Without the intermediate, a dialing console's 8 Control Crystals would need 8 unstable velarium, about as much separating as a whole gate.
-- **Optional hazard:** a building holding unstable velarium explodes when it is destroyed, as naquadah magnifies blasts. Kept out of the draft unless wanted. Separate from the agreed hazard of a spoiled gate power cell, below.
+- **No hazard (decided on 2026-12-21):** unstable velarium only spoils. A building holding it exploding when destroyed, as naquadah magnifies blasts, was weighed and skipped as much runtime work for little benefit. It is a candidate for v2. The agreed hazard of a spoiled gate power cell (below) stands.
 - **Later, if wanted:** an enrichment loop for more unstable velarium, as Kovarex enrichment is for uranium.
 
 **Gate components (agreed on 2026-12-21)**
@@ -408,6 +412,17 @@ A portable power source, as SG teams bring a naquadah generator to a gate. It is
 - **Tests and manual:** the bill tests (`tests/mods/bte-stargate-network-bill-test`), `tests/prototypes.py`, the README's Technologies and Construction sections, and the README icons change with it. Sites already placed in a save keep their old filters until a migration empties them: it spills what was delivered beside the site and filters its slots for the parts. A migration researches Velarium Processing, Belts Through the Gate, and Stargate Radio for every force that already has Experimental Gates, so existing gates keep their components, belt slots, and radio.
 - **Picture:** the tree is drawn for the user in `markup/tech-tree.png` (not committed).
 
+**Icons (listed on 2026-12-21)**
+
+Every item, fluid, recipe with two products, and technology above needs its own icon. Each is drafted as a quick prototype first and judged on a belt in the game beside vanilla items, as the Control Crystal's was (an etched crystal blade, picked on 2026-12-21).
+
+- **Velarium chain (in progress):** chunk, ore, crude, stable, and unstable velarium, liquid velarium (a fluid), velarium crystal, velarium pellet, and velarium plate, plus resonance separation's recipe. Velarium stays metallic (the user, 2026-12-21): a dark metal with a faint cyan sheen, unstable velarium with an amber glow under its surface, and the crystal a metallic one. Ores and chunks get several pictures for the ground and belts, as vanilla ores do.
+- **Next, with the velarium chain:** the Dialing Console technology. It is the gate's picture with two vanilla badges (the quantum processor and the radar), which the user found terrible (2026-12-21). It should show the dialing console itself.
+- **Still to draw:**
+  - the six components: structural frame, ring casting, glyph tile, chevron, capacitor cell, and control module;
+  - the gate power cell and the iris blade;
+  - the four new technologies (Velarium Processing, Belts Through the Gate, Stargate Radio, and Gate Power Cell), and the Rail Transit technology, which is also the gate's picture with two vanilla badges.
+
 **Decisions this needs**
 
 1. **Power (decided on 2026-12-21):** the power model above. The old store (10 GJ, a 1 GW upkeep, and a 0.5% leak) is removed from the baseline gate. When built, this replaces the shipped figures described under Dialing and Wormhole Rules above. The dialing console's store is part of the dialing console's role.
@@ -436,7 +451,7 @@ A portable power source, as SG teams bring a naquadah generator to a gate. It is
 - **Next (2026-12-21):** go over the dialing console, the gate power cell, and the iris, now that the components are settled. The dialing console's resources are agreed.
 - **The name (decided on 2026-12-21):** the DHD becomes the **dialing console**, a name of the mod's own (the shows call it the Dial Home Device). The technology becomes Dialing Console, and the prototype becomes `bte-sgn-dialing-console` (the mod is not yet published, so renaming breaks no saves). This proposal uses the new name; the sections on the shipped mod keep "DHD" until the rename is built.
 - **Its art (decided on 2026-12-21):** design C of three draft models, the drum: a low round drum between four buttresses, seven amber chevron lenses on its rim placed as the gate's are, and a cyan centre the colour of the veil. The model is `tools/sprites/models/sgn-dhd-drum.js`. Built since: its frozen picture, its lights as its gate dials, and its heat store with a port in each side (warm at 30 °C, 16 MJ a degree, glowing from 350 °C; figures agreed on 2026-12-21). Its icon and remnants followed the same day.
-- **The next big topic, the dialing console's role (marked on 2026-12-21):** its own art (done: design C, see above, with its own icon and remnants; the Control Crystal still uses a tinted quantum processor icon); its value, now that it comes mid-game; and Control Crystals burning out with use, as in the shows' DHD. Its store, the open cell, the order of draw, its name, and its art are agreed (2026-12-21).
+- **The next big topic, the dialing console's role (marked on 2026-12-21):** its own art (done: design C, see above, with its own icon and remnants; the Control Crystal's own icon, an etched crystal blade, followed on 2026-12-21); its value, now that it comes mid-game; and Control Crystals burning out with use, as in the shows' DHD. Its store, the open cell, the order of draw, its name, and its art are agreed (2026-12-21).
   - **Crystals do not burn out (decided on 2026-12-21):** replacing them would be too much chore for too little benefit.
   - **Its value is enough (decided on 2026-12-21):** with its store, a gate dials without a 480 MW plant, and it dials faster, cheaper, and safer. It needs nothing more.
 - **Scenario film:** the user wants a GIF of automation scenario 2, the robots kept out of the kawoosh and rebuilding after it. A first GIF placed chest ghosts in the zone during the dial: with the circuit all 10 robots survived, and without it 9 of 10 died. The user asked for it without ghosts, only rebuilding what stood in the zone from the start. Refilmed so (`markup/kawoosh-robots.gif`, not committed): both sides keep all 10 robots, because the kawoosh lasts 1.5 s and robots set out for the new ghosts only after it. The circuit matters only for robots already in the zone when the kawoosh fires.

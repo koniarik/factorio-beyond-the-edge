@@ -144,6 +144,9 @@ for _, event in pairs({
   -- Only a belt mined clears its gate slot; one the kawoosh destroys leaves it for robots to rebuild.
   local mined = event ~= defines.events.on_entity_died
   script.on_event(event, function(event_data)
+    if not mined and event_data.entity.name == ASSEMBLING then
+      Construction.died(event_data.entity)
+    end
     removed(event_data.entity, mined)
   end, mined and REMOVED or DIED)
 end

@@ -53,6 +53,7 @@ data:extend({
     data = {
       build_ticks = construction.build_ticks,
       stages = construction.stages,
+      remnants = construction.remnants,
       requirements = requirements
     }
   }

@@ -484,8 +484,47 @@ local steps = {
     expect("health fraction carries over", math.abs(gates[1].get_health_ratio() - 0.5) < 0.01, true)
     expect("progress bar removed", drawn("rectangle"), 0)
     expect("the finished gate off the grid stands unlit", dark_bodies() .. " dark, " .. red_bodies() .. " red", "1 dark, 0 red")
+    local at = gates[1].position
     gates[1].die()
     expect("a destroyed gate leaves no kit", ground_count("bte-sgn-construction-kit"), 0)
+    expect("a destroyed gate leaves the finished gate's remnants",
+      #surface().find_entities_filtered({name = "bte-sgn-remnants", position = at, radius = 1}), 1)
+  end},
+
+  -- The remnants match how far the gate stood (prototypes/entities.lua, REMNANTS): a site and
+  -- stages 1 and 2 leave the pit, stages 3 and 4 the half ring, and stage 5 the finished gate's. The
+  -- assembling gate's twelve pictures are its six stages, then the same frozen.
+  {1, function()
+    local tiles = {}
+    for x = -60, 72 do
+      for y = 28, 70 do tiles[#tiles + 1] = {name = "concrete", position = {x, y}} end
+    end
+    for _, entity in pairs(surface().find_entities_filtered({area = {{-60, 28}, {72, 70}}})) do
+      if entity.type ~= "character" then entity.destroy() end
+    end
+    surface().set_tiles(tiles)
+    local function left(entity)
+      local at = entity.position
+      entity.die()
+      local found = surface().find_entities_filtered({type = "corpse", position = at, radius = 1})
+      local names = {}
+      for _, corpse in pairs(found) do names[#names + 1] = corpse.name end
+      table.sort(names)
+      return table.concat(names, ",")
+    end
+    expect("a destroyed construction site leaves the pit",
+      left(surface().create_entity({name = SITE, position = {-48, 38}, force = "player", raise_built = true})), "bte-sgn-remnants-pit")
+    local want = {"pit", "pit", "pit", "half", "half", ""}
+    for variation = 1, 12 do
+      -- The six stages in a row at y 58, the frozen six beside the site at y 38.
+      local frozen = variation > 6
+      local x = -48 + ((variation - 1) % 6) * 18 + (frozen and 18 or 0)
+      local entity = surface().create_entity({name = ASSEMBLING, position = {x, frozen and 38 or 58}, force = "player"})
+      entity.graphics_variation = variation
+      local stage = (variation - 1) % 6 + 1
+      local name = want[stage] == "" and "bte-sgn-remnants" or "bte-sgn-remnants-" .. want[stage]
+      expect("an assembling gate destroyed in picture " .. variation .. " leaves its stage's remnants", left(entity), name)
+    end
   end},
 
   -- The rails' 2x2 grid. The origin snaps to even coordinates, the building's centre is one tile

@@ -36,6 +36,7 @@ To check, insert an empty step (`{N, function() end},`) at the start of `steps` 
 - A stray stack in the spare slot is spilled.
 - The assembling gate shows its six phase pictures in turn and has a progress bar. The finished gate replaces it.
 - Mining a half-filled site returns the kit and the delivery. Neither gate can be mined.
+- A destroyed gate leaves the finished gate's remnants. A destroyed site leaves the pit, and an assembling gate destroyed in each of its twelve pictures (six stages, then the same frozen) leaves its stage's wreck: the pit for the site and stages 1 and 2, the half ring for stages 3 and 4, and the finished gate's for stage 5. This failed before the stages had wrecks of their own.
 - A gate snaps to even coordinates, a rail to odd ones.
 
 **Gates and power**

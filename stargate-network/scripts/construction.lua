@@ -381,6 +381,16 @@ function Construction.register_assembling(entity)
   end
 end
 
+-- A gate destroyed under assembly leaves the wreck of the stage it shows (the plan's remnants, by
+-- picture; the frozen pictures follow the six stages). Its prototype has no corpse, since a
+-- prototype's corpse cannot follow its graphics variation.
+function Construction.died(entity)
+  local bill = plan()
+  local variation = entity.graphics_variation or 1
+  local remnants = bill.remnants[(variation - 1) % bill.stages + 1]
+  entity.surface.create_entity({name = remnants, position = entity.position, force = "neutral"})
+end
+
 function Construction.removed(entity)
   local id = entity and entity.unit_number
   if not id then

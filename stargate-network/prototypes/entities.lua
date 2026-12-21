@@ -120,7 +120,8 @@ local function building(properties)
 end
 
 data:extend({
-  -- What a destroyed gate leaves, at any stage: its floor and wreckage (models/sgn-ruin.js).
+  -- What a destroyed finished gate, or one in stage 5 of assembly, leaves: its floor and wreckage
+  -- (models/sgn-ruin.js). The earlier stages leave the pit and the half ring (REMNANTS, below).
   {
     type = "corpse",
     name = "bte-sgn-remnants",
@@ -663,3 +664,20 @@ for _, name in pairs({"open", "close", "depart", "arrive", "car-in", "car-out"})
     audible_distance_modifier = 1
   }})
 end
+
+-- The earlier stages' wrecks (models/sgn-ruin-pit.js and sgn-ruin-half.js), as the finished gate's but
+-- for their pictures. Which stage leaves which: prototypes/construction.lua, remnants.
+local REMNANTS = {pit = "z[bte]-a[stargate]-a[pit]", half = "z[bte]-a[stargate]-b[half]"}
+for wreck, order in pairs(REMNANTS) do
+  local remnants = table.deepcopy(data.raw.corpse["bte-sgn-remnants"])
+  remnants.name = "bte-sgn-remnants-" .. wreck
+  remnants.order = order
+  remnants.animation = {layers = {
+    sprite("__bte-stargate-network__/graphics/entity/remnants/remnants-" .. wreck .. "-main", {}),
+    sprite("__bte-stargate-network__/graphics/entity/remnants/remnants-" .. wreck .. "-shadow", {draw_as_shadow = true})
+  }}
+  data:extend({remnants})
+end
+data.raw.container["bte-sgn-construction-site"].corpse = construction.remnants[1]
+-- Placed by the script instead, by the stage shown (scripts/construction.lua, Construction.died).
+data.raw["simple-entity-with-owner"]["bte-sgn-assembling"].corpse = nil

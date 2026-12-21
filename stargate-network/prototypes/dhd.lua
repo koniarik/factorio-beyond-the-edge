@@ -134,7 +134,9 @@ data:extend({
   {
     type = "item",
     name = "bte-sgn-control-crystal",
-    icons = {{icon = "__space-age__/graphics/icons/quantum-processor.png", icon_size = 64, tint = {r = 1, g = 0.45, b = 0.35}}},
+    -- An etched crystal blade in a ferrule (tools/sprites/models/sgn-control-crystal-icon.js).
+    icon = "__bte-stargate-network__/graphics/icons/control-crystal.png",
+    icon_size = 64,
     subgroup = "space-related",
     order = "z[bte]-a[stargate]-b[control-crystal]",
     stack_size = 50,

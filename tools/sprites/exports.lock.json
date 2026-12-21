@@ -1,6 +1,7 @@
 {
   "sgn-belt": "a676651470d664ec",
   "sgn-belt-edge": "0ec7b36c4c128e45",
+  "sgn-control-crystal-icon": "f56e78a9fb95f75d",
   "sgn-dhd-drum": "f7489a5e1ad3d03d",
   "sgn-dhd-icon": "1a245c6f8d78b0e0",
   "sgn-dhd-ruin": "79cb6ecae02bb7ca",
@@ -14,6 +15,8 @@
   "sgn-map": "f8a819c14f6c3bc0",
   "sgn-map-open": "066a3d5169631f36",
   "sgn-ruin": "e877c7213f1c0490",
+  "sgn-ruin-half": "ac5892799ef0ec0c",
+  "sgn-ruin-pit": "8be9d72527de909f",
   "sgn-site": "4469d1393c4d16ff",
   "sgn-stage1": "8c8a3052f460895d",
   "sgn-stage2": "3eff5a65c1bb7c89",
