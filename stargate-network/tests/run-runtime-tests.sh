@@ -57,6 +57,13 @@ if ! grep -q 'STARGATE_DIALING_TEST_PASS: chevrons, energy, primary gate, busy p
   printf 'Stargate Network dialing test did not emit its pass marker\n' >&2
   exit 1
 fi
+# The dialing console on Aquilo: a frozen one gives its gate nothing, its lights follow thawing and
+# freezing, its own heat store and glow, and a removed gate leaves no light on it.
+"$RUN" run 12000 "$PACKAGE" "$ROOT_DIR/tests/mods/bte-stargate-network-console-test" | tee "$TEST_ROOT/console.log"
+if ! grep -q 'STARGATE_CONSOLE_TEST_PASS: a frozen console gives its gate nothing' "$TEST_ROOT/console.log"; then
+  printf 'Stargate Network dialing console test did not emit its pass marker\n' >&2
+  exit 1
+fi
 # The 38-minute limit, shortened to 10 s, its critical phase (3 s), and the time-open output.
 "$RUN" run 2000 "$PACKAGE" "$ROOT_DIR/tests/mods/bte-stargate-network-overload-test" | tee "$TEST_ROOT/overload.log"
 if ! grep -q 'STARGATE_OVERLOAD_TEST_PASS: time-open output, the limit, the critical phase, and the blast' "$TEST_ROOT/overload.log"; then

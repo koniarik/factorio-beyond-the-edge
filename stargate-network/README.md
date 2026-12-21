@@ -1,6 +1,6 @@
 # Beyond the Edge: Stargate Network
 
-> **In development.** Stargate Network is a show-accurate redesign of Stargate, planned in [PLAN.md](PLAN.md). It started as a copy of Stargate 0.1.2. Planet addresses, dialing, the dialing console, the 38-minute limit, the chevron lights, the dial's sounds and voice, the kawoosh, and the iris have shipped. The dialing console has its own art; its icon, remnants, and lights are still to come.
+> **In development.** Stargate Network is a show-accurate redesign of Stargate, planned in [PLAN.md](PLAN.md). It started as a copy of Stargate 0.1.2. Planet addresses, dialing, the dialing console, the 38-minute limit, the chevron lights, the dial's sounds and voice, the kawoosh, and the iris have shipped. The dialing console has its own art and lights; its icon and remnants are still to come.
 
 **Beyond the Edge: Stargate Network** is a standalone mod for **Factorio: Space Age**. It adds player-built gates that dial each other across planets, following the rules of the Stargate shows. Characters, vehicles, wildlife, and trains (manual or automated) travel from a dialing gate to the gate it reached.
 
@@ -162,7 +162,9 @@ Selecting a dialing console opens its keypad:
 
 A wired gate's circuit input overrides the keypad, as it overrides the gate window; the keypad then shows the destination set by the circuit.
 
-A dialing console frozen on Aquilo works like no dialing console: the gate dials with its computer and is not primary. Each dialing console needs **50 kW of heat** there.
+**Lights:** as its gate dials, the console lights a rim lens with each chevron, in the gate's own order. On its own gate's dial it also lights the key of each glyph of the address as that glyph's chevron encodes, and its centre lens at "Chevron seven locked". Its cyan lamp comes on with the first chevron. Everything goes dark when the connection closes.
+
+**Heat:** a dialing console has a **heat port** in each side, as the gate has twelve. Heat pipes there keep it warm: it is warm at **30 °C**, and one nuclear reactor at full power brings a frozen console there in about 6 s. Warm, it draws **50 kW**, and heats the buildings beside it as a heat pipe does. Like any building, it is also kept warm by a warm gate or heat pipe right beside it, so a console built against its warm gate never freezes. A console port that meets one of the gate's heat ports connects to it, and fills the console's own store from the gate. It holds up to 1,000 °C, and from 350 °C its hose and glyph keys glow as a heated pipe does, fully at 1,000 °C. A dialing console frozen on Aquilo works like no dialing console: the gate dials with its computer, is not primary, and the console stays dark.
 
 | Recipe | Made in | Time | Ingredients |
 | --- | --- | --- | --- |

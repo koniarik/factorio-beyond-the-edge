@@ -7,8 +7,8 @@
 -- must be kept warm too. It never crafts (disabled_by_script).
 --
 -- Its art is the drum (tools/sprites/models/sgn-dhd-drum.js, design C, picked on 2026-12-21), with a
--- frozen picture from the gate's frost. The icon, remnants, and the key and lamp lights are still the
--- accumulator's or missing.
+-- frozen picture from the gate's frost, lights the script draws as its gate dials, and a heat glow.
+-- Its icon and remnants are still the accumulator's.
 local sprites = "__bte-stargate-network__/graphics/entity/dhd/dhd-"
 local function sprite(layer, options)
   options = options or {}
@@ -16,6 +16,104 @@ local function sprite(layer, options)
   options.priority = "high"
   return util.sprite_load(sprites .. layer, options)
 end
+
+-- The lights scripts/console_lights.lua draws as the gate dials: a glow sprite for each key (glyph n's
+-- key is key-n) and each rim lens (in the gate's chevron order), the centre lens, and the cyan lamp.
+local lights = {}
+local function light(layer)
+  local spec = sprite(layer, {blend_mode = "additive", draw_as_glow = true})
+  spec.type, spec.name = "sprite", "bte-sgn-dhd-" .. layer
+  lights[#lights + 1] = spec
+end
+for n = 1, 32 do light("key-" .. n) end
+for k = 1, 7 do light("chevron-" .. k) end
+light("glow-dome")
+light("glow-lights")
+data:extend(lights)
+
+-- The hot console (scripts/console_lights.lua, glow): its hose, tinted as the gate's heat glow is
+-- (bte-sgn-gate-heat, prototypes/entities.lua), and its glyphs, untinted as the gate's track-heat, so
+-- their thin strokes glow as much as the hose; each with a light copy for the night.
+local function heat(layer, tint)
+  return {
+    type = "sprite", name = "bte-sgn-dhd-" .. layer,
+    layers = {sprite(layer, {tint = tint}), sprite(layer, {draw_as_light = true})}
+  }
+end
+data:extend({heat("heat", {0.6, 0.52, 0.25, 0.6}), heat("heat-glyphs")})
+
+-- The console's heat store (PLAN.md, the dialing console; scripts/dhd.lua): a hidden reactor over its
+-- footprint, as the gate's (bte-sgn-heat-store), with a port in each side, so pipes come from any
+-- direction. Its heating_radius keeps the console itself heated while the store is warm, as a heat
+-- source inside a building does (docs/dev/factorio-prototypes.md), and the console's own 50 kW of
+-- heating is drawn from it; below that the game freezes the console. Capacity by reactor time: one
+-- nuclear reactor (40 MW) brings it from 15 °C to 30 °C in about 6 s, a hundredth of the gate's 10
+-- minutes: 16 MJ a degree. It holds up to 1,000 °C, and glows from 350 °C, as the gate does.
+local vanilla_reactor = data.raw.reactor["nuclear-reactor"]
+local PORTS = {
+  {position = {-0.5, -0.5}, direction = defines.direction.north},
+  {position = {0.5, -0.5}, direction = defines.direction.east},
+  {position = {0.5, 0.5}, direction = defines.direction.south},
+  {position = {-0.5, 0.5}, direction = defines.direction.west},
+}
+-- The vanilla reactor's patch for the middle port of each side (its sheets hold three a side, in the
+-- order north, east, south, west), as the gate's ports use.
+local PATCH = {[defines.direction.north] = 2, [defines.direction.east] = 5, [defines.direction.south] = 8,
+  [defines.direction.west] = 11}
+local function variation(sheet, index)
+  if sheet.layers then
+    local layers = {}
+    for _, layer in ipairs(sheet.layers) do
+      layers[#layers + 1] = variation(layer, index)
+    end
+    return {layers = layers}
+  end
+  local one = table.deepcopy(sheet)
+  one.variation_count = nil
+  one.x = (index - 1) * sheet.width
+  return one
+end
+-- A port with no pipe draws nothing: the reactor's capped patch has no frozen picture (a reactor
+-- never freezes), so it stood out as a dark square on the frozen gate.
+local function patches(field)
+  local variations = {}
+  for _, port in ipairs(PORTS) do
+    variations[#variations + 1] = field:find("disconnected", 1, true) and util.empty_sprite()
+      or variation(vanilla_reactor[field].sheet, PATCH[port.direction])
+  end
+  return variations
+end
+data:extend({{
+  type = "reactor",
+  name = "bte-sgn-dhd-heat-store",
+  icons = {{icon = "__base__/graphics/icons/accumulator.png", icon_size = 64}},
+  localised_name = {"entity-name.bte-sgn-dhd"},
+  flags = {"placeable-off-grid", "not-on-map", "not-blueprintable", "not-deconstructable", "not-selectable-in-game",
+    "not-upgradable", "no-copy-paste", "not-in-kill-statistics", "not-rotatable"},
+  hidden = true,
+  hidden_in_factoriopedia = true,
+  selectable_in_game = false,
+  collision_box = {{-0.9, -0.9}, {0.9, 0.9}},
+  collision_mask = {layers = {}},
+  max_health = 500,
+  consumption = "1W",
+  energy_source = {type = "void"},
+  neighbour_bonus = 0,
+  heating_radius = 1,
+  scale_energy_usage = false,
+  heat_buffer = {
+    max_temperature = 1000,
+    specific_heat = "16MJ",
+    max_transfer = "1GW",
+    -- The ports glow once the console is warm.
+    minimum_glow_temperature = 30,
+    connections = PORTS
+  },
+  connection_patches_connected = patches("connection_patches_connected"),
+  connection_patches_disconnected = patches("connection_patches_disconnected"),
+  heat_connection_patches_connected = patches("heat_connection_patches_connected"),
+  heat_connection_patches_disconnected = patches("heat_connection_patches_disconnected"),
+}})
 
 data:extend({
   {type = "recipe-category", name = "bte-sgn-dhd"},

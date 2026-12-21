@@ -520,6 +520,8 @@ local steps = {
     storage.dhd_seen = {}
     -- And the ring's track (scripts/ring.lua): each frame it shows, in order, each change once.
     storage.ring_seen = {}
+    -- And the lights on the dialing console (scripts/console_lights.lua): each count of chevrons shown.
+    storage.lights_seen = {}
   end, ready = function()
     return state(g().n2).dial_planet == "gleba"
   end},
@@ -545,6 +547,19 @@ local steps = {
     expect("its two halves drawn", ring and ring.drawn.low and ring.drawn.top, true)
     near("and draws 10 % less", test("charge", g().n2.unit_number), after_dial(DHD_TICKS, storage.start_charge, DHD_SHARE, DHD_TICKS), 0.01)
     expect("the connection reaches Gleba's primary gate", state(g().n2).partner, g().g1.unit_number)
+    -- The dialing console lit a rim lens with each chevron, the key of each of Gleba's six coordinates
+    -- as its chevron encoded, the centre lens at the lock, and its cyan lamps.
+    expect("the dialing console lit its chevrons one by one", serpent.line(storage.lights_seen), serpent.line({1, 2, 3, 4, 5, 6, 7}))
+    storage.lights_seen = nil
+    local lights = test("console_lights", g().n2.unit_number)
+    local want = {"bte-sgn-dhd-glow-lights"}
+    for k, glyph in ipairs(test("address", "gleba").coordinates) do
+      want[#want + 1] = "bte-sgn-dhd-chevron-" .. k
+      want[#want + 1] = "bte-sgn-dhd-key-" .. glyph
+    end
+    want[#want + 1] = "bte-sgn-dhd-chevron-7"
+    want[#want + 1] = "bte-sgn-dhd-glow-dome"
+    expect("its lights: lamps, each lens, the six keys, and the centre lens", serpent.line(lights and lights.sprites), serpent.line(want))
     -- A DHD dial spins and rumbles for short chevrons and, too fast for the voice, speaks only the lock.
     local heard = {}
     for _, entry in pairs(test("sounds")) do
@@ -623,6 +638,14 @@ local steps = {
 }
 
 script.on_event(defines.events.on_tick, function()
+  local counts = storage.lights_seen
+  if counts then
+    local lights = test("console_lights", g().n2.unit_number)
+    local count = lights and lights.count or 0
+    if count > 0 and count ~= counts[#counts] then
+      counts[#counts + 1] = count
+    end
+  end
   local frames = storage.ring_seen
   if frames then
     local ring = test("ring", storage.dhd1 and g().n2.unit_number)

@@ -44,6 +44,9 @@ for i = 1, #COMPANIONS do
   CLONED[#CLONED + 1] = {filter = "name", name = COMPANIONS[i]}
 end
 CLONED[#CLONED + 1] = {filter = "name", name = Dhd.NAME}
+-- A cloned console places a heat store of its own (Dhd.register); the cloned store is destroyed
+-- below, or it would stay behind, hidden and still heating, once the cloned console went.
+CLONED[#CLONED + 1] = {filter = "name", name = "bte-sgn-dhd-heat-store"}
 local BUILT = {
   {filter = "name", name = SITE},
   {filter = "name", name = ASSEMBLING},
@@ -267,7 +270,8 @@ if script.active_mods["bte-stargate-network-runtime-test"] or script.active_mods
     or script.active_mods["bte-stargate-network-iris-test"]
     or script.active_mods["bte-stargate-network-belt-test"]
     or script.active_mods["bte-stargate-network-automation-test"]
-    or script.active_mods["bte-stargate-network-lightning-test"] or (function()
+    or script.active_mods["bte-stargate-network-lightning-test"]
+    or script.active_mods["bte-stargate-network-console-test"] or (function()
       -- The film scenes (tests/films/), one helper mod each.
       for name in pairs(script.active_mods) do
         if name:find("^bte%-stargate%-network%-film%-") then
@@ -305,7 +309,7 @@ if script.active_mods["bte-stargate-network-runtime-test"] or script.active_mods
         enabled = record.enabled, open = record.open, receiving = record.receiving == true,
         target = record.target, dial_planet = record.dial_planet, chevron = Gate.chevron(record),
         failure = record.dial_failure and record.dial_failure.reason, exit_missing = record.exit_missing,
-        critical = record.critical, frozen = record.frozen}
+        critical = record.critical, frozen = record.frozen, dial_dhd = record.dial_dhd}
     end,
     -- A gate's circuit posts (scripts/radio.lua): control, status, transmit, and receive.
     posts = function(id)
@@ -373,8 +377,23 @@ if script.active_mods["bte-stargate-network-runtime-test"] or script.active_mods
     dhd = function(id)
       local entry = storage.dhds and storage.dhds[id]
       local callout = entry and Dhd.callout_text(entry)
+      local store = entry and entry.heat_store
       return entry and {gate = entry.gate, status = entry.entity.valid and entry.entity.custom_status
-        and entry.entity.custom_status.label[1], callout = callout and callout[1]}
+        and entry.entity.custom_status.label[1], callout = callout and callout[1],
+        frozen = entry.entity.valid and entry.entity.frozen, glow = entry.glow_level,
+        heat = store and store.valid and store.temperature or nil}
+    end,
+    -- The lights drawn on a gate's dialing console (scripts/console_lights.lua): the chevrons shown
+    -- and the sprite of each light still drawn, in order.
+    console_lights = function(id)
+      local record = Gate.get(id)
+      local lights = record and record.console_lights
+      if not lights then return nil end
+      local sprites = {}
+      for _, object in pairs(lights.objects) do
+        if object.valid then sprites[#sprites + 1] = object.sprite end
+      end
+      return {count = lights.count, sprites = sprites}
     end,
     -- The ring's turning track (scripts/ring.lua): the frame shown, whether it is turning for a dial,
     -- and which of its drawings are valid.

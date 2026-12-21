@@ -11,10 +11,14 @@
 // mod's keypad shows a key (a cream glyph on a dark button).
 //
 // Lights are dark in the main picture and come as glow layers, as the gate's do:
-//   glow-lights    the cyan lamps (always on)
-//   glow-keys      every key lit (cap amber, glyph pale); glow-dialed lights six of them (DIALED)
+//   glow-lights    the cyan lamps, lit with a dial's first chevron
+//   glow-keys      every key lit (cap amber, glyph pale), for the preview
+//   key-1 to key-32  one key lit each, glyph n's key, which the game lights as its chevron encodes
+//                  (stargate-network/scripts/console_lights.lua)
 //   glow-dome      the centre lens
-//   glow-chevrons  the seven rim lenses
+//   glow-chevrons  the seven rim lenses, for the preview
+//   chevron-1 to chevron-7  one rim lens lit each, in the gate's chevron order
+//   heat           the hot hose, in the heated pipe's colours; heat-glyphs the glyphs, flat (see hot())
 // The frozen picture takes the gate's frost (lib/sgn-frost.js), but for the keys, which stay bare under
 // snow of their own, painted so it lies partly across them (keySnow()).
 // Units are tiles; x east, y up, z south. The building stands on the ground (y = 0), centred.
@@ -32,8 +36,10 @@ const CYAN = 0x2fd2ff, AMBER = 0xff9238;
 // A key's glyph, inlaid pale in its dark cap as the mod's keypad shows it (cream on a dark button).
 const GLYPH = 0xc2b796;
 const OUTER_KEYS = 20, INNER_KEYS = GLYPHS - OUTER_KEYS;
-// The six keys glow-dialed lights, by key index from 0 (userData.key): an address half entered.
-const DIALED = [1, 6, 12, 17, 23, 28];
+// The rim lenses' places (90 + 40 i degrees, the bottom two left out) in the gate's chevron order,
+// as stargate-network/scripts/gate.lua CHEVRON_TIPS lights the gate's own: the top, down the right,
+// then up the left.
+const CHEVRON_ORDER = [0, 8, 7, 6, 3, 2, 1];
 
 /**
  * The 32 address glyphs as alpha maps: an icon's cream fill, as the gate's track cuts them
@@ -99,7 +105,7 @@ function lights(m) {
     // Unlit, the centre lens still shows its colour: dark veil-blue glass.
     cyanDome: Object.assign(glass(0x0a3a52), { userData: { glow: { layer: "dome", color: 0xffffff,
       map: lensLight([[0, "#e6fdff"], [0.35, "#7fe6ff"], [0.8, "#2fd2ff"], [1, "#0b6a94"]]) } } }),
-    chevron: Object.assign(glass(0x54200e), { userData: { glow: { layer: "chevrons", color: AMBER, scale: 1.1 } } }),
+    chevron: Object.assign(glass(0x54200e), { userData: { tag: "chevron", glow: { layer: "chevrons", color: AMBER, scale: 1.1 } } }),
   };
 }
 
@@ -412,7 +418,8 @@ function dial(parent, m, L, glyphs, { R, thick }) {
       wedge.lineTo(0.07, rimWidth / 2 + 0.015);
       wedge.lineTo(-0.07, rimWidth / 2 + 0.015);
       wedge.closePath();
-      part(g, new THREE.ExtrudeGeometry(wedge, { depth: 0.03, bevelEnabled: false }), L.chevron, [0, 0.02, 0.105]);
+      const lens = part(g, new THREE.ExtrudeGeometry(wedge, { depth: 0.03, bevelEnabled: false }), L.chevron, [0, 0.02, 0.105]);
+      lens.userData.chevron = CHEVRON_ORDER.indexOf(i) + 1;
     }
   }
   parent.add(keySnow(snow));
@@ -458,7 +465,7 @@ function hose(root, m, points, radius = 0.045) {
     pos.setXYZ(i, pos.getX(i) + groove * normal.getX(i), pos.getY(i) + groove * normal.getY(i), pos.getZ(i) + groove * normal.getZ(i));
   }
   jacket.computeVertexNormals();
-  part(root, jacket, m.feedSteel);
+  part(root, jacket, m.feedSteel).userData.hot = true;
   for (const t of [0, 1]) {
     const tangent = path.getTangentAt(t);
     for (const [along, r, length, material] of [[0.02, radius * 2.0, 0.04, m.castDark], [0.06, radius * 1.5, 0.05, m.silver]]) {
@@ -527,16 +534,70 @@ function bareMaterial(source) {
   return bare.get(source);
 }
 
-// "dialed" shows six keys only (glow-dialed); every other picture has them all. "frozen" frosts every
-// mesh (lib/sgn-frost.js sgnStageVariant()) but the keys, and shows the snow that lies on them.
+// The hot console (stargate-network/scripts/console_lights.lua draws it by its heat store's
+// temperature): only what carries heat glows, as on the gate (models/sgn-gate.js, whose helpers are
+// private to it; copied here so editing them never makes the gate's sprites stale). The hose takes a
+// matcap of the game's heated pipe's falloff (base/graphics/entity/heat-pipe/heated-*.png): pale
+// peach facing the camera, tan orange through its body, red brown at its edges. The glyphs glow flat
+// in its brightest colour, in a sheet of their own that the game draws untinted, as the gate's
+// track-heat, so their thin strokes glow as much as the hose (seen on the gate in game screenshots).
+const GLYPH_HOT = 0xf1b797;
+let heatMatcap = null;
+function hotMatcap() {
+  const canvas = new OffscreenCanvas(128, 128);
+  const g = canvas.getContext("2d");
+  const ramp = g.createRadialGradient(56, 52, 0, 64, 64, 64);
+  ramp.addColorStop(0, "#f1b797");
+  ramp.addColorStop(0.4, "#d7936c");
+  ramp.addColorStop(0.75, "#c15e47");
+  ramp.addColorStop(1, "#ad553a");
+  g.fillStyle = ramp;
+  g.fillRect(0, 0, 128, 128);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+const hotMaterials = new Map();
+function hot(source, glyph) {
+  if (!hotMaterials.has(source)) {
+    heatMatcap ??= hotMatcap();
+    hotMaterials.set(source, glyph
+      ? new THREE.MeshBasicMaterial({ color: GLYPH_HOT, alphaMap: source.alphaMap, alphaTest: source.alphaTest, userData: { tag: "heat" } })
+      : new THREE.MeshMatcapMaterial({ matcap: heatMatcap, normalMap: source.normalMap ?? null, userData: { tag: "heat" } }));
+  }
+  return hotMaterials.get(source);
+}
+
+// "key-N" shows glyph N's key alone, and "chevron-K" the K-th rim lens alone, for their glow layers;
+// every other picture has them all. "frozen" frosts every mesh (lib/sgn-frost.js sgnStageVariant())
+// but the keys, and shows the snow that lies on them. "heat" and "heat-glyphs" turn the hose and the
+// glyphs hot (hot()); sgnStageVariant() puts every mesh's own material back first, each call.
 function setVariant(root, name) {
   sgnStageVariant(root, name);
+  if (name === "heat" || name === "heat-glyphs") {
+    root.traverse((mesh) => {
+      if (!mesh.isMesh) return;
+      if (name === "heat" && mesh.userData.hot) mesh.material = hot(mesh.material, false);
+      if (name === "heat-glyphs" && mesh.userData.key !== undefined && mesh.material.alphaMap) mesh.material = hot(mesh.material, true);
+    });
+    return;
+  }
+  const key = /^key-(\d+)$/.exec(name ?? ""), chevron = /^chevron-(\d+)$/.exec(name ?? "");
   root.traverse((mesh) => {
-    if (!mesh.isMesh || mesh.userData.key === undefined) return;
+    if (!mesh.isMesh) return;
+    if (mesh.userData.chevron !== undefined) mesh.visible = !chevron || mesh.userData.chevron === Number(chevron[1]);
+    if (mesh.userData.key === undefined) return;
     if (name === "frozen") mesh.material = bareMaterial(mesh.userData.unfrozen);
-    mesh.visible = name !== "dialed" || DIALED.includes(mesh.userData.key);
+    mesh.visible = !key || mesh.userData.key === Number(key[1]) - 1;
   });
 }
+
+// One glow layer a key and a rim lens, which the game draws one by one as the gate dials. Each sheet
+// is cropped to its lit part, so the 39 of them stay small.
+const LIGHT_LAYERS = [
+  ...Array.from({ length: GLYPHS }, (_, i) => ({ name: `key-${i + 1}`, tag: "key", glow: true, variant: `key-${i + 1}`, frames: 1 })),
+  ...Array.from({ length: CHEVRON_ORDER.length }, (_, i) => ({ name: `chevron-${i + 1}`, tag: "chevron", glow: true, variant: `chevron-${i + 1}`, frames: 1 }))
+];
 
 /** The model description; `exportPath` is where the game's sheets go. */
 export function dhdModel(exportPath) {
@@ -546,9 +607,11 @@ export function dhdModel(exportPath) {
     elevation: 50,
     frames: 1,
     export: exportPath,
-    variants: ["dialed", "frozen"],
+    variants: ["frozen"],
     labels: { variant: "State", idle: "Idle" },
-    layers: [{ name: "glow-dialed", tag: "key", glow: true, variant: "dialed", frames: 1, preview: { variant: "dialed" } }, SGN_FROZEN_LAYER],
+    layers: [...LIGHT_LAYERS, SGN_FROZEN_LAYER,
+      { name: "heat", tag: "heat", variant: "heat", webgl: true, frames: 1 },
+      { name: "heat-glyphs", tag: "heat", variant: "heat-glyphs", webgl: true, frames: 1 }],
     ground: { file: "factorio:base/graphics/terrain/grass-1.png", y: 320, size: 256, count: 16 },
     // The accumulator was the dialing console's placeholder art; both vanilla pieces are for scale.
     references: [

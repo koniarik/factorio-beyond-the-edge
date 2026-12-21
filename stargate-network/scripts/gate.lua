@@ -21,6 +21,7 @@ local Gate = {}
 local ChevronTips = require("scripts.chevron_tips")
 local Radio = require("scripts.radio")
 local Ring = require("scripts.ring")
+local ConsoleLights = require("scripts.console_lights")
 
 local GATE = "bte-sgn-gate"
 local EXPERIMENTAL_TECH = "bte-sgn-experimental-gates"
@@ -507,6 +508,8 @@ end
 local function remove_companions(record)
   Radio.destroy(record)
   Ring.destroy(record)
+  -- Its console survives it; its lights must not (they are drawn on the console).
+  ConsoleLights.clear(record)
   for _, pair in pairs(record.chevron_lights or {}) do
     for _, object in pairs(pair) do
       if object.valid then
@@ -1843,6 +1846,7 @@ local function chevrons_shown(record, now)
 end
 
 local function clear_chevrons(record)
+  ConsoleLights.clear(record)
   for _, pair in pairs(record.chevron_lights or {}) do
     for _, object in pairs(pair) do
       if object.valid then
@@ -1899,6 +1903,9 @@ local function show_chevrons(record, now)
   end
   local lights = record.chevron_lights or {}
   if #lights == want then
+    -- Unchanged chevrons, but the console may have frozen, thawed, or been built or relinked since:
+    -- ConsoleLights.show does nothing when nothing changed.
+    ConsoleLights.show(record, want)
     return
   end
   if want < #lights then
@@ -1923,6 +1930,7 @@ local function show_chevrons(record, now)
     end
   end
   record.chevron_lights = lights
+  ConsoleLights.show(record, want)
 end
 Gate.clear_chevrons = clear_chevrons
 Gate.callout = callout

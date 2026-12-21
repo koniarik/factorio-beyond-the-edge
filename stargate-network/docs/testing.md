@@ -201,6 +201,18 @@ The runner then runs `stargate-network/tests/mods/bte-stargate-network-lightning
 
 Its markers are `STARGATE_LIGHTNING_TEST_PASS` and `STARGATE_LIGHTNING_TEST_FAIL`.
 
+## Dialing console test
+
+`tests/mods/bte-stargate-network-console-test` runs on Aquilo, where a dialing console freezes unless its own heat store is warm. It checks:
+
+- that a heated gate beside a frozen console gets none of its benefits: an older gate stays the planet's primary gate, a dial to a planet with no gate is not refused at once but fails at chevron seven, a dial runs at the dialing computer's speed, and the console stays dark;
+- that the console, thawed while the connection is open, lights its lamp, seven lenses, six address keys, and centre lens (15 lights), and glows at 500 °C;
+- that, frozen again mid-connection, it goes dark within a second and its glow goes;
+- that a gate removed while its console is lit leaves no light on the console (this failed, with 15 lights left, before `remove_companions` cleared them);
+- that the console's heat store goes with it.
+
+Its markers are `STARGATE_CONSOLE_TEST_PASS` and `STARGATE_CONSOLE_TEST_FAIL`.
+
 ## Address test
 
 The runner runs `stargate-network/tests/mods/bte-stargate-network-address-test` with the three test planets, for 600 ticks. It checks:

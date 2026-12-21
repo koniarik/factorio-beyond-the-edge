@@ -649,6 +649,23 @@ def check_dhd(t):
                 "__bte-stargate-network__/graphics/entity/dhd/dhd-frozen.png")
         t.check("the frost covers the drum exactly", [frozen.get(k) for k in ("width", "height", "shift", "scale")],
                 [layers[0].get(k) for k in ("width", "height", "shift", "scale")] if layers else None)
+        # The lights scripts/console_lights.lua draws: a glow sprite a key and a rim lens, the centre
+        # lens, and the lamps, each from its own sheet.
+        names = [f"key-{n}" for n in range(1, 33)] + [f"chevron-{k}" for k in range(1, 8)] + ["glow-dome", "glow-lights"]
+        sprites = [t.prototype("sprite", "bte-sgn-dhd-" + name) for name in names]
+        store = t.prototype("reactor", "bte-sgn-dhd-heat-store")
+        if store:
+            buffer = store.get("heat_buffer", {})
+            t.check("the dialing console's heat store: a port in each side, 16 MJ a degree, up to 1,000 °C",
+                    [sorted(c.get("direction") for c in buffer.get("connections", [])), buffer.get("specific_heat"),
+                     buffer.get("max_temperature")], [[0, 4, 8, 12], "16MJ", 1000])
+            t.check("it keeps the console heated from inside its footprint", store.get("heating_radius"), 1)
+        t.check("the hot console's glow sprites",
+                [bool(t.prototype("sprite", "bte-sgn-dhd-" + name)) for name in ("heat", "heat-glyphs")], [True, True])
+        t.check("the dialing console has a glow sprite for each light",
+                [bool(sprite) and sprite.get("filename") == f"__bte-stargate-network__/graphics/entity/dhd/dhd-{name}.png"
+                 and sprite.get("draw_as_glow") and sprite.get("blend_mode") for sprite, name in zip(sprites, names)],
+                ["additive"] * len(names))
 
 
 def check_technology(t):

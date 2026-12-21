@@ -10,10 +10,13 @@
 local Gate = require("scripts.gate")
 local Addresses = require("scripts.addresses")
 local Gui = require("scripts.gui")
+local ConsoleLights = require("scripts.console_lights")
 
 local Dhd = {}
 
 local NAME = "bte-sgn-dhd"
+-- Its heat store (prototypes/dhd.lua): a hidden reactor over its footprint, entry.heat_store.
+local HEAT_STORE = "bte-sgn-dhd-heat-store"
 Dhd.NAME = NAME
 -- How far a DHD may stand from the gate's footprint, in tiles, to link to it.
 local LINK_RANGE = 6
@@ -103,6 +106,29 @@ local function relink_near(record)
   end
 end
 
+-- Places the console's heat store if it has none: on build, and for consoles from older saves.
+local function heat_store(entry)
+  local store = entry.heat_store
+  if store and store.valid then
+    return store
+  end
+  local entity = entry.entity
+  store = entity.surface.create_entity({name = HEAT_STORE, position = entity.position, force = entity.force,
+    create_build_effect_smoke = false})
+  if store then
+    store.destructible = false
+  end
+  entry.heat_store = store
+  return store
+end
+
+local function drop_heat_store(entry)
+  if entry.heat_store and entry.heat_store.valid then
+    entry.heat_store.destroy()
+  end
+  entry.heat_store = nil
+end
+
 function Dhd.register(entity)
   if not (entity and entity.valid) then
     return
@@ -112,6 +138,7 @@ function Dhd.register(entity)
   entity.disabled_by_script = true
   local entry = storage.dhds[entity.unit_number] or {entity = entity}
   storage.dhds[entity.unit_number] = entry
+  heat_store(entry)
   if not (entry.gate and Gate.get(entry.gate)) then
     link(entry)
   end
@@ -123,6 +150,7 @@ function Dhd.removed(entity)
     return
   end
   storage.dhds[entity.unit_number] = nil
+  drop_heat_store(entry)
   local record = entry.gate and Gate.get(entry.gate)
   if record and record.dhd == entity.unit_number then
     record.dhd = nil
@@ -153,6 +181,7 @@ function Dhd.rebuild()
   Dhd.init_storage()
   for id, entry in pairs(storage.dhds) do
     if not entry.entity.valid then
+      drop_heat_store(entry)
       storage.dhds[id] = nil
     end
   end
@@ -547,6 +576,7 @@ end
 function Dhd.update()
   for id, entry in pairs(storage.dhds or {}) do
     if not entry.entity.valid then
+      drop_heat_store(entry)
       storage.dhds[id] = nil
     else
       if not (entry.gate and Gate.get(entry.gate)) then
@@ -554,6 +584,7 @@ function Dhd.update()
         link(entry)
       end
       show_status(entry)
+      ConsoleLights.glow(entry, heat_store(entry))
     end
   end
   -- Indices first: a refresh that rebuilds a window closes and reopens it, which edits dhd_open.
