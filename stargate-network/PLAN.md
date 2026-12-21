@@ -370,7 +370,7 @@ A portable power source, as SG teams bring a naquadah generator to a gate. It is
   - **Short of power (agreed):** whenever the grid and cells fall short, during the dial, the kawoosh, or the upkeep, the dial fails and the gate shuts down.
   - **Defined from the rules:** the opening comes from the dial time, the kawoosh's length, and 480 MW; the upkeep from the opening and the connection limit. Each figure follows any change to those.
   - **The DHD (agreed):** it lets a gate charge up ahead, and it dials faster. Its total is lower, which is accepted: its 0.75 s chevrons cost 1.44 GJ before the 0.72 GJ kawoosh, about 2.16 GJ. Its store is part of the DHD's role, the next big topic.
-  - **Open:** whether a burning cell must also deliver the 480 MW peak, or only its energy.
+  - **A cell delivers as fast as the gate draws (agreed on 2026-12-21):** one cell alone pays a whole dial at its 480 MW peak, with no grid at all, as the shows' off-world gates do. The cells' value is that they deliver power fast: they remove the need for a 480 MW grid.
 - **The energy figures:** all figures are stated for the baseline: a gate without a DHD, dialing with its dialing computer. A cell holds the baseline opening, about 5.52 GJ (it was 8 GJ under the old store).
 
 | Recipe | Made in | Ingredients (first guess) |
@@ -388,7 +388,7 @@ A portable power source, as SG teams bring a naquadah generator to a gate. It is
 
 **Decisions this needs**
 
-1. **Power (decided on 2026-12-21):** the power model above. The old store (10 GJ, a 1 GW upkeep, and a 0.5% leak) is removed from the baseline gate. When built, this replaces the shipped figures described under Dialing and Wormhole Rules above. Still open: whether a cell must deliver the 480 MW peak. The DHD's store is part of the DHD's role.
+1. **Power (decided on 2026-12-21):** the power model above. The old store (10 GJ, a 1 GW upkeep, and a 0.5% leak) is removed from the baseline gate. When built, this replaces the shipped figures described under Dialing and Wormhole Rules above. The DHD's store is part of the DHD's role.
 2. **The yardstick ship (decided, unit to confirm):** 4 asteroid collectors at 100 km/s (see the feedback below).
 3. **Planets (decided):** the Dial Home Device on Fulgora, Stargate Rail Transit on Vulcanus, and the Gate Power Cell on Gleba, each needing a visit rather than a science pack (2026-12-21).
 4. **Withdrawn:** Stargate Rail Transit no longer requires the Dial Home Device. Its planet is part of decision 3.
