@@ -274,7 +274,7 @@ What the shows say about naquadah, and what the mod takes from each fact (SG-1 L
 | Resonance scans measured an ore deposit of it. Hand-held scanners and ships in orbit detect it too. | Crude gate metal is purified in a centrifuge, by resonance separation. |
 | It greatly magnifies explosive energy, and a device set off near naquadah in the soil once started a chain reaction. | Resonance separation is where its energy shows: it throws off unstable gate metal. |
 | Naquadria is a heavier, unstable form made from raw naquadah by a chain reaction. It decays back over thousands of years, gives far more energy, and grows less stable the more energy is drawn from it. | That is unstable gate metal. It spoils back into crude gate metal, as Space Age's spoilable items do. |
-| The DHD has an internal naquadah power source ("The Torment of Tantalus", season 1, episode 11; [StargateWiki, DHD](https://stargate-sg1-solutions.com/wiki/Dial_Home_Device_(DHD))). | A use for unstable gate metal: the DHD's crystals (below), and possibly part of the gate's power (decision 1). |
+| The DHD has an internal naquadah power source ("The Torment of Tantalus", season 1, episode 11; [StargateWiki, DHD](https://stargate-sg1-solutions.com/wiki/Dial_Home_Device_(DHD))). | A use for unstable gate metal: the DHD's crystals and the gate power cell (below). |
 
 Where the chunks are:
 
@@ -288,8 +288,8 @@ The process, in three steps:
 2. **Smelting (any furnace):** 5 ore give 1 crude gate metal. Stone, steel, and electric furnaces all work, on the platform or on the ground.
 3. **Resonance separation (centrifuge):** 10 crude gate metal give 8 gate metal plates and, with a 20% chance, 1 unstable gate metal. The centrifuge is Nauvis's own machine, unlocked by Uranium Processing.
 
-- **Unstable gate metal:** it spoils back into 1 crude gate metal in 30 minutes, as naquadria decays. The shows take thousands of years; 30 minutes is the mod's choice. It is used fresh: the Control Crystal needs it, so a DHD is made close to where its unstable gate metal is separated, or shipped quickly.
-- **How much:** a DHD's 8 Control Crystals need 8 unstable gate metal. At a 20% chance per 10 crude gate metal, that is 400 crude gate metal (2,000 ore, about 280 chunks collected), nearly as much as a gate. One gate's 447 crude gate metal yields about 9 on average, so often not enough for a DHD's 8, and only if used within 30 minutes. Whether that is intended is part of decision 9; the chance or the crystal's need can change.
+- **Unstable gate metal:** it spoils back into 1 crude gate metal in 30 minutes, as naquadria decays. The shows take thousands of years; 30 minutes is the mod's choice. It is used fresh: the unstable gate metal pellet is made from it, close to where it is separated, or it is shipped quickly.
+- **How much:** the Control Crystal and the gate power cell take unstable gate metal through a small intermediate item, the unstable gate metal pellet (a placeholder name; see the gate power cell, below), so a DHD needs less than one unstable gate metal. The 20% chance and the ratio are tuned together (decision 9). Without the intermediate, a DHD's 8 Control Crystals would need 8 unstable gate metal, about as much separating as a whole gate.
 - **Optional hazard:** a building holding unstable gate metal explodes when it is destroyed, as naquadah magnifies blasts. Kept out of the draft unless wanted.
 - **Later, if wanted:** an enrichment loop for more unstable gate metal, as Kovarex enrichment is for uranium.
 
@@ -329,7 +329,7 @@ Option A, as a sketch:
 
 **Technologies (fourth draft, 2026-12-21)**
 
-Asked on 2026-12-21: an iris only on Aquilo comes too late, when the game is nearly over. So the iris becomes the technology that needs all three inner planets. The DHD and Stargate Rail Transit each need only one of them, and a third technology takes the remaining planet. Then: belts through the gate are too basic to wait for Gleba, so Belts Through the Gate and Stargate Radio become standalone technologies right after Experimental Gates. The Gleba slot is open. Aquilo adds no technology; the gate already needs heat there.
+Asked on 2026-12-21: an iris only on Aquilo comes too late, when the game is nearly over. So the iris becomes the technology that needs all three inner planets. The DHD and Stargate Rail Transit each need only one of them, and a third technology takes the remaining planet. Then: belts through the gate are too basic to wait for Gleba, so Belts Through the Gate and Stargate Radio become standalone technologies right after Experimental Gates. The Gleba slot is the gate power cell (below). Aquilo adds no technology; the gate already needs heat there.
 
 | Technology | Planet | Requires | Science packs | Unlocks |
 | --- | --- | --- | --- | --- |
@@ -339,21 +339,33 @@ Asked on 2026-12-21: an iris only on Aquilo comes too late, when the game is nea
 | **Stargate Radio** (new) | Nauvis | Experimental Gates | As Experimental Gates | The radio: signals through the gate, on its Transmit and Receive posts |
 | **Dial Home Device** | Fulgora | Experimental Gates and Electromagnetic Science Pack | As Experimental Gates, with Electromagnetic | The Control Crystal and the DHD |
 | **Stargate Rail Transit** | Vulcanus | Experimental Gates and Metallurgic Science Pack | As Experimental Gates, with Metallurgic | Train station mode |
-| **Open** | Gleba | Experimental Gates and Agricultural Science Pack | As Experimental Gates, with Agricultural | To be chosen (below) |
-| **Stargate Iris** | All three | Dial Home Device, Stargate Rail Transit, the Gleba technology, and Carbon Fiber | As Experimental Gates, with Metallurgic, Electromagnetic, and Agricultural | Building the iris at a gate |
+| **Gate Power Cell** (new) | Gleba | Experimental Gates and Agricultural Science Pack | As Experimental Gates, with Agricultural | The gate power cell |
+| **Stargate Iris** | All three | Dial Home Device, Stargate Rail Transit, Gate Power Cell, and Carbon Fiber | As Experimental Gates, with Metallurgic, Electromagnetic, and Agricultural | Building the iris at a gate |
 
 Why each planet (a suggestion; decision 3 is the pick):
 
 - **Fulgora, the DHD:** the DHD's glyphs are the Fulgoran script, found in Fulgora's ruins. Its Control Crystals are made in the electromagnetic plant, Fulgora's own machine.
 - **Vulcanus, Stargate Rail Transit:** only Vulcanus's science pack is needed; heavy rail traffic suits the planet of foundries.
-- **Gleba, open:** candidates from the shows and from this plan.
+- **Gleba, the gate power cell:** picked on 2026-12-21 from these candidates.
   - **Manual dialing:** turning the ring by hand with outside power, as SG-1 does without a DHD. PLAN.md has it as "no manual dialing for now".
-  - **A power source from unstable gate metal:** the shows' DHD has its own naquadah power source, and SG teams carry naquadah generators. A generator that burns unstable gate metal would answer part of decision 1.
+  - **A power source from unstable gate metal (the user's pick, 2026-12-21):** the shows' DHD has its own naquadah power source, and SG teams carry naquadah generators. It becomes the gate power cell, below.
   - **A longer dial:** an eighth chevron for a distant target at much more power. Space Age has one solar system, so it would need a target beyond the four planets, such as the Solar System Edge or a space platform (postponed).
+
+**The gate power cell (direction agreed on 2026-12-21)**
+
+A portable power source, as SG teams bring a naquadah generator to a gate. It is meant to let a gate dial and hold a connection with no electric grid, as off-world gates with a DHD do in the shows. Whether cells alone cover the upkeep is part of the energy figures.
+
+- **Made from little metal:** a small intermediate item, the unstable gate metal pellet (a placeholder name). One unstable gate metal makes many of them, for example 100, a ratio to tune. The user's example said "out of 1 metal plate", read here as 1 unstable gate metal (to confirm). The cell and the Control Crystal each take a few, so the metal is needed but in small amounts.
+- **Unlocks:** the unstable gate metal pellet comes with Gate Metal Processing (suggested), so the DHD on Fulgora does not wait for Gleba. The cell's recipe, its machine, and its Gleba ingredient are open.
+- **It spoils.** Its spoil time, whether the unstable gate metal pellet spoils too, and what a spent or spoiled cell leaves are open.
+- **Up to 3 cells in a gate,** so players can automate feeding it.
+- **One cell pays the opening.** The other cells pay the upkeep while the connection is open.
+- **Cells first:** a cell burning in the gate comes before the grid. The gate draws from the grid only what its cells do not cover.
+- **The energy figures are separate:** a cell's energy, the opening's cost, and the upkeep are settled together with decision 1.
 
 | Recipe | Made in | Ingredients (first guess) |
 | --- | --- | --- |
-| Control Crystal | Electromagnetic plant | 5 gate metal plates, 1 unstable gate metal, 5 holmium plates, and 5 processing units |
+| Control Crystal | Electromagnetic plant | 5 gate metal plates, a few unstable gate metal pellets, 5 holmium plates, and 5 processing units |
 | DHD | Assembling machine | 8 Control Crystals, 20 gate metal plates, 10 supercapacitors, and 50 refined concrete |
 | Iris (at the gate's fitting site, 60 s) | | 100 gate metal plates, 50 tungsten plates, 50 holmium plates, 50 carbon fiber, and 10 processing units |
 
@@ -365,20 +377,20 @@ Why each planet (a suggestion; decision 3 is the pick):
 
 **Decisions this needs**
 
-1. **Power for an early gate:** the gate draws 1 GW while open and stores 10 GJ (`docs/power.md`). A base that has just reached space rarely has 1 GW. Options:
+1. **Power for an early gate, and the energy figures:** to be worked out separately (2026-12-21), with the gate power cell's energy. The gate draws 1 GW while open and stores 10 GJ (`docs/power.md`). A base that has just reached space rarely has 1 GW. Options:
    - keep it, so the first gates open only for short connections;
    - lower the upkeep for gates without a DHD;
    - scale the upkeep with distance;
    - the user's idea: opening costs far more than keeping the gate open, and the store also holds some minutes of upkeep, so a player charges for a long time to get a short connection;
-   - the DHD supplies part of the power from unstable gate metal, as the shows' DHD has its own power source.
+   - replaced on 2026-12-21 by the gate power cell, which goes in the gate, not the DHD.
 2. **The yardstick ship (decided, unit to confirm):** 4 asteroid collectors at 100 km/s (see the feedback below).
-3. **Planets:** which single-planet technology goes with which planet, and what takes the Gleba slot.
+3. **Planets:** which single-planet technology goes with which planet. The Gleba slot is the gate power cell (the user's pick, 2026-12-21).
 4. **Withdrawn:** Stargate Rail Transit no longer requires the Dial Home Device. Its planet is part of decision 3.
 5. **Delivery (decided):** assembly waits at each stage for that stage's parts.
 6. **Parts:** option A, B, or C above. The first draft's eight big parts are withdrawn.
 7. **Art (decided):** the component icons rendered from the gate's own model pieces, and new icons for the gate metal chunk, gate metal ore, crude gate metal, unstable gate metal, and gate metal plates.
 8. **The gate metal's name:** one of the candidates above, or another.
-9. **The unstable gate metal:** whether it is wanted, its spoil time, the 20% chance and the Control Crystal's need, and the optional hazard.
+9. **The unstable gate metal:** its spoil time, the 20% chance, how many unstable gate metal pellets one makes, how many the Control Crystal and the gate power cell take, and the optional hazard.
 10. **The site's picture:** the kit carries the site's parts, or a bare site picture is drawn.
 
 **Feedback on the draft (2026-12-21)**
