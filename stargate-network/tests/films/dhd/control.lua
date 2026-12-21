@@ -1,5 +1,5 @@
--- A dial from a DHD beside the Nauvis gate: Vulcanus's address entered and the dome pressed. With a
--- DHD the gate dials in 5.25 s instead of 17.5 s.
+-- A dial from a dialing console (prototype bte-sgn-dhd) beside the Nauvis gate: Vulcanus's address entered and the dome pressed. With a
+-- dialing console the gate dials in 5.25 s instead of 17.5 s.
 local S = require("base")
 local FROM, TO, STEP = -30, 7 * 45 + 160, 3
 script.on_event(defines.events.on_tick, function()
