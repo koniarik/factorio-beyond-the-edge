@@ -8,6 +8,21 @@ The mod started as a copy of `bte-stargate` 0.1.2 ([`../stargate/`](../stargate/
 
 - **A performance audit (asked on 2026-12-21, held until just before v1):** the user worries that the mod could slow the game. An Opus subagent at high effort audits everything that runs every tick or every update: the ring turning while a gate dials, the chevron and console lights, `Dhd.update`, the heat glows, and the kawoosh's area scans. It profiles a large save with many gates rather than judging by reading the code alone, and its fixes come with the save's numbers before and after.
 
+- **Cleanup, a leftover from Stargate's two-way gates (found on 2026-12-21):** scripts/transfer.lua holds an arriving Spidertron for 60 ticks from re-entering the gate it came out of (`ARRIVED_TICKS`, `Transfer.can_enter`). Travel is one way, so that gate is a receiving gate and never sends; the hold matters only if the same gate dials out within that second. What protects an arriving traveller is the receiving gate sparing one that has just come out of it (`destroy_entering`). Remove the hold, and reword docs/testing.md's Spidertron bullet to the one-way rule.
+
+- **Remove IDC (decided on 2026-12-21):** take the IDC signal, its circuit input and output, its remote and tests, and its manual text out of the mod. Done after the velarium build, which edits some of the same files.
+
+## v2 Candidates
+
+Collected on 2026-12-21; each is described where it was decided.
+
+- **Gates that already stand on planets,** so a ship need not fly there first (Gates on Space Platforms).
+- **IDC** (Iris and IDC).
+- **Gate-styled station signals** (Postponed to v2: Gate-Styled Station Signals).
+- **An iris that opens early,** before the kawoosh is over (the iris decisions).
+- **Unstable velarium's hazard:** a building holding it exploding when destroyed (Velarium).
+- **A faster or shorter kawoosh with quality** (decision 11).
+
 ## Agreed Design
 
 Agreed on 2026-12-19. Implementation is in progress: a section marked **Shipped** is in the mod, and the rest is not yet. The design follows the rules of the Stargate shows: addresses, dialing, a DHD, chevrons, the kawoosh, one-way travel, and the 38-minute limit.
@@ -154,7 +169,8 @@ Agreed on 2026-12-19 and 2026-12-20. **Shipped** in 0.1.0 ([README](README.md#be
 - **Uses:**
   - Closed during a dial, it holds the gate's own kawoosh behind it for its 1.5 s, and cannot open before that is over (agreed on 2026-12-20). It blocks the kawoosh, sparing trains, rails, belts, and buildings in front of the gate. Trains can then wait right at the entry signal. Circuits can close it for the dial and open it once the kawoosh is over.
   - Closed at the receiving gate, it destroys whatever arrives.
-- **IDC:** the dialing gate's circuit input can send an IDC value across the connection. The receiving gate outputs the IDC it receives, and the receiving side's own circuits decide whether to open.
+- **The dialing planet, on the receiving gate's output (agreed on 2026-12-21):** every receiving gate, on the ground and on a ship, outputs which planet is dialing in, as its address glyphs, so circuits can open the iris only for trusted planets. It keeps the iris automatable without IDC's codes.
+- **IDC: dropped from v1 (the user, 2026-12-21), a v2 candidate.** It shipped in 0.1.0: the dialing gate's circuit input sent an IDC value across the connection, and the receiving gate output it for its own circuits to decide whether to open. It comes out of the mod, the manual, and the tests (see Before the First Release).
 
 ### Technologies and Recipes
 
@@ -193,9 +209,9 @@ The gate's quirks must be manageable by circuits, so a player can run it unatten
 
 Decided on 2026-12-20: in the first release the station's entry and exit signals at the gate's front edge stay vanilla rail signals, read like any other on the network. In v2 they get the gate's own look, still showing their state: for example steel posts with cyan, yellow, and red lamps beside the gate's track.
 
-### Postponed: Gates on Space Platforms
+### Gates on Space Platforms (wanted in v1, the user, 2026-12-21; design open)
 
-Not in the first release. Space Age forbids vehicles and rolling stock on space platforms, so a platform gate would carry only characters. The rules found so far:
+Wanted in the first release (the user, 2026-12-21; it was postponed before). Space Age forbids vehicles and rolling stock on space platforms, so a platform gate would carry only characters. The rules found so far:
 
 - While the platform is parked over a planet, its gate takes that planet's address and outranks the planet's ground gates, as Apophis's ship did in "Within the Serpent's Grasp". While the platform travels, its gate has no address.
 - A connection that is already open is unaffected when a platform arrives. When the platform leaves orbit, any connection through its gate closes.
@@ -214,13 +230,34 @@ Not in the first release. Space Age forbids vehicles and rolling stock on space 
     - *Platform states:* travelling, the gate has no address and cannot dial or be dialed. Arriving, it becomes the planet's primary gate (polled through `space_location`, since scripts can move platforms without an event). Leaving orbit closes connections under the cut rules. A deleted platform removes its gate with no blast. The hub's death ends connections; no gate blast ever damages the hub. The building has plain health against asteroids.
     - *Blasts:* centred about 3 tiles in front of the door, sparing the hub and the gate; destroyed buildings leave ghosts, which the platform rebuilds from the hub. The 38-minute overload is the planet's blast, and does not spare the hub.
     - *Engine limits:* vehicles, rolling stock, and rails cannot exist on platforms (gravity 1); players on a platform are seated in the hub; only inserters reach a hub natively; there are no robots on platforms.
+  - **Decided on 2026-12-21 (the user):**
+    - **A gate room, inside a building:** a gate open on the deck would put an arriving traveller in vacuum, so the gate stands in a pressurised gate room, as the shows' ship gates do (Apophis's ship in "Within the Serpent's Grasp", SG-1; Destiny's gate room, SGU). An arriving player steps from the room into the ship's interior, the hub, where every player on a platform sits (`LuaPlayer.enter_space_platform`).
+    - **Standalone or joined:** the room has storage of its own, and a hidden cargo bay of its size inside it. Standing alone, arrivals go into its own storage and its sending slots take from it. Built against the hub or a joined cargo bay, the hidden bay joins the hub and adds the room's storage to the hub's; arrivals go into the hub and the sending slots take from it. Joining moves the room's contents into the hub, where they always fit, since the bay adds exactly the room's slots. A headless probe (docs/dev/factorio-runtime.md) confirmed that a modded 8×8 cargo bay joins a hub and adds its storage, and that a bay reports its hub as `cargo_bay_connection_owner`.
+    - **Cut off, as vanilla:** the room's storage leaves the hub, as any cargo bay's does. If the hub is too full, the overflow spills onto the deck, as the probe found the engine does when a cargo bay is removed from a full hub. The room then stands alone with its own storage empty.
+    - **Sending:** whatever is in the room's storage (or the hub's, joined) goes out through a belt slot set to send, each slot with an item filter; an unfiltered slot sends nothing, so the hub is not drained.
+    - **The kawoosh stays inside the room and harms nothing (the user, 2026-12-21).** The room must be big enough for it, respecting the ground gate's dimensions: the gate's 14-tile width and the kawoosh's 12 tiles in front of the ring, about 14 by 26 tiles, and expensive. So a ship gate needs no iris to be dialed safely.
   - **Open decisions:**
-    - The kawoosh without an iris: it bursts out of the door and destroys a fixed zone in front of it, ghosts rebuilt by the platform (recommended, so a ship gate works before the iris), or the building destroys itself at the first lock.
-    - A **Standby** switch, so a player's own ship parked over Nauvis does not take every incoming Nauvis dial.
-    - Balance: six turbo slots into a hub bypass rockets (360 items a second); accept it, or cap ship slots.
+    - **The dialing console, fitted into the room (the user, 2026-12-21):** a dialing console item delivered into the room becomes part of it, and its quality sets the cut and the speed as on the ground. It must make a visible change to the room; how is settled with the room's art. Both ways are possible, and the mod already uses each: another picture of the room by `graphics_variation` (as the gate's build stages), or sprites drawn over it by script (as the console's lights).
+    - **Standby (decided on 2026-12-21):** a ship gate parked over a planet takes that planet's incoming dials, outranking its ground gates, so the player's own ship catches their own traffic: part of the challenge (the user). A Standby switch, in the gate window and as a circuit signal, lets a ship gate refuse incoming dials, which then go to the planet's ground gates as if the ship were not there; it can still dial out. It needs both a dialing console fitted into the room and a technology discovered on Aquilo (name and cost to settle). Without them, a parked ship gate is always active. **Standby is for every gate, not only ships (the user, 2026-12-21):** the Aquilo technology is a generic one, and a ground gate on standby is skipped when its planet's primary gate is chosen. A ground gate needs a linked dialing console for it, as a ship gate needs one fitted (the user, 2026-12-21).
+    - **Two belt slots on a ship gate (decided on 2026-12-21):** against the ground gate's six, so a ship gate carries at most 120 items a second at turbo speed. Six turbo slots into a hub (360 items a second) would bypass rockets altogether; with two, the gate is a strong link to orbit and rockets keep their role for bulk.
+    - **Which gate takes a planet's dials (agreed on 2026-12-21):** gates on standby are skipped; active ship gates parked over the planet outrank every ground gate; among active ship gates, one with a dialing console fitted comes first, then the oldest; with no active ship gate, the planet's own primary gate takes the dial by the ground rules (a gate with a linked console first, then the oldest).
+    - **The iris, fitted into the room (agreed on 2026-12-21):** the ground gate's iris (10 iris blades, 3 velarium crystals, and 10 processing units), delivered into the room, with a visible change to the room. Opened or shut from the gate window or by the Iris signal; shut, it destroys whatever arrives before it reaches the hub. Its main use is keeping the ship from blowing up: vehicles and trains exploding on arrival, biters and pentapods breaking out onto the deck, and stray traffic from the planet's incoming dials. Biters on the deck stay in, to play with later (the user: it would be fun if Factorio simulated space inside buildings). Other forces' players boarding is set aside, as an aspect Factorio does not develop well (refused at the origin, as the draft recommended).
     - Riders of an arriving car or tank: die (recommended) or are thrown into the hub. Biters arriving: break out onto the deck (recommended) or are destroyed. Other forces' players: refused at the origin (recommended first), or a boarding party on the deck.
     - Whether a stray belt item destroys an unconnected building, or its slots just stay unlinked (recommended).
-    - Ship precedence over ground gates and among ships, a DHD linked to a ship gate, a Storage connected signal, the technology (a Shipboard Stargate after Experimental Gates is suggested), how it is built (a kit and site fed from the hub, mirroring the ground gate), and power: 8 GJ and 1 GW are more than an early platform holds.
+    - **Power: the ground rules (decided on 2026-12-21):** a ship gate dials at the same 480 MW peak and upkeep, with power cells and a fitted console's cut as its means; no ship discount.
+    - **The ship gate as a player's second gate (the user's idea, 2026-12-21, observations agreed as notes):** a receiving gate needs no power, so a ship parked over a new planet can take Nauvis's dial with no power aboard. Nauvis pays the connection, sends belts into the hub (two slots, 120 items a second, up to 38 minutes) and players into the hub, and the ship sends it all down by cargo pod, which costs nothing from orbit. What limits it: the ship cannot easily dial out (480 MW, so power cells from Gleba); the room's size and cost (about 14 by 26 tiles of platform); the ship must fly there first; and it removes most rocket launches from Nauvis for a new planet, the balance to watch in play. The harmless kawoosh in space is a plus. If it should be the natural second gate, its technology comes early, after Experimental Gates; only Standby needs Aquilo.
+    - **More decisions (the user, 2026-12-21):**
+      - **The ship cannot easily dial out, and that stays:** a ship gate is most useful on the road to the Shattered Planet.
+      - **Price:** the gate's own price stays the same, and the room adds the price of cargo bays covering the same area. A vanilla cargo bay is 4 by 4 tiles for 20 steel plates, 20 low density structures, and 5 processing units. So a room of 16 by 28 tiles (448 tiles, 28 bays) adds 560 steel plates, 560 low density structures, and 140 processing units; one of 14 by 26 (364 tiles, about 23 bays) adds about 460, 460, and 115. The room's size is settled with its art.
+      - **The ship flies there first, as it should.** Gates that already stand on planets are a v2 idea.
+      - **No technology of its own:** the ship gate comes with Experimental Gates. A later placement would be a mistake.
+      - **Rocket launches:** a ship gate removing most launches from Nauvis for a new planet is accepted, to watch in play.
+    - **The room's art (2026-12-21):** four quick sketches (`markup/gate-room-proposals.png`, the Fable review) did not resemble Space Age's platform art, the hub and the cargo bay above all. The open well (A) and the sunken well (B) are dropped; the pressure vessel (C) and the canopy (D) are to be improved, closer to the hub's and cargo bay's look.
+    - **The room's pictures (the user, 2026-12-21):** only two, a room whose gate is still to be built (through every assembly stage) and a room with its finished gate. The stages of the gate's assembly are not shown inside the room.
+    - **How it is built (agreed on 2026-12-21):** the room is placed like any platform building, a gate room item built from its ghost by the platform out of the hub, at its cargo-bay price. The gate then assembles inside the room, stage by stage as on the ground, from the same construction kit and components. Joined to the hub, each stage takes its components straight from the hub's storage; standing alone, they are fed into the room's own storage by inserters or belts. The dialing console and the iris are fitted the same way.
+    - **What arrives (agreed on 2026-12-21):** a car, a tank, a Spidertron, or a train explodes inside the room, its riders with it, and the room contains the blast. But the blasts add up: a locomotive with two carriages, three pieces of rolling stock, damages the room enough to destroy it as a building (the user). Biters and pentapods break out of the room onto the deck. With the room's storage full, the far gate's sending belt stops, as a ground gate's belts back up when the far side is blocked; nothing is destroyed.
+    - **A destroyed room takes its gate with it (the user, 2026-12-21):** the room and its gate are one building, so a room destroyed by arrivals leaves the gate's wreck, and the gate must be built again. It is what makes an iris worth having on a ship.
+    - **A Storage joined signal (agreed on 2026-12-21):** the ship gate's circuit output reads 1 while the room is joined to the hub's storage and 0 while it stands alone, so circuits can tell where arrivals go.
 
 ### Aquilo and Belts (agreed on 2026-12-20; heat ports and store built in 0.1.0)
 
@@ -279,14 +316,20 @@ Where the chunks are:
 
 - **A fourth chunk kind:** the **velarium chunk** joins the metallic, carbonic, and oxide chunks. There are no larger velarium asteroids, so turrets and damage stay as they are. Space Age adds promethium the same way, as a fourth kind in its spawn tables (`asteroid-spawn-definitions.lua`, the fourth ratio entry).
 - **Routes:** the three routes from Nauvis, to Vulcanus, Gleba, and Fulgora, along their whole length, at a small share of each route's chunks.
-- **Tuning:** a game probe sets the share. The yardstick ship (decision 2) flies round trips between Nauvis and each inner planet, and the share is set so that 10 round trips bring home one gate's velarium.
+- **Tuning (decided on 2026-12-21):** the velarium chunk spawns on top of the vanilla chunks, at 0.11 times all of a route's vanilla chunks' chance at each spawn point, so about 10% of the route's chunks. A game probe with the yardstick ship (decision 2) found 0.38 needed for 10 round trips a gate at 4 ore a chunk and 5 ore a crude, which the user found too much (28%). At 0.11, with 9 ore a chunk and 4 ore a crude, a gate takes about 12 round trips, which the user accepted. The probe confirmed it at 0.11: 161 chunks in 10 round trips on average (153, 169, and 160 by route), so about 186 chunks and 11.5 round trips a gate.
 
 The process (agreed on 2026-12-21):
 
-1. **Crushing (asteroid crusher, on the space platform):** 1 chunk gives 4 velarium ore in 2 s. The chunk comes back 30% of the time, as in Space Age's basic crushing recipes.
-2. **Smelting (any furnace):** 5 ore give 1 crude velarium. Stone, steel, and electric furnaces all work, on the platform or on the ground.
-3. **Resonance separation (centrifuge):** 10 crude velarium give 8 stable velarium and, with a 20% chance, 1 unstable velarium. It separates the two forms, as uranium processing separates uranium-235 from uranium-238. The centrifuge is Nauvis's own machine, unlocked by Uranium Processing.
-4. **Smelting again (any furnace):** 1 stable velarium gives 1 velarium plate (a first guess). Plates no longer come straight out of a centrifuge.
+1. **Crushing (asteroid crusher, on the space platform):** 1 chunk gives 9 velarium ore in 2 s (raised from 4 on 2026-12-21, with the chunk at about 10% of a route's chunks). The chunk comes back 30% of the time, as in Space Age's basic crushing recipes.
+2. **Smelting (any furnace):** 4 ore give 1 crude velarium in 12.8 s (from 5 ore on 2026-12-21; 3.2 s an ore, as iron). Stone, steel, and electric furnaces all work, on the platform or on the ground.
+3. **Resonance separation (centrifuge):** 10 crude velarium give 8 stable velarium and, with a 20% chance, 1 unstable velarium, in 12 s (approved by the user on 2026-12-21). It separates the two forms, as uranium processing separates uranium-235 from uranium-238. The centrifuge is Nauvis's own machine, unlocked by Uranium Processing.
+4. **Smelting again (any furnace):** 1 stable velarium gives 1 velarium plate in 3.2 s, as iron smelts (the time approved by the user on 2026-12-21; the 1 to 1 ratio is still a first guess, decision 9). Plates no longer come straight out of a centrifuge.
+
+Approved with the build (the user, 2026-12-21):
+
+- **Stack sizes and weights:** the velarium chunk 1 a stack and 100 kg, velarium ore 50 and 5 kg, crude velarium 50 and 10 kg, stable velarium 100 and 10 kg, unstable velarium 50 and 10 kg, the velarium plate 100 and 10 kg, the velarium crystal 50 and 5 kg, and the velarium pellet 100 and 1 kg.
+- **Liquid velarium in pipes:** colours A, a gold base (0.70, 0.50, 0.04), from the light oil it is quenched in, and a blue flow (0.15, 0.35, 1.00).
+- **As vanilla:** unstable velarium spoils more slowly at higher quality (2.5 times as long for legendary), as Space Age's spoilable items do, and productivity modules work in all seven recipes.
 
 - **Unstable velarium:** it spoils into 1 stable velarium in 30 minutes, as naquadria decays into naquadah. The shows take thousands of years; 30 minutes is the mod's choice. It is used fresh: it is quenched into liquid velarium (the pellet chain, below) close to where it is separated, or shipped quickly.
 - **How much:** the Control Crystal and the gate power cell take unstable velarium through a small intermediate item, the velarium pellet (see the gate power cell, below), so a dialing console needs less than one unstable velarium. The 20% chance and the ratio are tuned together (decision 9). Without the intermediate, a dialing console's 8 Control Crystals would need 8 unstable velarium, about as much separating as a whole gate.
@@ -324,8 +367,8 @@ Assembly waits at each stage for that stage's delivery (decided). Each stage tak
 - **The ring:** its castings, glyph tiles, and chevrons follow how far it stands in each picture (90°, 130°, 180°, 240°, 310°, and 360°), so the art already matches. The chevrons stand wherever the ring under them does: 2, 4, 4, 6, 8, then 9.
 - **An art change:** the two circuit units stand in the pictures from the construction site on. They are built in stage 5, so they come out of the pictures of the site and stages 1 to 4, which are rendered again. Stage 4's control modules go into the housings.
 - **Open:** each picture shows a stage built. Then the site's picture already shows its delivery before anything arrives. Either the kit carries the site's parts, or a bare site picture is drawn and the site's parts move to the first delivery (decision 10).
-- **Velarium per gate:** 36 × 8 + 9 × 4 + 33 × 1 + 60 × 2 = 477 plates (357 before the conductors). At 1 stable velarium a plate and 10 crude velarium to 8 stable velarium, that is 477 stable velarium, 60 separations of 10 crude (600 crude velarium), 3,000 ore, and 750 chunks crushed (4 ore each), or about 525 chunks collected (30% come back).
-- **Two gates, the least a network needs:** 954 plates, or 20 round trips by the yardstick (tuned at 10 a gate).
+- **Velarium per gate:** 36 × 8 + 9 × 4 + 33 × 1 + 60 × 2 = 477 plates (357 before the conductors). At 1 stable velarium a plate and 10 crude velarium to 8 stable velarium, that is 477 stable velarium, about 60 separations of 10 crude (596 crude velarium, and about 12 unstable velarium), 2,385 ore, and 265 crushings (9 ore each), or about 186 chunks collected (30% come back).
+- **Two gates, the least a network needs:** 954 plates, or about 24 round trips by the yardstick (about 12 a gate, accepted by the user on 2026-12-21).
 - **The construction kit:** it stays the item placed to make the site, under its published name. It carries the heat port boxes and the control cabinet, which stand from the site on. Its recipe becomes Nauvis items: 100 steel plates, 100 refined concrete, and 100 processing units (raised from 20 on 2026-12-21).
 
 **Technologies (fourth draft, agreed on 2026-12-21)**
@@ -365,11 +408,11 @@ A portable power source, as SG teams bring a naquadah generator to a gate. It is
 
 - **Made from little metal:** a small intermediate item, the velarium pellet. The pellet chain (agreed on 2026-12-21) is meant to be a nuisance to build, since the demand is small and occasional, but without byproducts to dispose of:
 
-  | Step | Machine | Recipe (first guess) |
-  | --- | --- | --- |
-  | 1. Quench | Chemical plant | 1 unstable velarium + 20 light oil give 10 liquid velarium. Quenching in oil, as metal is quenched. It must happen before the unstable velarium spoils. |
-  | 2. Crystallize | Chemical plant | 10 liquid velarium + 1 sulfur give 1 velarium crystal |
-  | 3. Encapsulate | Assembling machine | 1 velarium crystal + 2 plastic bars + 1 steel plate give 100 velarium pellets |
+  | Step | Machine | Time (approved by the user on 2026-12-21) | Recipe (amounts a first guess) |
+  | --- | --- | --- | --- |
+  | 1. Quench | Chemical plant | 2 s | 1 unstable velarium + 20 light oil give 10 liquid velarium. Quenching in oil, as metal is quenched. It must happen before the unstable velarium spoils. |
+  | 2. Crystallize | Chemical plant | 5 s | 10 liquid velarium + 1 sulfur give 1 velarium crystal |
+  | 3. Encapsulate | Assembling machine | 10 s | 1 velarium crystal + 2 plastic bars + 1 steel plate give 100 velarium pellets |
 
   - **Liquid velarium** is a fluid, and fluids never spoil, so quenching stops the clock. It recalls the shows' liquid naquadah, which powers staff weapons. It travels by pipe, or in vanilla barrels.
   - **The velarium crystal** also goes into the iris (3 a gate's iris), so the iris needs the chain at least to step 2.
@@ -419,15 +462,15 @@ A portable power source, as SG teams bring a naquadah generator to a gate. It is
 
 Every item, fluid, recipe with two products, and technology above needs its own icon. Each is drafted as a quick prototype first and judged on a belt in the game beside vanilla items, as the Control Crystal's was (an etched crystal blade, picked on 2026-12-21).
 
-- **Velarium chain (in progress):** chunk, ore, crude, stable, and unstable velarium, liquid velarium (a fluid), velarium crystal, velarium pellet, and velarium plate, plus resonance separation's recipe. Velarium stays metallic (the user, 2026-12-21): a dark metal with a faint cyan sheen, unstable velarium with an amber glow under its surface, and the crystal a metallic one. Ores and chunks get several pictures for the ground and belts, as vanilla ores do.
-  - **Drafts (2026-12-21):** all nine drafted (`tools/sprites/lib/sgn-velarium-icons.js`, `markup/velarium-icons-drafts.png`). Decided: the drafted ore stays, with its three variants. Liquid velarium carries the unstable icon's look, since it is made from unstable velarium, but is mostly the light oil it is quenched in (1 to 20): the oil's gold with dark blue flecks and amber streaks. In pipes the game draws a fluid from its two colours, not its icon: those are picked to match and shown in a real pipe in the game (wanted by the user, 2026-12-21). The plate is the base game's iron plate recoloured (dark shadows, cyan highlights; `markup/velarium-ore-recolour.png`), generated from the game's file at build time of the art. Factorio's terms allow it: "Any adaptations or works derived from the Factorio assets are permitted to be included and distributed as part of your mod" (Mod Portal section, read on 2026-12-21). Wube keeps its rights to them and may ask for their removal. The README's asset attribution must say so when it ships.
+- **Velarium chain (built on 2026-12-21):** chunk, ore, crude, stable, and unstable velarium, liquid velarium (a fluid), velarium crystal, velarium pellet, and velarium plate, plus resonance separation's recipe. Velarium stays metallic (the user, 2026-12-21): a dark metal with a faint cyan sheen, unstable velarium with an amber glow under its surface, and the crystal a metallic one. Ores and chunks get several pictures for the ground and belts, as vanilla ores do.
+  - **Drafts (2026-12-21):** all nine drafted (`tools/sprites/lib/sgn-velarium-icons.js`, `markup/velarium-icons-drafts.png`). Decided: the drafted ore stays, with its three variants. Liquid velarium carries the unstable icon's look, since it is made from unstable velarium, but is mostly the light oil it is quenched in (1 to 20): the oil's gold with dark blue flecks and amber streaks. In pipes the game draws a fluid from its two colours, not its icon: the user picked colours A in a real pipe in the game (2026-12-21; see Velarium, above). The plate is the base game's iron plate recoloured (dark shadows, cyan highlights; `markup/velarium-ore-recolour.png`), generated from the game's file at build time of the art. Factorio's terms allow it: "Any adaptations or works derived from the Factorio assets are permitted to be included and distributed as part of your mod" (Mod Portal section, read on 2026-12-21). Wube keeps its rights to them and may ask for their removal. The README's asset attribution must say so when it ships.
   - **The chunk keeps its tan stone (the user, 2026-12-21),** over a duller brown-grey tried to keep gold for unstable velarium's glow.
   - **Stable velarium and the pellets stay as drafted (the user, 2026-12-21).** The pellets are a scatter of small capsules, as Gleba's seeds are drawn (`markup/velarium-pellet-seeds.png`).
   - **Components, cell, and blade drafts (2026-12-21):** all eight drafted (`tools/sprites/lib/sgn-component-icons.js` and `sgn-component-traced.js`, `markup/component-icons-drafts.png`); the user liked them. Parked:
     - **The capacitor cell's icon is dropped:** the velarium conductor replaces it (see the components). Its icon is draft C of three (the user, 2026-12-21): a short section of heavy cable, cut end towards the viewer, showing its layers, a velarium sheath, plastic insulation, copper strands, and a velarium core with a cyan point of light (`tools/sprites/lib/sgn-conductor-icons.js`, `models/sgn-conductor-c.js`, `markup/conductor-icon-drafts.png`).
     - **The iris blade (decided on 2026-12-21):** one lone blade, a slim sickle with a rounded heel in the first draft's tungsten, without its pin. The user picked it from three outlines as closest to the iris blades of a fan's 3D-printing model of a gate. A redraw with a velarium spine and carbon fibre band was rejected; the first draft's colour and texture, close to the iris icon's, were right.
-  - **Recipe graphs go into the README (the user, 2026-12-21)** once these items ship: `markup/items-graph.png`, drawn by a script (cards with each item's recipe, arrows between the mod's own items). The README describes only what ships, so it waits for the build.
-  - **All nine are decided.** Next, when the chain is built: export them, give the ore, the chunk, and perhaps the pellets their ground and belt variants, and show liquid velarium in a pipe.
+  - **Recipe graphs go into the README (the user, 2026-12-21)** once these items ship. Built: the README's Velarium section shows `docs/velarium-chain.svg` (drawn by `tools/velarium-graph.py`), each item as a card and each recipe as a grey box between them; the user approved it on 2026-12-21.
+  - **All nine are decided and built (2026-12-21):** exported into the mod, the ore with four ground and belt pictures and the chunk with three, and liquid velarium shown in a pipe. The pellets have one picture.
 - **Next, with the velarium chain:** the Dialing Console technology. It is the gate's picture with two vanilla badges (the quantum processor and the radar), which the user found terrible (2026-12-21). It should show the dialing console itself.
 - **Still to draw:**
   - the six components: structural frame, ring casting, glyph tile, chevron, velarium conductor, and control module (all drafted);

@@ -1,9 +1,10 @@
-// Draft item icon for Stargate Network: the velarium chunk, third picture (lib/sgn-velarium-icons.js). A prototype for the user
-// to judge, with no export path yet.
-//   node render.mjs sgn-velarium-chunk-3
+// Stargate Network's item icon for the velarium chunk, third picture (lib/sgn-velarium-icons.js), approved by the user
+// on 2026-12-21. Do not change how it looks.
+//   node render.mjs sgn-velarium-chunk-3 --export
 import { velariumIcon } from "../lib/sgn-velarium-icons.js";
 
 export default velariumIcon({
+  exportPath: "stargate-network/graphics/icons/velarium-chunk-3.png",
   name: "chunk",
   variant: 3,
   references: [

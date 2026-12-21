@@ -102,4 +102,12 @@ if ! grep -q 'STARGATE_LIGHTNING_TEST_PASS: strikes caught beside and on the gat
   printf 'Stargate Network lightning test did not emit its pass marker\n' >&2
   exit 1
 fi
+# The velarium chain: Velarium Processing's unlocks, unstable velarium spoiling (longer at legendary
+# quality), and every recipe in its machine, the crusher on a space platform. Space Age loads Quality,
+# so the marker must say the legendary checks ran.
+"$RUN" run 1600 "$PACKAGE" "$ROOT_DIR/tests/mods/bte-stargate-network-velarium-test" | tee "$TEST_ROOT/velarium.log"
+if ! grep -q 'STARGATE_VELARIUM_TEST_PASS: unlocks, spoiling (legendary spoiling checked), and every recipe in its machine' "$TEST_ROOT/velarium.log"; then
+  printf 'Stargate Network velarium test did not emit its pass marker\n' >&2
+  exit 1
+fi
 printf 'STARGATE_TEST_PASS: all runtime tests\n'

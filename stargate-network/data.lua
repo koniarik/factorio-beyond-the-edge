@@ -1,4 +1,5 @@
 require("prototypes.items")
+require("prototypes.velarium")
 require("prototypes.entities")
 require("prototypes.rails")
 require("prototypes.recipes")

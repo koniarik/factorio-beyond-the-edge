@@ -1,11 +1,12 @@
 # Beyond the Edge: Stargate Network
 
-> **In development.** Stargate Network is a show-accurate redesign of Stargate, planned in [PLAN.md](PLAN.md). It started as a copy of Stargate 0.1.2. Planet addresses, dialing, the dialing console, the 38-minute limit, the chevron lights, the dial's sounds and voice, the kawoosh, and the iris have shipped. The dialing console has its own art, lights, icon, and remnants.
+> **In development.** Stargate Network is a show-accurate redesign of Stargate, planned in [PLAN.md](PLAN.md). It started as a copy of Stargate 0.1.2. Planet addresses, dialing, the dialing console, the 38-minute limit, the chevron lights, the dial's sounds and voice, the kawoosh, the iris, and the velarium chain have shipped. The gate does not use velarium yet. The dialing console has its own art, lights, icon, and remnants.
 
 **Beyond the Edge: Stargate Network** is a standalone mod for **Factorio: Space Age**. It adds player-built gates that dial each other across planets, following the rules of the Stargate shows. Characters, vehicles, wildlife, and trains (manual or automated) travel from a dialing gate to the gate it reached.
 
 The mod adds:
-- Four technologies: **Experimental Gates**, **Dialing Console**, **Stargate Rail Transit**, and **Stargate Iris**.
+- Five technologies: **Velarium Processing**, **Experimental Gates**, **Dialing Console**, **Stargate Rail Transit**, and **Stargate Iris**.
+- **Velarium**, the metal of the gates, caught in asteroid chunks on the routes from Nauvis and processed into plates and pellets.
 - A <img src="../docs/icons/bte-sgn-construction-kit.png" width="24" height="24" alt=""> **Stargate Construction Kit** that fits in one rocket.
 - A **Stargate Construction Site** that collects bulk materials on the ground.
 - The permanent **Stargate**.
@@ -28,10 +29,62 @@ The mod adds:
 
 | Technology | Cost | Unlocks |
 | --- | --- | --- |
+| <img src="../docs/icons/technology/bte-sgn-velarium-processing.png" width="48" height="48" alt=""><br>**Velarium Processing** | 500 × 60 s of <img src="../docs/icons/automation-science-pack.png" width="24" height="24" alt=""> Automation, <img src="../docs/icons/logistic-science-pack.png" width="24" height="24" alt=""> Logistic, <img src="../docs/icons/chemical-science-pack.png" width="24" height="24" alt=""> Chemical, and <img src="../docs/icons/space-science-pack.png" width="24" height="24" alt=""> Space science packs, after <img src="../docs/icons/technology/space-science-pack.png" width="24" height="24" alt=""> Space Science Pack and <img src="../docs/icons/technology/uranium-processing.png" width="24" height="24" alt=""> Uranium Processing | The seven recipes of the velarium chain ([Velarium](#velarium)). |
 | <img src="../docs/icons/technology/bte-sgn-experimental-gates.png" width="48" height="48" alt=""><br>**Experimental Gates** | 1,000 × 60 s | The <img src="../docs/icons/bte-sgn-construction-kit.png" width="24" height="24" alt=""> **Stargate Construction Kit** recipe, and dialing with the gate's built-in dialing computer. |
 | <img src="../docs/icons/technology/bte-sgn-dial-home-device.png" width="48" height="48" alt=""><br>**Dialing Console** | 2,000 × 60 s | The <img src="../docs/icons/bte-sgn-control-crystal.png" width="24" height="24" alt=""> **Control Crystal** and <img src="../docs/icons/bte-sgn-dhd.png" width="24" height="24" alt=""> **dialing console** recipes. |
 | <img src="../docs/icons/technology/bte-sgn-rail-transit.png" width="48" height="48" alt=""><br>**Stargate Rail Transit** | 5,000 × 60 s | **Train station** mode (**Single track** or **Double track**), so trains pass through a gate's connection. |
 | <img src="../docs/icons/technology/bte-sgn-iris.png" width="48" height="48" alt=""><br>**Stargate Iris** | 10,000 × 60 s, after Stargate Rail Transit and Promethium Science Pack | Building an **iris** into a gate ([Iris](#iris)). |
+
+## Velarium
+
+Velarium is the dense, dark metal the gates are made of. It is never found in the ground of any planet. It comes only from space, in asteroid chunks of its own. Four steps make it into plates, and three more make its unstable form into pellets. The gate's recipes do not use it yet.
+
+![The velarium chain: each item as a card, and each recipe as a grey box between the items it uses and makes](docs/velarium-chain.svg)
+
+### Velarium chunks
+
+<img src="../docs/icons/bte-sgn-velarium-chunk.png" width="24" height="24" alt=""> **Velarium chunks** float along the three routes from Nauvis: to Vulcanus, to Gleba, and to Fulgora, along their whole length. They are a fourth kind of chunk, beside the metallic, carbonic, and oxide chunks, and come in addition to them: about 10% of all chunks on these routes are velarium chunks. No other route carries them, and there are no larger velarium asteroids. Asteroid collectors catch them as they catch any chunk.
+
+**Example:** a ship with four asteroid collectors filtered to velarium chunks, flying at 100 km/s, brings home about 16 chunks a round trip between Nauvis and Vulcanus, Gleba, or Fulgora. Crushed, smelted, and separated, they make about 41 velarium plates.
+
+### Processing
+
+| Step | Machine | Time | Ingredients | Products |
+| --- | --- | --- | --- | --- |
+| **Velarium chunk crushing** | Crusher (space platforms only) | 2 s | <img src="../docs/icons/bte-sgn-velarium-chunk.png" width="24" height="24" alt=""> 1 velarium chunk | <img src="../docs/icons/bte-sgn-velarium-ore.png" width="24" height="24" alt=""> 9 velarium ore, and <img src="../docs/icons/bte-sgn-velarium-chunk.png" width="24" height="24" alt=""> the chunk back 30% of the time |
+| **Crude velarium** | Any furnace | 12.8 s | <img src="../docs/icons/bte-sgn-velarium-ore.png" width="24" height="24" alt=""> 4 velarium ore | <img src="../docs/icons/bte-sgn-crude-velarium.png" width="24" height="24" alt=""> 1 crude velarium |
+| **Resonance separation** | Centrifuge | 12 s | <img src="../docs/icons/bte-sgn-crude-velarium.png" width="24" height="24" alt=""> 10 crude velarium | <img src="../docs/icons/bte-sgn-stable-velarium.png" width="24" height="24" alt=""> 8 stable velarium, and <img src="../docs/icons/bte-sgn-unstable-velarium.png" width="24" height="24" alt=""> 1 unstable velarium 20% of the time |
+| **Velarium plate** | Any furnace | 3.2 s | <img src="../docs/icons/bte-sgn-stable-velarium.png" width="24" height="24" alt=""> 1 stable velarium | <img src="../docs/icons/bte-sgn-velarium-plate.png" width="24" height="24" alt=""> 1 velarium plate |
+| **Velarium quenching** | Chemical plant | 2 s | <img src="../docs/icons/bte-sgn-unstable-velarium.png" width="24" height="24" alt=""> 1 unstable velarium and <img src="../docs/icons/light-oil.png" width="24" height="24" alt=""> 20 light oil | <img src="../docs/icons/bte-sgn-liquid-velarium.png" width="24" height="24" alt=""> 10 liquid velarium |
+| **Velarium crystallization** | Chemical plant | 5 s | <img src="../docs/icons/bte-sgn-liquid-velarium.png" width="24" height="24" alt=""> 10 liquid velarium and <img src="../docs/icons/sulfur.png" width="24" height="24" alt=""> 1 sulfur | <img src="../docs/icons/bte-sgn-velarium-crystal.png" width="24" height="24" alt=""> 1 velarium crystal |
+| **Velarium pellet** | Assembling machine | 10 s | <img src="../docs/icons/bte-sgn-velarium-crystal.png" width="24" height="24" alt=""> 1 velarium crystal, <img src="../docs/icons/plastic-bar.png" width="24" height="24" alt=""> 2 plastic bars, and <img src="../docs/icons/steel-plate.png" width="24" height="24" alt=""> 1 steel plate | <img src="../docs/icons/bte-sgn-velarium-pellet.png" width="24" height="24" alt=""> 100 velarium pellets |
+
+Furnaces on a space platform smelt velarium too, so a ship can crush and smelt its catch before it lands. Productivity modules work in every step, as in vanilla crushing, smelting, and uranium processing.
+
+**Example:** 16 chunks are about 23 crushings (the chunk comes back 30% of the time), which give about 206 ore, 51 crude velarium, and about 5 separations: about 41 stable velarium and about 1 unstable velarium.
+
+### Unstable velarium
+
+<img src="../docs/icons/bte-sgn-unstable-velarium.png" width="24" height="24" alt=""> **Unstable velarium** is a heavier form that resonance separation throws off. It spoils into <img src="../docs/icons/bte-sgn-stable-velarium.png" width="24" height="24" alt=""> 1 stable velarium after **30 minutes**, so none is lost. Higher quality lasts longer, as Space Age's spoilable items do: a legendary one lasts 2.5 times as long.
+
+Quenching it in light oil stops the clock, since fluids never spoil. <img src="../docs/icons/bte-sgn-liquid-velarium.png" width="24" height="24" alt=""> **Liquid velarium** travels by pipe or in barrels. Crystallized and then encapsulated, one unstable velarium becomes 100 <img src="../docs/icons/bte-sgn-velarium-pellet.png" width="24" height="24" alt=""> **velarium pellets**, which never spoil and ship as ordinary goods.
+
+**Tip:** Quench unstable velarium close to the centrifuges, or it decays into stable velarium on the way.
+
+### Items
+
+| Item | Stack | Weight | Per rocket |
+| --- | --- | --- | --- |
+| <img src="../docs/icons/bte-sgn-velarium-chunk.png" width="24" height="24" alt=""> Velarium chunk | 1 | 100 kg | 10 |
+| <img src="../docs/icons/bte-sgn-velarium-ore.png" width="24" height="24" alt=""> Velarium ore | 50 | 5 kg | 200 |
+| <img src="../docs/icons/bte-sgn-crude-velarium.png" width="24" height="24" alt=""> Crude velarium | 50 | 10 kg | 100 |
+| <img src="../docs/icons/bte-sgn-stable-velarium.png" width="24" height="24" alt=""> Stable velarium | 100 | 10 kg | 100 |
+| <img src="../docs/icons/bte-sgn-unstable-velarium.png" width="24" height="24" alt=""> Unstable velarium | 50 | 10 kg | 100 |
+| <img src="../docs/icons/bte-sgn-velarium-plate.png" width="24" height="24" alt=""> Velarium plate | 100 | 10 kg | 100 |
+| <img src="../docs/icons/bte-sgn-velarium-crystal.png" width="24" height="24" alt=""> Velarium crystal | 50 | 5 kg | 200 |
+| <img src="../docs/icons/bte-sgn-velarium-pellet.png" width="24" height="24" alt=""> Velarium pellet | 100 | 1 kg | 1,000 |
+
+Velarium plates are heavy: 100 fill a rocket, against 1,000 iron plates.
 
 ## Construction
 
@@ -425,4 +478,4 @@ With one active gate per planet, a train going out and a train coming back canno
   - [Stargate railway mechanics](docs/railway.md): stop braking geometry, carriage cloning, coupling guards at high speed, chaining several gates, curved-approach rendering quirks, and a comparison with RiftRail and the Space Exploration space elevator.
   - [Power bank mechanics](../docs/power.md): shared capacitor model, self-discharge, and surplus sharing.
   - [Plan](PLAN.md): the agreed show-accurate design and what is still open.
-- **Asset attribution:** All construction stages, ring and track sprites, remnants, map markers, GUI track diagrams, item and technology icons, and gate, dial, dialing console, and train sounds are original assets generated by scripts in this repository. The glyph signal icons are rendered from the Noto Sans Tifinagh and Noto Sans Carian fonts (SIL Open Font License 1.1). The call-out voice is generated with [Piper](https://github.com/OHF-Voice/piper1-gpl) and its en_US John voice (MIT), which was trained on public-domain LibriVox recordings.
+- **Asset attribution:** All construction stages, ring and track sprites, the velarium asteroid chunk, remnants, map markers, GUI track diagrams, item and technology icons, and gate, dial, dialing console, and train sounds are original assets generated by scripts in this repository. The glyph signal icons are rendered from the Noto Sans Tifinagh and Noto Sans Carian fonts (SIL Open Font License 1.1). The velarium plate's icon is the base game's iron plate icon, recoloured by a script in this repository; Factorio's terms allow works derived from its assets in a mod, and Wube keeps its rights to them. The call-out voice is generated with [Piper](https://github.com/OHF-Voice/piper1-gpl) and its en_US John voice (MIT), which was trained on public-domain LibriVox recordings.

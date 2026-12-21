@@ -1,9 +1,10 @@
-// Draft item icon for Stargate Network: velarium ore (lib/sgn-velarium-icons.js). A prototype for the user
-// to judge, with no export path yet.
-//   node render.mjs sgn-velarium-ore
+// Stargate Network's item icon for velarium ore (lib/sgn-velarium-icons.js), approved by the user
+// on 2026-12-21. Do not change how it looks.
+//   node render.mjs sgn-velarium-ore --export
 import { velariumIcon } from "../lib/sgn-velarium-icons.js";
 
 export default velariumIcon({
+  exportPath: "stargate-network/graphics/icons/velarium-ore.png",
   name: "ore",
   variant: 0,
   references: [

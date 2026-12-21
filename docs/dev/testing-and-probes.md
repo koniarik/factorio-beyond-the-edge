@@ -33,6 +33,19 @@ Workflows for running Factorio headlessly, taking automated screenshots, replayi
 - **Water by name, not by layer:** `count_tiles_filtered` with `collision_mask = "water_tile"` counted no water on Aquilo's ammonia ocean (`ammoniacal-ocean`, whose mask does have `water_tile`). Filter by tile names instead, keeping only names `prototypes.tile` knows. A search for dry land along a few rays from a start point missed Aquilo's small islands; scanning `find_tiles_filtered` with `invert = true` over the area found them, and found none within 300 tiles of Aquilo's start outside the floored area.
 - **Clearing a spot destroys the pictures beside it:** a scene that clears entities round a spot it found must keep that spot clear of its other cases, and skip the picture rather than fall back to a fixed position, or it destroys another case's gate.
 
+## Space Platform and Belt Scenes for Screenshots
+
+Found while photographing the velarium asteroid chunk options and the velarium icons (December 2026), in `graphics` runs of a probe mod, on its screenshots and its log:
+
+- **A platform by script:** `game.forces.player.create_space_platform{name = ..., planet = "nauvis", starter_pack = "space-platform-starter-pack"}` and then `platform.apply_starter_pack()` give a surface with the hub at `{0, 0}` on the same tick. `set_tiles` with `space-platform-foundation` extends the deck. The probe's decks were joined to the hub's tiles; loose decks were not tried.
+- **Chunks by script:** `platform.create_asteroid_chunks{{name = ..., position = ..., movement = {0, 0}}}` places chunks that stay where they are. The game picks each one's variation and angle. `game.take_screenshot{surface = platform.surface, ...}` draws them with no player on the platform.
+- **A collector that catches:** an `asteroid-collector` facing north needs deck under its two southern rows and four rows of empty space north of it (its `tile_buildability_rules`). An `electric-energy-interface` and a substation on the deck power it. Chunks created 4 to 7 tiles in front of it were in its arms 30 ticks later.
+- **A legendary collector reaches far:** it has six arms. In the first run their first trip went to rows of chunks 8 to 15 tiles away, which had been there since the first tick, and brought back 25 chunks. It then took no more, and nine chunks placed 4 to 7 tiles from it stayed. Keep other chunks well away from a collector scene (the probe moved it 50 tiles from the rows).
+- **Custom chunks are caught:** a collector took chunks of new `asteroid-chunk` prototypes, both where `minable.result` was an item named as the chunk and where it was an item of another name (read from its `asteroid_collector_output` inventory).
+- **`scale_with_zoom`:** `rendering.draw_text` with `scale_with_zoom = true` keeps the text the same size on the screen at every zoom, so a label is tiny in a close-up (about 15 px tall at zoom 4 with `scale = 1.2`). With `false` the text is sized in the world and grows with the zoom. Seen in screenshots at zoom 1, 2, and 4.
+- **Items on a belt:** `belt.get_transport_line(1).insert_at(0.25, {name = ..., count = 1})` and line 2 at 0.75, on the tick of the screenshot, put items at chosen places on the two lanes. An item with `pictures` showed different pictures among four pieces on the same belt.
+- **Icons in the world:** `rendering.draw_sprite{sprite = "item/<name>", x_scale = 0.75, y_scale = 0.75}` draws an item's 64 px icon 1.5 tiles wide. Drawn from the same list as the belt's items, a row of icons keeps the belt's order.
+
 ## Filming the Game
 
 Found while filming the Stargate demo (`media-posts/stargate/video/`), checked frame by frame in the recordings:

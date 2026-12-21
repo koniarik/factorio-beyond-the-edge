@@ -41,6 +41,7 @@ A redesign of Stargate that follows the rules of the Stargate shows, as a separa
 - An opening vortex, the kawoosh, destroys anything in front of both gates as a connection locks.
 - A connection left open past 38 minutes makes the dialing gate explode.
 - Belts run through the gate, up to six at a time, at the speed of the player's belts.
+- **Velarium**, the metal the gates are made of, comes only in asteroid chunks on the routes from Nauvis. It is crushed, smelted, and separated into plates, though the gate's recipes do not use it yet.
 - A late **iris**, built into a gate, blocks the kawoosh and stops whatever arrives, with IDC codes to tell friend from foe.
 
 <table>

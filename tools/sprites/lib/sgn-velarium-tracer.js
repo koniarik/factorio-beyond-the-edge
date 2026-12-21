@@ -237,7 +237,7 @@ function span(obj, o, d) {
   return [t0, i0, t1, i1];
 }
 
-function nearest(scene, o, d) {
+export function nearest(scene, o, d) {
   let best = null, bestT = Infinity;
   for (const obj of scene.parts) {
     const s = span(obj, o, d);
@@ -247,7 +247,7 @@ function nearest(scene, o, d) {
 }
 
 /** A solid's normal at `p` on plane `i`, leaning into each neighbouring face near their shared edge. */
-function normalAt(obj, i, p) {
+export function normalAt(obj, i, p) {
   if (obj.sdf) {
     const e = 1e-3, g = [0, 1, 2].map((k) => { const a = [...p], b = [...p]; a[k] += e; b[k] -= e; return sdfAt(obj, a) - sdfAt(obj, b); });
     return norm(g);

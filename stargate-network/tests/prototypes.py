@@ -52,6 +52,7 @@ def check(t):
     check_gui_sprites(t)
     check_addresses(t)
     check_technology(t)
+    check_velarium(t)
     t.locale("bte-")
 
 
@@ -763,4 +764,94 @@ def check_technology(t):
         "bte-sgn-experimental-gates",
         "bte-sgn-iris",
         "bte-sgn-rail-transit",
+        "bte-sgn-velarium-processing",
     ])
+
+
+# The velarium chain (PLAN.md, "Velarium"; README.md, "Velarium"): a chunk on the routes from Nauvis,
+# crushed into ore, smelted into crude velarium, separated in a centrifuge into stable velarium and a
+# little unstable velarium, which spoils, or is quenched in light oil into liquid velarium, then
+# crystallized and encapsulated into pellets. Stable velarium smelts into plates.
+VELARIUM_ITEMS = ["bte-sgn-velarium-chunk", "bte-sgn-velarium-ore", "bte-sgn-crude-velarium", "bte-sgn-stable-velarium",
+                  "bte-sgn-unstable-velarium", "bte-sgn-velarium-plate", "bte-sgn-velarium-crystal", "bte-sgn-velarium-pellet"]
+VELARIUM_RECIPES = ["bte-sgn-velarium-crushing", "bte-sgn-crude-velarium", "bte-sgn-velarium-separation", "bte-sgn-velarium-plate",
+                    "bte-sgn-velarium-quenching", "bte-sgn-velarium-crystallization", "bte-sgn-velarium-pellet"]
+# The routes from Nauvis carry the chunk (PLAN.md: "the three routes from Nauvis ... along their whole length").
+VELARIUM_ROUTES = ["nauvis-vulcanus", "nauvis-gleba", "nauvis-fulgora"]
+# At each spawn point, the velarium chunk's chance is this share of the route's other chunks' chances.
+VELARIUM_SHARE = 0.11
+# README.md, "Velarium", Items: stack size and weight.
+VELARIUM_STACKS = {
+    "bte-sgn-velarium-chunk": (1, 100 * KG),
+    "bte-sgn-velarium-ore": (50, 5 * KG),
+    "bte-sgn-crude-velarium": (50, 10 * KG),
+    "bte-sgn-stable-velarium": (100, 10 * KG),
+    "bte-sgn-unstable-velarium": (50, 10 * KG),
+    "bte-sgn-velarium-plate": (100, 10 * KG),
+    "bte-sgn-velarium-crystal": (50, 5 * KG),
+    "bte-sgn-velarium-pellet": (100, 1 * KG),
+}
+
+
+def color(value):
+    """A colour as (r, g, b) rounded to 3 places, from a dump's list or table."""
+    if isinstance(value, dict):
+        value = [value.get("r"), value.get("g"), value.get("b")]
+    return tuple(round(c, 3) for c in (value or [])[:3])
+
+
+def check_velarium(t):
+    for name in VELARIUM_ITEMS:
+        t.prototype("item", name)
+    chunk = t.prototype("asteroid-chunk", "bte-sgn-velarium-asteroid-chunk") or {}
+    t.check("the velarium asteroid chunk is mined into the chunk item", (chunk.get("minable") or {}).get("result"), "bte-sgn-velarium-chunk")
+    item = t.raw.get("item", {})
+    t.check("the chunk item stacks as Space Age's chunks do", (item.get("bte-sgn-velarium-chunk") or {}).get("stack_size"),
+            (item.get("metallic-asteroid-chunk") or {}).get("stack_size"))
+    unstable = item.get("bte-sgn-unstable-velarium") or {}
+    t.check("unstable velarium spoils into stable velarium in 30 minutes, longer at higher quality",
+            (unstable.get("spoil_ticks"), unstable.get("spoil_result"), unstable.get("quality_affects_spoil_ticks")),
+            (30 * 60 * 60, "bte-sgn-stable-velarium", True))
+    t.check("the pellet does not spoil", (item.get("bte-sgn-velarium-pellet") or {}).get("spoil_ticks"), None)
+    t.check("the velarium items' stack sizes and weights, as README.md's Items table",
+            {name: ((item.get(name) or {}).get("stack_size"), (item.get(name) or {}).get("weight")) for name in VELARIUM_ITEMS},
+            VELARIUM_STACKS)
+    fluid = t.prototype("fluid", "bte-sgn-liquid-velarium") or {}
+    t.check("liquid velarium's pipe colours (A, picked on 2026-12-21)",
+            (color(fluid.get("base_color")), color(fluid.get("flow_color"))), ((0.70, 0.50, 0.04), (0.15, 0.35, 1.00)))
+    t.prototype("recipe", "bte-sgn-liquid-velarium-barrel")
+    t.recipe("bte-sgn-velarium-crushing", time=2, category="crushing",
+             ingredients=[("bte-sgn-velarium-chunk", 1)],
+             results=[("bte-sgn-velarium-ore", 9), ("bte-sgn-velarium-chunk", 1, 0.3)])
+    t.recipe("bte-sgn-crude-velarium", time=12.8, category="smelting",
+             ingredients=[("bte-sgn-velarium-ore", 4)], results=[("bte-sgn-crude-velarium", 1)])
+    t.recipe("bte-sgn-velarium-separation", time=12, category="centrifuging",
+             ingredients=[("bte-sgn-crude-velarium", 10)],
+             results=[("bte-sgn-stable-velarium", 8), ("bte-sgn-unstable-velarium", 1, 0.2)])
+    t.recipe("bte-sgn-velarium-plate", time=3.2, category="smelting",
+             ingredients=[("bte-sgn-stable-velarium", 1)], results=[("bte-sgn-velarium-plate", 1)])
+    t.recipe("bte-sgn-velarium-quenching", time=2, category="chemistry",
+             ingredients=[("bte-sgn-unstable-velarium", 1), ("light-oil", 20)], results=[("bte-sgn-liquid-velarium", 10)])
+    t.recipe("bte-sgn-velarium-crystallization", time=5, category="chemistry",
+             ingredients=[("bte-sgn-liquid-velarium", 10), ("sulfur", 1)], results=[("bte-sgn-velarium-crystal", 1)])
+    t.recipe("bte-sgn-velarium-pellet", time=10, category="crafting",
+             ingredients=[("bte-sgn-velarium-crystal", 1), ("plastic-bar", 2), ("steel-plate", 1)], results=[("bte-sgn-velarium-pellet", 100)])
+    t.technology("bte-sgn-velarium-processing", count=500, time=60,
+                 packs=["automation-science-pack", "logistic-science-pack", "chemical-science-pack", "space-science-pack"],
+                 prerequisites=["space-science-pack", "uranium-processing"], unlocks=VELARIUM_RECIPES)
+    recipes = t.raw.get("recipe", {})
+    t.check("productivity modules work in every velarium recipe, as in vanilla",
+            [name for name in VELARIUM_RECIPES if not (recipes.get(name) or {}).get("allow_productivity")], [])
+    for route in VELARIUM_ROUTES:
+        connection = t.prototype("space-connection", route) or {}
+        spawns = [d for d in connection.get("asteroid_spawn_definitions", []) if d.get("asteroid") == "bte-sgn-velarium-asteroid-chunk"]
+        t.check(f"the {route} route carries velarium chunks", (len(spawns), spawns[0].get("type") if spawns else None), (1, "asteroid-chunk"))
+        others = {}
+        for definition in connection.get("asteroid_spawn_definitions", []):
+            if definition.get("type") == "asteroid-chunk" and definition.get("asteroid") != "bte-sgn-velarium-asteroid-chunk":
+                for point in definition.get("spawn_points", []):
+                    others[point["distance"]] = others.get(point["distance"], 0) + point["probability"]
+        velarium = {point["distance"]: point["probability"] for spawn in spawns for point in spawn.get("spawn_points", [])}
+        t.check(f"the {route} route's velarium chunks spawn where its other chunks do", sorted(velarium), sorted(others))
+        t.check(f"the {route} route's velarium chunks are {VELARIUM_SHARE} times its other chunks at each spawn point",
+                [d for d in others if not math.isclose(velarium.get(d, 0), VELARIUM_SHARE * others[d], rel_tol=1e-9)], [])

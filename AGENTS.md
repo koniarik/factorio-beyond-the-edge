@@ -13,7 +13,9 @@ This repository holds two Factorio: Space Age mods: Stargate and Stargate Networ
 - `tools/stargate-diagrams.py`: generates the blueprint-style SVG diagrams in `stargate/docs/`, and the shared ones in `stargate-network/docs/`.
 - `tests/`: cross-mod prototype test runner (`run-prototype-tests.sh`, `prototype_checks.py`) and Factorio launcher (`factorio.sh`).
 - `tools/html-emulator/`: browser emulators that show each mod's building with the game's sprites and sounds ([`README.md`](tools/html-emulator/README.md)); never packaged.
-- `tools/sprites/`: Three.js and Blender Cycles sprite, icon, and GIF renderer (`render.mjs`, `gif.mjs`), and `stale.mjs`, which finds and re-renders exports out of date with their models; never packaged.
+- `tools/sprites/`: Three.js and Blender Cycles sprite, icon, and GIF renderer (`render.mjs`, `gif.mjs`), `stale.mjs`, which finds and re-renders exports out of date with their models, and `velarium-chunk-maps.mjs`, which paints the velarium asteroid chunk's colour, normal, and roughness maps; never packaged.
+- `tools/velarium-graph.py`: draws Stargate Network's velarium recipe graph (`stargate-network/docs/velarium-chain.svg`); never packaged.
+- `tools/velarium-plate.py`: writes Stargate Network's velarium plate icon, the base game's iron plate recoloured ([`docs/dev/generated-assets.md`](docs/dev/generated-assets.md)); never packaged.
 - `tools/glyph-render.html`: draws Stargate Network's Fulgoran glyph icons in a browser, driven by `stargate-network/graphics/glyphs/generate.py` ([`docs/dev/generated-assets.md`](docs/dev/generated-assets.md#fulgoran-glyph-icons)); never packaged.
 - `tools/fulgoran-dictionary.py`: generates `stargate-network/docs/fulgoran-dictionary.md` from `stargate-network/docs/fulgoran-language.md`, the Fulgoran script Stargate Network's glyphs come from; paired with `.opencode/skills/fulgoran/`.
 - `stargate/`: Stargate mod root (`bte-stargate`). Technical references: [`architecture.md`](stargate/docs/architecture.md), [`portal-transit.md`](stargate/docs/portal-transit.md), [`railway.md`](stargate/docs/railway.md), [`logistic-trains.md`](stargate/docs/logistic-trains.md), [`testing.md`](stargate/docs/testing.md).
@@ -103,7 +105,7 @@ Run the relevant validation suites after changes, and run `git diff --check` bef
 ```sh
 ./tests/run-prototype-tests.sh          # resolved data.raw and locale for vanilla and each mod alone
 ./stargate/tests/run-runtime-tests.sh   # Stargate runtime suite (STARGATE_TEST_PASS / STARGATE_TEST_FAIL)
-./stargate-network/tests/run-runtime-tests.sh # Stargate Network runtime suites (STARGATE_TEST_*, STARGATE_ADDRESS_TEST_*, STARGATE_DIALING_TEST_*, STARGATE_OVERLOAD_TEST_*, STARGATE_KAWOOSH_TEST_*, STARGATE_IRIS_TEST_*, STARGATE_BELT_TEST_*, STARGATE_AUTOMATION_TEST_*, STARGATE_LIGHTNING_TEST_*, STARGATE_CONSOLE_TEST_*; Space Age only)
+./stargate-network/tests/run-runtime-tests.sh # Stargate Network runtime suites (STARGATE_TEST_*, STARGATE_ADDRESS_TEST_*, STARGATE_DIALING_TEST_*, STARGATE_OVERLOAD_TEST_*, STARGATE_KAWOOSH_TEST_*, STARGATE_IRIS_TEST_*, STARGATE_BELT_TEST_*, STARGATE_AUTOMATION_TEST_*, STARGATE_LIGHTNING_TEST_*, STARGATE_CONSOLE_TEST_*, STARGATE_VELARIUM_TEST_*; Space Age only)
 ./stargate/tests/run-ltn-tests.sh       # after changes to scripts/ltn.lua, routes.lua, or railway.lua
 ./stargate/tests/run-cybersyn-tests.sh  # after changes to scripts/cybersyn.lua, routes.lua, or railway.lua
 ```

@@ -215,6 +215,18 @@ Its markers are `STARGATE_LIGHTNING_TEST_PASS` and `STARGATE_LIGHTNING_TEST_FAIL
 
 Its markers are `STARGATE_CONSOLE_TEST_PASS` and `STARGATE_CONSOLE_TEST_FAIL`.
 
+## Velarium test
+
+`tests/mods/bte-stargate-network-velarium-test` runs for 1,600 ticks on Nauvis and on a space platform it creates. It checks:
+
+- that the seven velarium recipes are locked until Velarium Processing is researched, and unlocked by it;
+- that unstable velarium spoils into stable velarium in 30 minutes: a fresh stack's `spoil_tick` is 108,000 ticks ahead, and a stack set to spoil 5 ticks later is one stable velarium 14 ticks after that;
+- that a legendary stack lasts 2.5 times as long, Space Age's legendary spoil multiplier (`get_spoil_ticks("legendary")` and the stack's own `spoil_tick`). These checks need Quality; the pass marker says whether they ran, and the runner requires that they did;
+- that every recipe runs in its machine: 8 ore into 2 crude velarium and 5 stable velarium into 5 plates (electric furnaces), 20 separations into 160 stable velarium and some unstable velarium (centrifuges; 5 in the test save), 2 unstable velarium and 40 light oil into 20 liquid velarium, and that into 2 crystals (chemical plants), and one crystal into 100 pellets (an assembling machine);
+- that 5 chunks crush into 45 ore in a crusher on the platform, since a crusher works only in space. A chunk stacks to one, so a returned chunk blocks the crusher's output until it is taken. The test takes them each tick, as an inserter would, and requires at least one back (2 came back in the test save).
+
+Its markers are `STARGATE_VELARIUM_TEST_PASS` and `STARGATE_VELARIUM_TEST_FAIL`.
+
 ## Address test
 
 The runner runs `stargate-network/tests/mods/bte-stargate-network-address-test` with the three test planets, for 600 ticks. It checks:
