@@ -4,12 +4,12 @@ import * as THREE from "three";
 import { frostMaterial, FLOOR, MACHINE } from "../lib/frost.js";
 import { build, drawPassage, drawSplash, drawVeil, drawVeilTransition, RING, TRACK_LANES } from "../lib/stargate-parts.js";
 
-const topClip = [new THREE.Plane(new THREE.Vector3(0, 1, 0), -RING.cy)];
-const lowClip = [new THREE.Plane(new THREE.Vector3(0, -1, 0), RING.cy)];
+export const topClip = [new THREE.Plane(new THREE.Vector3(0, 1, 0), -RING.cy)];
+export const lowClip = [new THREE.Plane(new THREE.Vector3(0, -1, 0), RING.cy)];
 const VEIL_FRAMES = 48, OPENING_FRAMES = 15, PASSAGE_FRAMES = 32, SPLASH_FRAMES = 16;
 const VEILS = ["back", "front"];
 const materials = new WeakMap();
-function tagged(source, tag, clip = null) {
+export function tagged(source, tag, clip = null) {
   if (!materials.has(source)) materials.set(source, new Map());
   const cache = materials.get(source);
   // Three's clone does not copy shader hooks. Both the WebGL frost shader and the Cycles
@@ -67,8 +67,8 @@ function setBase(root, name) {
 // `sunk` sinks the ring into the deck (lib/stargate-parts.js, SUNK), and `frost` (lib/sgn-frost.js
 // sgnFrost) prepares the model and returns the function that frosts a mesh's material in the frozen
 // pictures, in place of lib/frost.js; `extras` adds parts before the lean (lib/sgn-port-boxes.js).
-export async function buildGate({ sunk = false, frost = null, extras = null } = {}) {
-  const root = await build({ state: "complete", tracks: [...TRACK_LANES.single, ...TRACK_LANES.double], sunk, extras });
+export async function buildGate({ sunk = false, frost = null, extras = null, track = null } = {}) {
+  const root = await build({ state: "complete", tracks: [...TRACK_LANES.single, ...TRACK_LANES.double], sunk, extras, track });
   const lamp = root.userData.lights;
   root.userData.darkLamp = new THREE.MeshStandardMaterial({color: 0x15191c, roughness: 1, metalness: 0, envMapIntensity: 0});
   root.userData.whiteLamp = new THREE.MeshStandardMaterial({emissive: 0xffffff, emissiveIntensity: lamp.emissiveIntensity, emissiveMap: lamp.emissiveMap});

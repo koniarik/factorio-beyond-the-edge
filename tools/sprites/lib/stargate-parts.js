@@ -173,6 +173,15 @@ let EDGE_HOSES = false;
 // its two sides, from 3 tiles out ("sides"), so the stages lead up to the finished, sunk deck (marked
 // on game screenshots). Stargate's stages keep their concrete pit.
 let PIT = null;
+// Stargate Network's turning inner ring (PLAN.md, "Inner glyph ring"), or null for the fixed ring:
+// {r0, r1} the track's band (the channel between the steel rim and the inner collar), `tiles` its
+// glyph tiles, and `angle` (radians, anticlockwise) how far it has turned. The rim, the collar, and
+// the chevrons stay fixed; the track is a group of its own (root.userData.track), turned about the
+// ring's centre.
+let TRACK = null;
+// Stargate Network's styling of parts the finished, sunk gate (SUNK) and its construction stages share:
+// no bollards at the front corners. Set with SUNK, or alone for the stages.
+let NETWORK = false;
 
 /** The floor height at (x, z): level at the border, sloping into the basin, with the trench under the ring. */
 function floorHeight(x, z, { trench = true, sunk = false } = {}) {
@@ -406,6 +415,11 @@ function ring(root, m, arcs, whole) {
 
     // Narrow steel rim around the recessed tungsten channel.
     part(root, ringSlab(5.28, RING.outer + 0.04, a0 + gap, a0 + step - gap, RING_DEPTH + 0.04), m.ringSteel, [0, RING.cy, RING_Z]);
+    if (TRACK) {
+      // The inner collar, ending where the turning track begins (turningTrack()).
+      part(root, sector(RING.inner - 0.02, TRACK.r0, a0 + gap, a0 + step - gap, RING_DEPTH * 0.94), m.ringCore, [0, RING.cy, RING_Z]);
+      continue;
+    }
     part(root, sector(4.78, 5.28, a0 + gap * 0.5, a0 + step - gap * 0.5, RING_DEPTH * 0.84), m.ringCore, [0, RING.cy, RING_Z]);
 
     // Plain steel panels with a mechanical seam on both faces of the engineer's ring.
@@ -426,6 +440,7 @@ function ring(root, m, arcs, whole) {
     // The inner collar frames the veil.
     part(root, sector(RING.inner - 0.02, 4.78, a0 + gap, a0 + step - gap, RING_DEPTH * 0.94), m.ringCore, [0, RING.cy, RING_Z]);
   }
+  if (TRACK) turningTrack(root, m, arcs);
 
   if (whole) {
     // Continuous inner horizon emitter glow ring on front and back faces
@@ -448,6 +463,41 @@ function ring(root, m, arcs, whole) {
     root.add(g);
     fieldLock(g, m, i === 0);
   }
+}
+
+// The turning inner ring (TRACK): TRACK.tiles castings of the channel's core, each with a recessed
+// dial plate on both faces and a rib at its joint, in a group of its own about the ring's centre, so
+// a model can turn it (root.userData.track; rotation.z is the angle) and set glyphs on its plates
+// (root.userData.trackFace: the front plates' z, in the group). A construction stage builds only the
+// tiles that stand in its `arcs`, at the track's angle (root.userData.trackTiles lists them).
+function turningTrack(root, m, arcs) {
+  const { r0, r1, tiles, angle = 0 } = TRACK;
+  const group = new THREE.Group();
+  group.position.set(0, RING.cy, RING_Z);
+  group.rotation.z = angle;
+  root.add(group);
+  const step = TAU / tiles, gap = 0.007;
+  root.userData.trackTiles = [];
+  for (let i = 0; i < tiles; i++) {
+    const a0 = i * step;
+    const at = ((a0 + step / 2 + angle) % TAU + TAU) % TAU;
+    if (!inAnyArc(at / DEG, arcs)) continue;
+    root.userData.trackTiles.push(i);
+    part(group, sector(r0, r1, a0 + gap * 0.5, a0 + step - gap * 0.5, RING_DEPTH * 0.84), m.ringCore);
+    for (const face of [-1, 1]) {
+      const fz = face * (RING_DEPTH * 0.42 + 0.015);
+      // ringSlab, as the fixed ring's dial plates, for their UVs.
+      part(group, ringSlab(r0 + 0.06, r1 - 0.06, a0 + 0.012, a0 + step - 0.012, 0.035), m.ringSteel, [0, 0, fz]);
+      const rib = new THREE.Group();
+      const mid = (r0 + r1) / 2;
+      rib.position.set(Math.cos(a0) * mid, Math.sin(a0) * mid, fz);
+      rib.rotation.z = a0 - Math.PI / 2;
+      group.add(rib);
+      part(rib, new THREE.BoxGeometry(0.045, r1 - r0 - 0.04, 0.04), m.plate);
+    }
+  }
+  root.userData.track = group;
+  root.userData.trackFace = RING_DEPTH * 0.42 + 0.015 + 0.035 / 2;
 }
 
 // Local Y points radially outwards. A detached lock uses the same casting in the wreck.
@@ -818,7 +868,7 @@ function finishDeck(root, m) {
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
     // Stargate Network's front corners hold its console, its buffer rack, and its circuit units
     // (lib/sgn-radio.js), into which the front bollards cut (marked on game screenshots).
-    if (SUNK && sz > 0) continue;
+    if (NETWORK && sz > 0) continue;
     const inset = 0.66;
     const x = sx * (HALF - inset), z = sz * (HALF - inset);
     part(root, batteredBox(0.66, 0.66, 0.48, 0.48, 0.26), m.castDark, [x, GROUND + 0.13, z]);
@@ -1592,19 +1642,32 @@ export const LEAN = 0.0055;
  * vertical sides lean in and show a sliver of their outer faces instead of reading as flat cut-outs.
  * Transforms are baked into each geometry first, so the lean is in model space.
  */
+function leanGeometry(geometry) {
+  const position = geometry.attributes.position;
+  for (let i = 0; i < position.count; i++) {
+    const y = position.getY(i);
+    if (y > 0) position.setX(i, position.getX(i) * (1 - LEAN * y));
+  }
+  geometry.computeBoundingSphere();
+}
+
 function lean(root) {
   root.updateMatrixWorld(true);
   const meshes = [];
   root.traverse((object) => { if (object.isMesh) meshes.push(object); });
+  // The turning track's meshes (TRACK) keep their geometry in the track's own frame, unleaned, so
+  // turnTrack() can turn them and lean them again.
+  const track = root.userData.track;
+  const inTrack = new Set();
+  track?.traverse((object) => { if (object.isMesh) inTrack.add(object); });
+  const toTrack = track && new THREE.Matrix4().copy(track.matrixWorld).invert();
   for (const mesh of meshes) {
+    if (inTrack.has(mesh)) {
+      mesh.userData.trackBase = mesh.geometry.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(toTrack, mesh.matrixWorld));
+    }
     const geometry = mesh.geometry.clone();
     geometry.applyMatrix4(mesh.matrixWorld);
-    const position = geometry.attributes.position;
-    for (let i = 0; i < position.count; i++) {
-      const y = position.getY(i);
-      if (y > 0) position.setX(i, position.getX(i) * (1 - LEAN * y));
-    }
-    geometry.computeBoundingSphere();
+    leanGeometry(geometry);
     mesh.geometry = geometry;
     mesh.removeFromParent();
     mesh.position.set(0, 0, 0);
@@ -1612,25 +1675,39 @@ function lean(root) {
     mesh.scale.set(1, 1, 1);
     root.add(mesh);
   }
+  if (track) root.userData.trackMeshes = [...inTrack];
+}
+
+/** Turns a built gate's track (TRACK) to `angle` radians, anticlockwise, from its first tile at 0. */
+export function turnTrack(root, angle) {
+  const placed = new THREE.Matrix4().makeTranslation(0, RING.cy, RING_Z).multiply(new THREE.Matrix4().makeRotationZ(angle));
+  for (const mesh of root.userData.trackMeshes ?? []) {
+    const geometry = mesh.userData.trackBase.clone().applyMatrix4(placed);
+    leanGeometry(geometry);
+    mesh.geometry.dispose();
+    mesh.geometry = geometry;
+  }
 }
 
 /**
  * Builds the gate in `state` ("site", "stage1" to "stage5", or "complete"). `tracks` lists the lanes
  * (x offsets) to lay station-mode track along, each tagged with its lane (laneTrack()).
  */
-export async function build({ sunk = false, edgeHoses = false, pit = null, ...options } = {}) {
+export async function build({ sunk = false, edgeHoses = false, network = false, pit = null, track = null, ...options } = {}) {
   // Set only once the materials are loaded and reset after, so neither a build awaiting them nor the
   // models that call floor() or the icon builders directly (stargate-icon.js and the map sprites,
   // later in the same page) ever see it.
   const lit = await materials();
   SUNK = sunk;
-  EDGE_HOSES = sunk || edgeHoses;
+  NETWORK = sunk || network;
+  EDGE_HOSES = NETWORK || edgeHoses;
   PIT = pit;
+  TRACK = track;
   try {
     return buildModel(options, lit);
   } finally {
-    SUNK = EDGE_HOSES = false;
-    PIT = null;
+    SUNK = EDGE_HOSES = NETWORK = false;
+    PIT = TRACK = null;
   }
 }
 

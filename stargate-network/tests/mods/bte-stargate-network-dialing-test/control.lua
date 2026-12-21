@@ -518,6 +518,8 @@ local steps = {
     -- What the DHD window's call-out line shows (Dhd.callout_text) through the dial, each change once
     -- (on_tick). The window itself needs a player, which headless runs lack.
     storage.dhd_seen = {}
+    -- And the ring's track (scripts/ring.lua): each frame it shows, in order, each change once.
+    storage.ring_seen = {}
   end, ready = function()
     return state(g().n2).dial_planet == "gleba"
   end},
@@ -527,6 +529,20 @@ local steps = {
       serpent.line({"bte-sgn-callout.encoded-1", "bte-sgn-callout.encoded-2", "bte-sgn-callout.encoded-3",
         "bte-sgn-callout.encoded-4", "bte-sgn-callout.encoded-5", "bte-sgn-callout.encoded-6", "bte-sgn-callout.locked-7"}))
     storage.dhd_seen = nil
+    -- The track turned through the dial, both ways (a Milky Way gate's ring turns the other way for
+    -- each chevron), and came to rest with the origin at the top (frame 0), its halves drawn.
+    local frames, up, down = storage.ring_seen, false, false
+    for k = 2, #frames do
+      local step = (frames[k] - frames[k - 1]) % 66
+      if step > 0 and step < 33 then up = true elseif step > 33 then down = true end
+    end
+    storage.ring_seen = nil
+    local ring = test("ring", g().n2.unit_number)
+    expect("the ring's track turned through the dial (" .. #frames .. " frames)", #frames > 20, true)
+    expect("both ways", up and down, true)
+    expect("and rests with the origin at the top", ring and ring.frame, 0)
+    expect("no longer turning", ring and ring.turning, false)
+    expect("its two halves drawn", ring and ring.drawn.low and ring.drawn.top, true)
     near("and draws 10 % less", test("charge", g().n2.unit_number), after_dial(DHD_TICKS, storage.start_charge, DHD_SHARE, DHD_TICKS), 0.01)
     expect("the connection reaches Gleba's primary gate", state(g().n2).partner, g().g1.unit_number)
     -- A DHD dial spins and rumbles for short chevrons and, too fast for the voice, speaks only the lock.
@@ -607,6 +623,13 @@ local steps = {
 }
 
 script.on_event(defines.events.on_tick, function()
+  local frames = storage.ring_seen
+  if frames then
+    local ring = test("ring", storage.dhd1 and g().n2.unit_number)
+    if ring and ring.frame ~= frames[#frames] then
+      frames[#frames + 1] = ring.frame
+    end
+  end
   local seen = storage.dhd_seen
   if seen then
     -- From "Chevron one encoded" on: a call-out from an earlier step may still be floating.

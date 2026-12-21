@@ -20,6 +20,7 @@ local Addresses = require("scripts.addresses")
 local Gate = {}
 local ChevronTips = require("scripts.chevron_tips")
 local Radio = require("scripts.radio")
+local Ring = require("scripts.ring")
 
 local GATE = "bte-sgn-gate"
 local EXPERIMENTAL_TECH = "bte-sgn-experimental-gates"
@@ -391,7 +392,7 @@ local function geometry(record)
 end
 
 -- The hot gate (bte-sgn-gate-heat, prototypes/entities.lua): its hoses, conduits, feed cables, and
--- vents glowing as heat pipes do, and the address glyphs on its ring, which only heat shows. Drawn over
+-- vents glowing as heat pipes do, and the address glyphs on its ring's track (scripts/ring.lua). Drawn over
 -- every picture of the gate, on every planet. It fades in from 350 °C, about where a heat pipe starts
 -- to glow, and is at full strength from 1,000 °C, the store's top. record.glow_fx is the drawing.
 local GLOW_FROM, GLOW_FULL = 350, 1000
@@ -400,6 +401,8 @@ local function glow_level(temperature)
 end
 local function show_glow(record, level)
   local fx = record.glow_fx
+  -- The glyphs turn with the ring's track, and glow with it (scripts/ring.lua).
+  Ring.glow(record, level)
   if level <= 0.01 then
     if fx and fx.valid then
       fx.destroy()
@@ -503,6 +506,7 @@ end
 
 local function remove_companions(record)
   Radio.destroy(record)
+  Ring.destroy(record)
   for _, pair in pairs(record.chevron_lights or {}) do
     for _, object in pairs(pair) do
       if object.valid then
@@ -1958,6 +1962,8 @@ local function apply(record, quick, now)
   update_iris(record, now)
   advance_activation(record, store, spec, ready, now)
   show_chevrons(record, now)
+  geometry(record)
+  Ring.update(record, now)
   -- Every update, not only while polled: a gate going idle (a dial cancelled before its first chevron,
   -- a connection closed) is not polled afterwards, and its outputs must already read 0.
   write_outputs(record, now)
@@ -2297,11 +2303,33 @@ end
 -- resolve in its favour), calls `enter(entity, record)` for each traveller entering the front of a
 -- dialing gate's open portal, and destroys what enters a receiving gate. A character in a vehicle
 -- travels with the vehicle.
+-- Every tick: the track of each dialing gate (scripts/ring.lua), so it turns smoothly.
+function Gate.turn_rings()
+  local now = game.tick
+  for _, record in pairs(storage.gates or {}) do
+    if record.dial_until and record.entity.valid then
+      Ring.update(record, now)
+    end
+  end
+end
+
 function Gate.update(enter)
   local now = game.tick
   local gates = storage.gates
   -- Same-version installs do not raise on_configuration_changed. Even an idle, disabled gate
   -- must select its new layout once; Factorio already removed the obsolete companion prototypes.
+  -- Once, for gates from before the turning ring (scripts/ring.lua): a switched-off idle gate is not
+  -- polled, and same-version installs raise no on_configuration_changed.
+  if not storage.ring_drawn then
+    for _, record in pairs(gates) do
+      if record.entity.valid then
+        geometry(record)
+        record.frozen = Gate.frozen_now(record)
+        Ring.update(record, now)
+      end
+    end
+    storage.ring_drawn = true
+  end
   if not storage.flat_gate_art then
     for _, record in pairs(gates) do
       record.shown, record.tracks, record.frost = nil, nil, nil

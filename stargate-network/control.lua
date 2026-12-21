@@ -196,6 +196,7 @@ end)
 -- only while someone travels.
 script.on_event(defines.events.on_tick, function()
   Gate.collect()
+  Gate.turn_rings()
   Radio.update()
   if (storage.transfers and next(storage.transfers)) or (storage.exits and next(storage.exits)) then
     Transfer.update()
@@ -374,6 +375,17 @@ if script.active_mods["bte-stargate-network-runtime-test"] or script.active_mods
       local callout = entry and Dhd.callout_text(entry)
       return entry and {gate = entry.gate, status = entry.entity.valid and entry.entity.custom_status
         and entry.entity.custom_status.label[1], callout = callout and callout[1]}
+    end,
+    -- The ring's turning track (scripts/ring.lua): the frame shown, whether it is turning for a dial,
+    -- and which of its drawings are valid.
+    ring = function(id)
+      local record = Gate.get(id)
+      local ring = record and record.ring
+      local drawn = {}
+      for key, object in pairs(record and record.ring_fx or {}) do
+        drawn[key] = object.valid
+      end
+      return ring and {frame = ring.frame, turning = ring.plan ~= nil, drawn = drawn}
     end,
     press_dome = function(id, glyphs)
       return Dhd.press_dome(storage.dhds[id], glyphs)

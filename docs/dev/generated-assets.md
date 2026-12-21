@@ -97,14 +97,25 @@ Stargate Network's gate has a heat port box at seven of its twelve heat ports (`
 
 ## A Heat Layer From the Model
 
-Stargate Network's gate has a `heat` and a `heat-glyphs` layer (`tools/sprites/models/sgn-gate.js`), drawn by its script as a heated pipe's glow (see [`factorio-runtime.md`](factorio-runtime.md#drawing-a-heated-pipes-glow-from-a-script)). Found while making them in December 2026, by comparing previews and game screenshots beside real heat pipes:
+Stargate Network's gate has a `heat` layer, and its turning track a `track-heat` layer for the glyphs (`tools/sprites/models/sgn-gate.js`), drawn by its script as a heated pipe's glow (see [`factorio-runtime.md`](factorio-runtime.md#drawing-a-heated-pipes-glow-from-a-script)). Found while making them in December 2026, by comparing previews and game screenshots beside real heat pipes:
 
 - **What glows:** only what carries heat, as the game lights only a reactor's copper (`base/graphics/entity/nuclear-reactor/reactor-heated.png`). A first version made every part but the floor glow orange, which read as repainted, not hot. The chevrons and the port boxes, lit, read as flat orange blocks.
-- **A variant that swaps materials:** the model's `setVariant` wraps Stargate's: in `heat` it sets every other variant's pictures to the default, then gives the hot parts a hot material (tag `heat`). The others stay as they are and hide the hot parts by depth. Both layers are `webgl: true`, so a `--blender` export writes them with the rest.
+- **A variant that swaps materials:** the model's `setVariant` wraps Stargate's: in `heat` it sets every other variant's pictures to the default, then gives the hot parts a hot material (tag `heat`). The others stay as they are and hide the hot parts by depth. Both are `webgl: true`, so a `--blender` export writes them with the rest.
 - **Hot metal is a matcap:** a `MeshMatcapMaterial` whose matcap is a radial ramp of the heated pipe's colours gives the pipe's falloff, pale where a part faces the camera and red brown at its edges, unlit. Keep the parts' normal maps, not their colour maps: those darkened it to a dull red. Adding orange light over a pale grey part washed it to pinkish white; the game's mechanism draws it over instead.
 - **Glyphs from icons:** the address glyph icons are a cream fill inside a dark outline. As an alpha map, only the fill is the glyph: cut by the whole shape, outline and fill ran together into a blob. A decal must sit on the frontmost face. The ring's dial plates, 0.035 tiles proud, hid glyphs placed on the band behind them.
-- **Line art up with the model:** the ring has 36 tiles of 10 degrees, with the chevrons on the joints. The glyphs sit in the middle of the tiles, and the hoses plug into the middle of one: at a joint they looked misplaced.
+- **Line art up with the model:** the ring's rim has 36 tiles of 10 degrees, with the chevrons on the joints, and the hoses plug into the middle of one: at a joint they looked misplaced. The glyphs sit in the middle of the turning track's 33 tiles.
 - **Compare against the game:** previews by day and night are only approximations of the game's lighting. Check strength in a game screenshot beside real heat pipes at the same temperature, by day and at night.
+
+## A Part That Turns: Pieces and Cells
+
+Stargate Network's ring track (`tools/sprites/lib/sgn-track.js`) turns in the game, so it cannot be baked into the gate's pictures. Found building it (December 2026):
+
+- **Turn the unleaned geometry.** `lean()` bakes every mesh's transform into its geometry, so a part turned after the build would turn leaned. Parts in `root.userData.track` keep their geometry in the track's own frame (`trackBase`), and `turnTrack(root, angle)` turns and leans it again each frame. Only the track's own layers turn it (`animate`, `root.userData.turning`); every other layer sees it at rest.
+- **Leave it out of the still pictures.** The gate's main, base, and top pictures hide the track, which the script draws over them. The frozen pictures and the shadow keep it, at rest. Everything in front of it hides it in its own layers, as in any extra layer, so the chevrons cut holes in it.
+- **Pieces (`pieces: <cell>` on a layer):** a thin band in a large frame wastes memory, since Factorio stores whole frames. At 66 frames the track's four whole-frame layers came to about 183 MB of video memory; the band filled 8 to 9 % of each frame. `render.js` `pieceSheet` cuts the frames into the rectangles of 32-pixel cells any frame covers (each row's runs, merged down where they match) and writes every rectangle's frames to a sheet of its own (`<layer>-<n>.png`). The export's `.lua` lists them, and `prototypes/track.lua` makes one animation layer a rectangle. That gave 76 MB for three layers.
+- **Blender ignores an alpha map unless the material is `transparent`.** `blender.py` multiplies in `alphaMap` only for transparent materials, so the track's engraved glyphs (`alphaTest` alone) came out as solid dark squares over every plate in the Blender pictures, while WebGL cut them out (exported sheets and graphics screenshots, the stages and the frozen gate). The glyph materials set `transparent: true`. Changing `blender.py` instead would have moved Stargate's frozen renders.
+- **The turning layers are WebGL (`webgl: true`):** 66 frames of two layers took most of a 24-minute Blender export, and in WebGL they take seconds. Beside the Blender-lit gate they match (graphics screenshots).
+- **Static imports only:** stale detection (`sources.mjs`) follows only static `import` lines, so a model's local modules must be imported statically, or a change to them does not mark the export stale.
 
 ## Frost From a Height Map
 

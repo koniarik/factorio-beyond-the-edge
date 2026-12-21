@@ -384,6 +384,7 @@ window.renderSprite = async function (name, options = {}) {
   for (const [layer, crops] of Object.entries(layers)) {
     const extra = (model.layers ?? []).find((l) => l.name === layer);
     const result = sheet(crops, W, H, extra ? extra.halfRes : layer.startsWith("glow-") && model.glowHalfRes);
+    if (result && extra?.pieces) result.pieces = pieceSheet(crops, W, H, extra.pieces);
     if (result && extra) describeExtra(result, extra);
     if (result && patches?.regions.some(r => r.name === layer)) describeExtra(result, {span: patches.span, preview: {building: true, order: 0}});
     if (result) sheets[layer] = result;
@@ -521,6 +522,75 @@ function sheet(crops, W, H, halfRes = false) {
     line_length: lineLength,
     // Factorio `shift` is in tiles: the offset from the entity centre to the frame centre.
     shift: [(x0 + width / 2 - W / 2) / TILE, (y0 + height / 2 - H / 2) / TILE]
+  };
+}
+
+/**
+ * A layer whose frames are mostly empty (a thin band, such as Stargate Network's turning track), cut
+ * into the rectangles of `cell`-pixel cells that any frame covers: each row of cells splits into runs,
+ * and runs of the same span in consecutive rows merge. Every rectangle's frames are a sheet of their
+ * own, for an Animation with one layer a rectangle, so no layer depends on how an animation's frames
+ * count from a sheet's x and y. The game stores only the rectangles: about a quarter of the whole
+ * frame for the track at 32-pixel cells (measured).
+ */
+function pieceSheet(crops, W, H, cell) {
+  const columns = Math.ceil(W / cell), rowsOfCells = Math.ceil(H / cell);
+  const covered = new Uint8Array(columns * rowsOfCells);
+  for (const c of crops) {
+    if (!c) continue;
+    const { width, height, data } = c.image;
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        if (data[(y * width + x) * 4 + 3] > 0) covered[Math.floor((c.y0 + y) / cell) * columns + Math.floor((c.x0 + x) / cell)] = 1;
+      }
+    }
+  }
+  let open = [], rects = [];
+  for (let row = 0; row < rowsOfCells; row++) {
+    const runs = [];
+    for (let col = 0; col < columns; col++) {
+      if (!covered[row * columns + col]) continue;
+      if (runs.length && runs[runs.length - 1].end === col) runs[runs.length - 1].end = col + 1;
+      else runs.push({ start: col, end: col + 1 });
+    }
+    const next = [];
+    for (const run of runs) {
+      const same = open.find((r) => r.start === run.start && r.end === run.end);
+      if (same) { same.rows++; next.push(same); open = open.filter((r) => r !== same); }
+      else next.push({ ...run, top: row, rows: 1 });
+    }
+    rects.push(...open);
+    open = next;
+  }
+  rects.push(...open);
+  const frames = crops.length;
+  const blocks = rects.map((r) => {
+    const x = r.start * cell, y = r.top * cell;
+    const width = Math.min(W, r.end * cell) - x, height = Math.min(H, (r.top + r.rows) * cell) - y;
+    const lineLength = Math.max(1, Math.min(frames, Math.floor(MAX_SHEET / width)));
+    return { x, y, width, height, lineLength, rows: Math.ceil(frames / lineLength) };
+  });
+  const canvases = blocks.map((b) => {
+    const canvas = document.createElement("canvas");
+    canvas.width = b.width * b.lineLength;
+    canvas.height = b.height * b.rows;
+    return canvas;
+  });
+  const full = document.createElement("canvas");
+  full.width = W;
+  full.height = H;
+  const fctx = full.getContext("2d", { willReadFrequently: true });
+  crops.forEach((c, i) => {
+    fctx.clearRect(0, 0, W, H);
+    if (!c) return;
+    fctx.putImageData(c.image, c.x0, c.y0);
+    blocks.forEach((b, k) => canvases[k].getContext("2d").drawImage(full, b.x, b.y, b.width, b.height,
+      (i % b.lineLength) * b.width, Math.floor(i / b.lineLength) * b.height, b.width, b.height));
+  });
+  return {
+    frame_count: frames,
+    pieces: blocks.map((b, k) => ({ dataURL: canvases[k].toDataURL("image/png"), width: b.width, height: b.height,
+      line_length: b.lineLength, shift: [(b.x + b.width / 2 - W / 2) / TILE, (b.y + b.height / 2 - H / 2) / TILE] }))
   };
 }
 

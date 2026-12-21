@@ -115,6 +115,7 @@ The status line follows the dial: "Dialing Vulcanus: encoding chevron 3", "Chevr
 
 The ring shows the dial as well:
 
+- **Inner ring:** the ring's inner track carries the 32 glyphs and a point of origin, engraved in its face. Every gate's track is the same. For each chevron it turns that chevron's glyph to the top, under the top chevron, then holds while the chevron locks. It turns the other way for each chevron and ends with the point of origin at the top. A frozen gate's track stands still.
 - **Chevrons:** the seven chevrons light orange one by one, clockwise from the top. The two bottom chevrons stay dark; they are kept for longer addresses. All seven stay lit while the gate is connected, and they go dark when it closes or a dial fails.
 - **Call-outs:** text floats above the ring at each chevron: "Chevron one encoded" up to "Chevron six encoded", then "Chevron seven locked". A failed lock shows "Chevron seven will not lock". The DHD window shows the same call-out on its top line.
 - **Sounds:** the inner ring clatters round like a heavy ratchet between chevrons, and each chevron drops and seats with a two-part clunk. A rumble rises from chevron four, and chevron seven locks with a heavier clunk and a surge of power. A failed lock slips and winds down.
@@ -276,9 +277,9 @@ A finished gate has **twelve heat ports** on every planet, as a nuclear reactor 
 - **Heat store:** the gate holds heat up to 1,000 °C, as a reactor does, and passes it on through its ports to pipes that run cooler. A hot gate is a large heat buffer for the base. On any planet, a gate joined to a heat network also takes heat from it.
 - **A lot of mass:** one nuclear reactor beside the gate, heating nothing else, takes **10 minutes** to warm it from 15 °C to 30 °C.
 - **Upkeep:** a gate above 15 °C loses **5 MW** of heat, an eighth of a reactor.
-- **Glow:** from 350 °C the gate's hoses, conduits, feed cables, and vents glow as heat pipes do, and the 32 address glyphs on its ring appear. Both are at full strength at 1,000 °C. A cold gate shows no glyphs.
+- **Glow:** from 350 °C the gate's hoses, conduits, feed cables, and vents glow as heat pipes do, and the address glyphs engraved in its ring's inner track glow too. Both are at full strength at 1,000 °C.
 
-![A gate on Nauvis at night, ringed by heat pipes and heated from cold to 1,000 °C: its hoses and conduits glow and its address glyphs appear on the ring](docs/heat.gif)
+![A gate on Nauvis at night, ringed by heat pipes and heated from cold to 1,000 °C: its hoses and conduits glow and so do the address glyphs on the ring](docs/heat.gif)
 
 On surfaces that require heating, such as Aquilo, the gate is **warm at 30 °C**, like any other Aquilo building. Below that, it is frozen. A gate heated far above 30 °C stays warm for a long time after its heat is cut: filled to 1,000 °C, about 75 hours.
 

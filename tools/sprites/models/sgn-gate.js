@@ -6,8 +6,9 @@ import { sgnFrost } from "../lib/sgn-frost.js";
 import * as THREE from "three";
 import { heatPortBoxes } from "../lib/sgn-port-boxes.js";
 import { radioUnits } from "../lib/sgn-radio.js";
-import { RING, RING_DEPTH, RING_Z } from "../lib/stargate-parts.js";
-import stargate, { buildGate } from "./stargate.js";
+import { turnTrack } from "../lib/stargate-parts.js";
+import { glyphMaps, TRACK_AT_REST, TRACK_FRAMES, trackAngle, trackGlyphs } from "../lib/sgn-track.js";
+import stargate, { buildGate, lowClip, tagged, topClip } from "./stargate.js";
 
 // The hot gate (stargate-network/scripts/gate.lua draws it by the heat store's temperature and
 // through the critical phase): only what carries heat glows, as the game lights only a reactor's
@@ -50,81 +51,45 @@ function hotMaterial(source) {
 // camera's line of sight, so the matcap gave them its dark edge colours and they glowed too little
 // beside the hoses (seen in game screenshots).
 const GLYPH_HOT = 0xf1b797;
-const hotGlyphs = new Map();
-function hotGlyph(source) {
-  if (!hotGlyphs.has(source)) {
-    hotGlyphs.set(source, new THREE.MeshBasicMaterial({ color: GLYPH_HOT, alphaMap: source.alphaMap, alphaTest: source.alphaTest,
-      userData: { tag: "heat" } }));
-  }
-  return hotGlyphs.get(source);
-}
 
-// The address glyphs (stargate-network/graphics/glyphs/glyph-NN.png), each as an alpha map: the
-// page serves the repository at its root.
-const GLYPHS = 32;
-// The ring's tiles (lib/stargate-parts.js ring(): count).
-const RING_TILES = 36;
-async function glyphMaps() {
-  const maps = [];
-  for (let n = 1; n <= GLYPHS; n++) {
-    const image = await createImageBitmap(await (await fetch(`/stargate-network/graphics/glyphs/glyph-${String(n).padStart(2, "0")}.png`)).blob());
-    const canvas = new OffscreenCanvas(image.width, image.height);
-    const g = canvas.getContext("2d");
-    g.drawImage(image, 0, 0);
-    const pixels = g.getImageData(0, 0, image.width, image.height);
-    // An alpha map reads green. The icons are a cream fill inside a dark outline; only the fill is
-    // the glyph (cut by the whole shape, outline and fill ran together into a blob), so each pixel's
-    // alpha counts only where it is bright.
-    for (let i = 0; i < pixels.data.length; i += 4) {
-      const d = pixels.data, bright = Math.min(1, Math.max(0, ((d[i] + d[i + 1] + d[i + 2]) / 765 - 0.45) / 0.2));
-      d[i] = d[i + 1] = d[i + 2] = Math.round(d[i + 3] * bright);
-    }
-    g.putImageData(pixels, 0, 0);
-    maps.push(new THREE.CanvasTexture(canvas));
-  }
-  return maps;
-}
-
-// Added before the lean (lib/stargate-parts.js build() extras): the glyphs on the ring's front face,
-// upright along the radius as on the show's gates, evenly round the ring; the deck hides those below it. And the materials that glow.
-function heatParts(maps) {
+// The materials that glow, for setVariant ("heat").
+function heatParts() {
   return (root, m) => {
     root.userData.heatSources = new Set([m.feedSteel]);
     root.userData.vents = m.grating;
-    // Across the ring's whole front face, just proud of its rim (lib/stargate-parts.js ring(): the
-    // steel rim is RING_DEPTH + 0.04 deep), 0.62 tiles across: on the narrow dial plates alone they
-    // were too small to read.
-    const face = RING_Z + (RING_DEPTH + 0.04) / 2 + 0.01;
-    // One a tile of the ring (36, of 10 degrees; the chevrons stand on the joints), in order
-    // clockwise from the top. The four spare tiles are the lowest, under the deck.
-    const all = Array.from({ length: RING_TILES }, (_, j) => Math.PI / 2 - (j + 0.5) * 2 * Math.PI / RING_TILES);
-    const lowest = new Set([...all].sort((p, q) => Math.sin(p) - Math.sin(q)).slice(0, RING_TILES - maps.length));
-    const tiles = all.filter((a) => !lowest.has(a));
-    maps.forEach((alphaMap, i) => {
-      const a = tiles[i];
-      const glyph = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.62),
-        new THREE.MeshStandardMaterial({ color: 0x000000, alphaMap, alphaTest: 0.5 }));
-      glyph.position.set(RING.mid * Math.cos(a), RING.cy + RING.mid * Math.sin(a), face);
-      glyph.rotation.z = a - Math.PI / 2;
-      glyph.userData.heatOnly = true;
-      root.add(glyph);
-    });
   };
 }
 
-// "heat" is every hot part; "heat-glyphs" the glyphs alone, which the game draws again over the
-// heat at a stronger tint so their thin strokes glow as much as the hoses (seen in game screenshots).
+// The track's own pictures: "track" and "track-top" draw it below and above the ring's centre line,
+// as the gate's body and top companion are split; "track-heat" its glyphs alone, glowing, whole as
+// the heat layer is, which the game draws over the heat layer untinted, with a light copy, so their
+// thin strokes glow as much as the hoses (seen in game screenshots). Everywhere else the
+// track stays out of the gate's pictures (the script draws it over them), except where it stands
+// still: the frozen pictures, at rest, and the shadow.
+const TRACK_PICTURES = { "track": ["track", lowClip], "track-top": ["track-top", topClip] };
+const TRACK_HEAT = { "track-heat": null };
+const STILL = new Set(["frost", "top-frozen", "shadow"]);
+const hotTrackGlyphs = new Map();
+function hotTrackGlyph(source, clip) {
+  const key = `${source.uuid}:${clip === topClip}`;
+  if (!hotTrackGlyphs.has(key)) {
+    hotTrackGlyphs.set(key, new THREE.MeshBasicMaterial({ color: GLYPH_HOT, alphaMap: source.alphaMap, alphaTest: source.alphaTest,
+      clippingPlanes: clip, userData: { tag: "heat" } }));
+  }
+  return hotTrackGlyphs.get(key);
+}
+
+// "heat" is every hot part but the glyphs, which turn with the track (track-heat).
 function setVariant(root, name) {
-  const hotVariant = name === "heat" || name === "heat-glyphs";
-  stargate.setVariant(root, hotVariant ? null : name);
-  root.traverse((mesh) => {
-    if (mesh.userData.heatOnly) mesh.visible = hotVariant;
-  });
-  if (name === "heat-glyphs") {
-    root.traverse((mesh) => {
-      if (mesh.userData.heatOnly) mesh.material = hotGlyph(mesh.material);
-    });
-    return;
+  const trackVariant = name in TRACK_PICTURES || name in TRACK_HEAT;
+  root.userData.turning = trackVariant;
+  stargate.setVariant(root, name === "heat" || trackVariant ? null : name);
+  const meshes = root.userData.trackMeshes ?? [];
+  for (const mesh of meshes) {
+    mesh.visible = trackVariant || STILL.has(name) || !(name === null || name === "top" || /^base-/.test(name ?? ""));
+    const source = mesh.userData.original ?? mesh.material;
+    if (name in TRACK_PICTURES) mesh.material = tagged(source, ...TRACK_PICTURES[name]);
+    else if (name in TRACK_HEAT) mesh.material = mesh.userData.glyph ? hotTrackGlyph(source, TRACK_HEAT[name]) : source;
   }
   if (name !== "heat") return;
   const { heatSources, vents } = root.userData;
@@ -132,9 +97,10 @@ function setVariant(root, name) {
     if (!mesh.isMesh || !mesh.visible || mesh.material.transparent) return;
     const source = mesh.userData.original ?? mesh.material;
     // The vents on the side machinery stand above the deck; the deck's own gratings stay cold.
-    const glows = mesh.userData.heatOnly || (mesh.geometry?.type === "TubeGeometry" && !mesh.userData.cold) || heatSources?.has(source)
+    if (mesh.userData.trackBase) return;
+    const glows = (mesh.geometry?.type === "TubeGeometry" && !mesh.userData.cold) || heatSources?.has(source)
       || (source === vents && mesh.position.y > 0.8);
-    if (glows) mesh.material = mesh.userData.heatOnly ? hotGlyph(mesh.material) : hotMaterial(source);
+    if (glows) mesh.material = hotMaterial(source);
   });
 }
 
@@ -156,13 +122,27 @@ export default {
   // so the preview shows only the vanilla reference.
   references: stargate.references.filter((ref) => !ref.model),
   layers: [...stargate.layers, { name: "heat", tag: "heat", variant: "heat", webgl: true, frames: 1, preview: { blend: "additive" } },
-    { name: "heat-glyphs", tag: "heat", variant: "heat-glyphs", webgl: true, frames: 1, preview: { blend: "additive" } }],
+    // The track turns a whole turn over its frames (animate); the game steps them by script.
+    // Exported in 32-pixel pieces (render.js pieceSheet): the band covers 8 % of each frame. Rendered
+    // by WebGL, in seconds: in Blender its 66 frames took most of a 24-minute export.
+    ...["track", "track-top"].map((name) => ({ name, tag: name, variant: name, webgl: true, frames: TRACK_FRAMES, pieces: 32, preview: {} })),
+    { name: "track-heat", tag: "heat", variant: "track-heat", webgl: true, frames: TRACK_FRAMES, pieces: 32,
+      preview: { blend: "additive" } }],
+  shadowVariant: "shadow",
   setVariant,
+  // `t` runs 0 to 1 over a layer's frames: in the track's own layers the track turns once, from its
+  // rest (trackAngle); in every other layer it stays at rest.
+  animate(root, t) {
+    stargate.animate?.(root, t);
+    const frame = root.userData.turning ? t * TRACK_FRAMES : 0;
+    if (root.userData.trackFrame === frame) return;
+    root.userData.trackFrame = frame;
+    turnTrack(root, trackAngle(frame));
+  },
   build: async () => {
-    const maps = await glyphMaps();
-    const boxes = heatPortBoxes(), radio = radioUnits(), heat = heatParts(maps);
-    return buildGate({ sunk: true, frost: sgnFrost, extras: (root, m, parts) => {
-      boxes(root, m, parts); radio(root, m, parts); heat(root, m, parts);
+    const boxes = heatPortBoxes(), radio = radioUnits(), heat = heatParts(), glyphs = trackGlyphs(await glyphMaps());
+    return buildGate({ sunk: true, frost: sgnFrost, track: TRACK_AT_REST, extras: (root, m, parts) => {
+      boxes(root, m, parts); radio(root, m, parts); heat(root, m, parts); glyphs(root);
     } });
   }
 };

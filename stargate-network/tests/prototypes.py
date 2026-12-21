@@ -500,10 +500,13 @@ def check_graphics(t):
         t.check("the attractor is hidden", bolt.get("hidden"), True)
     heat = t.prototype("sprite", "bte-sgn-gate-heat")
     if heat:
-        # Drawn as the game draws a heated pipe: tinted, with a copy as light; then the glyphs again.
+        # Drawn as the game draws a heated pipe: tinted, with a copy as light. The glyphs glow with the
+        # turning track instead (bte-sgn-track-heat, below).
         heat_layers = heat.get("layers", [])
-        t.check("the gate's heat glow has the heat and the glyphs, each with its light", len(heat_layers), 4)
-        t.check("half its layers are light", sum(1 for layer in heat_layers if layer.get("draw_as_light")), 2)
+        t.check("the gate's heat glow is the heat and its light", len(heat_layers), 2)
+        t.check("one layer is light", sum(1 for layer in heat_layers if layer.get("draw_as_light")), 1)
+        glyph_glow = (t.prototype("animation", "bte-sgn-track-heat") or {}).get("layers") or []
+        t.check("the glyphs' glow has a light copy of every piece", (len(glyph_glow) % 2, sum(1 for l in glyph_glow if l.get("draw_as_light")) * 2 == len(glyph_glow)), (0, True))
         # Warmer than the heated pipe's own tint, to match one beside the gate (prototypes/entities.lua).
         t.check("tinted to match the game's heated pipes", heat_layers[0].get("tint") if heat_layers else None, [0.6, 0.52, 0.25, 0.6])
     # Sites and stages carry the gate's heat store (scripts/construction.lua): no thermometer any more.
@@ -685,6 +688,14 @@ def check_technology(t):
     for name in ("bte-sgn-belt-edge", "bte-sgn-belt-edge-light", "bte-sgn-belt-frozen-north", "bte-sgn-belt-frozen-south"):
         t.check(f"{name} exists", t.prototype("sprite", name) is not None, True)
     t.check("no picture per tier remains", [n for n in t.names("animation", "bte-sgn-belt-") if n not in ("bte-sgn-belt-conveyor", "bte-sgn-belt-conveyor-light")], [])
+    # The ring's turning track (prototypes/track.lua): three animations of 66 frames from their pieces,
+    # and the frame count published for scripts/ring.lua.
+    track = (t.prototype("mod-data", "bte-sgn-track") or {}).get("data", {})
+    t.check("the track turns in 66 frames, two a tile of 33", (track.get("frames"), track.get("tiles"), track.get("origin_tile")), (66, 33, 32))
+    for name in ("bte-sgn-track", "bte-sgn-track-top", "bte-sgn-track-heat"):
+        layers = (t.prototype("animation", name) or {}).get("layers") or []
+        t.check(f"{name} is made of pieces of 66 frames", (len(layers) > 1, {l.get("frame_count") for l in layers}), (True, {66}))
+    t.check("one track for every planet: no per-planet origin pictures", t.names("sprite", "bte-sgn-origin-"), [])
     for name in ("iris", "iris-closed", "idc"):
         t.check(f"the {name} signal exists", t.prototype("virtual-signal", "bte-sgn-" + name) is not None, True)
     t.check("all stargate technologies", t.names("technology", "bte-sgn-"), [

@@ -3,7 +3,7 @@
 // in exports.lock.json when the sprites were last exported, so a change anywhere in that set marks
 // the export stale.
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -11,6 +11,10 @@ export const HERE = dirname(fileURLToPath(import.meta.url));
 // The renderer, which every export passes through.
 const RENDERER = ["render.js", "render.mjs", "blender.js", "blender.py"];
 const IMPORT = /(?:^|\n)\s*import\s+(?:[^"'`]*?\s+from\s+)?["'](\.{1,2}\/[^"']+)["']/g;
+// A module that fetches files at run time names their folder, relative to the repository, on a line
+// `// @sources <folder>`, so every .png there counts as a source too (the glyph icons, lib/sgn-track.js).
+const FETCHED = /\/\/\s*@sources\s+(\S+)/g;
+const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 
 /** The local files a module imports, itself included, in a stable order. */
 export function closure(file, seen = new Set()) {
@@ -19,6 +23,9 @@ export function closure(file, seen = new Set()) {
   seen.add(path);
   const text = readFileSync(path, "utf8");
   for (const [, spec] of text.matchAll(IMPORT)) closure(join(dirname(path), spec), seen);
+  for (const [, folder] of text.matchAll(FETCHED)) {
+    for (const file of readdirSync(join(REPO, folder)).filter((f) => f.endsWith(".png")).sort()) seen.add(join(REPO, folder, file));
+  }
   return seen;
 }
 

@@ -490,8 +490,8 @@ data:extend({store})
 -- {0.5, 0.4, 0.3, 0.5}, with a copy drawn as light for the night. The sheet is opaque where the
 -- game's heated pipe sprite is about 20 % opaque, yet the full tint matched the pipes beside it: a
 -- quarter of it was invisible (seen in graphics screenshots). The script scales it by the heat.
-local function heat_layer(tint, light, sheet)
-  return util.sprite_load("__bte-stargate-network__/graphics/entity/stargate/stargate-" .. (sheet or "heat"),
+local function heat_layer(tint, light)
+  return util.sprite_load("__bte-stargate-network__/graphics/entity/stargate/stargate-heat",
     {scale = 0.5, priority = "medium", draw_as_light = light or nil, tint = tint})
 end
 data:extend({{
@@ -502,10 +502,9 @@ data:extend({{
   -- Matched to a vanilla heat pipe at 1,000 °C beside the gate, sampled on graphics screenshots: by
   -- day 183, 132, 93 against the pipe's 190, 133, 97, by night 160, 84, 65 against 164, 98, 70. A
   -- tinted light layer changed nothing at night.
-  -- The glyphs again on top, untinted, with their own light: their thin strokes glowed too little at
-  -- the pipes' tint alone (seen in graphics screenshots).
-  layers = {heat_layer({0.6, 0.52, 0.25, 0.6}), heat_layer({1, 1, 1, 1}, true),
-    heat_layer({1, 1, 1, 1}, false, "heat-glyphs"), heat_layer({1, 1, 1, 1}, true, "heat-glyphs")}
+  -- The glyphs turn with the ring's track, so their glow does too: bte-sgn-track-heat
+  -- (prototypes/track.lua), drawn over this at the same strength (scripts/ring.lua).
+  layers = {heat_layer({0.6, 0.52, 0.25, 0.6}), heat_layer({1, 1, 1, 1}, true)}
 }})
 
 -- The portal forming and collapsing (models/sgn-gate.js, half-res baked cover+glow), played once

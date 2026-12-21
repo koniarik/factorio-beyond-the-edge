@@ -4,6 +4,7 @@
 // under assembly matches the finished frozen gate.
 import { build } from "../lib/stargate-parts.js";
 import { SGN_FROZEN_LAYER, sgnStage, sgnStageVariant } from "../lib/sgn-frost.js";
+import { sgnStageOptions } from "../lib/sgn-track.js";
 import stage2 from "./stargate-stage2.js";
 
 // The arcs of the ring that stand in this stage (lib/stargate-parts.js, STATES), for the icicles.
@@ -15,6 +16,6 @@ export default {
   setVariant: sgnStageVariant,
   export: "stargate-network/graphics/entity/assembling/assembling-2",
   async build() {
-    return sgnStage(await build({ state: "stage2", pit: "open" }), RING_ARCS);
+    return sgnStage(await build({ state: "stage2", pit: "open", ...(await sgnStageOptions()) }), RING_ARCS);
   }
 };
