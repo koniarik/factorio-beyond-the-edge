@@ -142,6 +142,9 @@ Drafts of Stargate Network's planned items (December 2026), not yet exported: th
 - **Light for cut-out parts:** `renderIcon`'s key light comes from the north-west, which left a part's front face in shade and the icons far darker than vanilla's. A key light from the upper left towards the viewer, environment light of about 1.1, and exposure of about 1.3 brought them level.
 - **A glyph at icon size:** engraved dark on a cold tile, it was lost at 32 px; lit in the hot colour inside the glyph's full outline it reads.
 - **Tinting a vanilla icon:** the game's icon tint multiplies every pixel by one colour, and stacked tinted layers add up to one multiply. It cannot keep shadows near black while turning highlights cyan; a recoloured copy (a luminance curve) can, and Factorio's terms allow derived assets in a mod (Mod Portal section).
+- **Dark metal in the tracer:** a near-black metal colour mirrors nothing and reads as navy plastic. A mid blue grey with `diffuse: 0.3` reads as dark metal (the velarium conductor drafts, `lib/sgn-conductor-icons.js`).
+- **Thin wire:** a winding 2 to 3 px wide needs its grooves painted dark and its crests light, or it reads as orange plastic. Thin tie rods across a coil throw shadows that read as damage at icon size.
+- **Framing:** the tracer's frame clips a tall item when `fill` goes above about 0.92.
 - **Comparison sheets:** a belt mock-up must carry the same icons in the same order as the row above it, one under each column; the user found a mixed belt confusing. Crop the icon over a slot-grey square with alpha kept (`overlay`), or its edges come out black. In zsh, `"$i:layout"` in an ffmpeg filter is read as a variable modifier; write `${i}`.
 
 ### Snow Painted on the Keys
