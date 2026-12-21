@@ -638,6 +638,17 @@ def check_dhd(t):
         t.check("the DHD is 2x2", dhd.get("selection_box"), [[-1, -1], [1, 1]])
         t.check("the DHD freezes unless heated", dhd.get("heating_energy"), "50kW")
         t.check("the DHD is mined back into its item", dhd.get("minable", {}).get("result"), "bte-sgn-dhd")
+        graphics = dhd.get("graphics_set", {})
+        layers = graphics.get("animation", {}).get("layers", [])
+        t.check("the DHD draws the drum and its shadow",
+                [(layer.get("filename"), bool(layer.get("draw_as_shadow")), layer.get("scale")) for layer in layers],
+                [("__bte-stargate-network__/graphics/entity/dhd/dhd-main.png", False, 0.5),
+                 ("__bte-stargate-network__/graphics/entity/dhd/dhd-shadow.png", True, 0.5)])
+        frozen = graphics.get("frozen_patch", {})
+        t.check("a frozen DHD draws the frosted drum", frozen.get("filename"),
+                "__bte-stargate-network__/graphics/entity/dhd/dhd-frozen.png")
+        t.check("the frost covers the drum exactly", [frozen.get(k) for k in ("width", "height", "shift", "scale")],
+                [layers[0].get(k) for k in ("width", "height", "shift", "scale")] if layers else None)
 
 
 def check_technology(t):

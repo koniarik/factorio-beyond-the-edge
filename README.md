@@ -36,7 +36,7 @@ A redesign of Stargate that follows the rules of the Stargate shows, as a separa
 
 - Gates dial a planet's address in Fulgoran glyphs, one chevron at a time, from their window or by circuit.
 - One gate per planet can be active, and travel is one way: whatever enters the receiving gate is destroyed.
-- A **DHD** beside a gate dials faster and checks the destination first.
+- A **dialing console** beside a gate dials faster and checks the destination first.
 - Each chevron lights with its own sound and call-out, spoken by a generated voice, and the receiving gate lights in step.
 - An opening vortex, the kawoosh, destroys anything in front of both gates as a connection locks.
 - A connection left open past 38 minutes makes the dialing gate explode.

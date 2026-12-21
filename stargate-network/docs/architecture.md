@@ -149,7 +149,7 @@ Design: [PLAN.md](../PLAN.md#dialing) and [PLAN.md](../PLAN.md#one-active-gate-p
 
 ## Dial Home Device
 
-Code: `scripts/dhd.lua` (links and the keypad window), `prototypes/dhd.lua`. Player rules: [README.md](../README.md#dial-home-device).
+Code: `scripts/dhd.lua` (links and the keypad window), `prototypes/dhd.lua`. Player rules: [README.md](../README.md#dialing-console).
 
 - **Prototype:** a 2x2 `assembling-machine` on a void energy source with a hidden no-op recipe (`bte-sgn-dhd-idle`), kept `disabled_by_script`, because only machine types freeze on Aquilo. `heating_energy` is 50 kW. Placeholder art is the accumulator's picture.
 - **Links:** `storage.dhds[DHD unit number] = {entity, gate}`, and `record.dhd` on the gate. A DHD links on build to the nearest gate of its force on its surface within 6 tiles of the gate's 14x14 footprint that has no DHD, ties by unit number. A removed DHD frees its gate, and the nearest unlinked DHD then takes it (`relink_near`). A removed gate sends its DHD looking for another gate, skipping the dying one. `Dhd.rebuild` (init and configuration change) adopts DHDs and drops stale links. `LuaEntity.custom_status` shows the link, or that the DHD is frozen. Every 30 ticks `Dhd.update` drops DHDs removed without an event, links unlinked ones (a gate freed, built, or changed force), and refreshes every status (renamed gates, freezing). A cloned DHD registers as new (`on_entity_cloned`). The window closes on a surface change or controller change (cutscenes clear `player.opened` without `on_gui_closed`), and when its DHD is gone; its `layout_version` tag rebuilds a window saved open.

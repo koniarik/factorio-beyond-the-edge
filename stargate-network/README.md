@@ -1,15 +1,15 @@
 # Beyond the Edge: Stargate Network
 
-> **In development.** Stargate Network is a show-accurate redesign of Stargate, planned in [PLAN.md](PLAN.md). It started as a copy of Stargate 0.1.2. Planet addresses, dialing, the DHD, the 38-minute limit, the chevron lights, the dial's sounds and voice, the kawoosh, and the iris have shipped. New art for the gate and the DHD is still to come.
+> **In development.** Stargate Network is a show-accurate redesign of Stargate, planned in [PLAN.md](PLAN.md). It started as a copy of Stargate 0.1.2. Planet addresses, dialing, the dialing console, the 38-minute limit, the chevron lights, the dial's sounds and voice, the kawoosh, and the iris have shipped. The dialing console has its own art; its icon, remnants, and lights are still to come.
 
 **Beyond the Edge: Stargate Network** is a standalone mod for **Factorio: Space Age**. It adds player-built gates that dial each other across planets, following the rules of the Stargate shows. Characters, vehicles, wildlife, and trains (manual or automated) travel from a dialing gate to the gate it reached.
 
 The mod adds:
-- Four technologies: **Experimental Gates**, **Dial Home Device**, **Stargate Rail Transit**, and **Stargate Iris**.
+- Four technologies: **Experimental Gates**, **Dialing Console**, **Stargate Rail Transit**, and **Stargate Iris**.
 - A <img src="../docs/icons/bte-sgn-construction-kit.png" width="24" height="24" alt=""> **Stargate Construction Kit** that fits in one rocket.
 - A **Stargate Construction Site** that collects bulk materials on the ground.
 - The permanent **Stargate**.
-- The **Dial Home Device** (DHD), a pedestal that dials its gate faster and checks the destination first.
+- The **dialing console**, a drum that dials its gate faster and checks the destination first.
 
 ## How it works
 
@@ -29,7 +29,7 @@ The mod adds:
 | Technology | Cost | Unlocks |
 | --- | --- | --- |
 | <img src="../docs/icons/technology/bte-sgn-experimental-gates.png" width="48" height="48" alt=""><br>**Experimental Gates** | 1,000 × 60 s | The <img src="../docs/icons/bte-sgn-construction-kit.png" width="24" height="24" alt=""> **Stargate Construction Kit** recipe, and dialing with the gate's built-in dialing computer. |
-| <img src="../docs/icons/technology/bte-sgn-dial-home-device.png" width="48" height="48" alt=""><br>**Dial Home Device** | 2,000 × 60 s | The <img src="../docs/icons/bte-sgn-control-crystal.png" width="24" height="24" alt=""> **Control Crystal** and <img src="../docs/icons/bte-sgn-dhd.png" width="24" height="24" alt=""> **Dial Home Device** recipes. |
+| <img src="../docs/icons/technology/bte-sgn-dial-home-device.png" width="48" height="48" alt=""><br>**Dialing Console** | 2,000 × 60 s | The <img src="../docs/icons/bte-sgn-control-crystal.png" width="24" height="24" alt=""> **Control Crystal** and <img src="../docs/icons/bte-sgn-dhd.png" width="24" height="24" alt=""> **dialing console** recipes. |
 | <img src="../docs/icons/technology/bte-sgn-rail-transit.png" width="48" height="48" alt=""><br>**Stargate Rail Transit** | 5,000 × 60 s | **Train station** mode (**Single track** or **Double track**), so trains pass through a gate's connection. |
 | <img src="../docs/icons/technology/bte-sgn-iris.png" width="48" height="48" alt=""><br>**Stargate Iris** | 10,000 × 60 s, after Stargate Rail Transit and Promethium Science Pack | Building an **iris** into a gate ([Iris](#iris)). |
 
@@ -105,7 +105,7 @@ A full gate with a destination dials it: **7 chevrons of 2.5 s** (17.5 s in all)
 - whole trains, if any of their carriages is in the zone
 - every building, rails and belts included, and rocks, ruins, enemy nests, worms, and landmines
 
-It takes 0.6 s to reach its full length, so the far end is struck last. With Construction Robotics researched, destroyed buildings leave ghosts for construction robots to rebuild. A demolisher dies if its head is in the zone. A gate whose [iris](#iris) is fully closed as it locks has no kawoosh. Robots flying in to rebuild while it lasts are destroyed with what they carry. The gate itself and its DHD are spared, and so are other mods' hidden parts, which nothing could rebuild, and so is anything wholly beside the ring or past the 12 tiles. This happens at both gates, the receiving one too.
+It takes 0.6 s to reach its full length, so the far end is struck last. With Construction Robotics researched, destroyed buildings leave ghosts for construction robots to rebuild. A demolisher dies if its head is in the zone. A gate whose [iris](#iris) is fully closed as it locks has no kawoosh. Robots flying in to rebuild while it lasts are destroyed with what they carry. The gate itself and its dialing console are spared, and so are other mods' hidden parts, which nothing could rebuild, and so is anything wholly beside the ring or past the 12 tiles. This happens at both gates, the receiving one too.
 
 ![The kawoosh bursting from the dialing gate on Nauvis and the receiving gate on Vulcanus, killing an engineer in front of each](docs/kawoosh.gif)
 
@@ -117,9 +117,9 @@ The ring shows the dial as well:
 
 - **Inner ring:** the ring's inner track carries the 32 glyphs and a point of origin, engraved in its face. Every gate's track is the same. For each chevron it turns that chevron's glyph to the top, under the top chevron, then holds while the chevron locks. It turns the other way for each chevron and ends with the point of origin at the top. A frozen gate's track stands still.
 - **Chevrons:** the seven chevrons light orange one by one, clockwise from the top. The two bottom chevrons stay dark; they are kept for longer addresses. All seven stay lit while the gate is connected, and they go dark when it closes or a dial fails.
-- **Call-outs:** text floats above the ring at each chevron: "Chevron one encoded" up to "Chevron six encoded", then "Chevron seven locked". A failed lock shows "Chevron seven will not lock". The DHD window shows the same call-out on its top line.
+- **Call-outs:** text floats above the ring at each chevron: "Chevron one encoded" up to "Chevron six encoded", then "Chevron seven locked". A failed lock shows "Chevron seven will not lock". The dialing console window shows the same call-out on its top line.
 - **Sounds:** the inner ring clatters round like a heavy ratchet between chevrons, and each chevron drops and seats with a two-part clunk. A rumble rises from chevron four, and chevron seven locks with a heavier clunk and a surge of power. A failed lock slips and winds down.
-- **Voice:** a generated voice speaks the call-outs, heard only near the gate. A dialing-computer dial speaks every chevron. A DHD dial is too fast for its chevrons and speaks only "Chevron seven locked". The gate being dialed speaks "Incoming wormhole" either way.
+- **Voice:** a generated voice speaks the call-outs, heard only near the gate. A dialing-computer dial speaks every chevron. A dial from a dialing console is too fast for its chevrons and speaks only "Chevron seven locked". The gate being dialed speaks "Incoming wormhole" either way.
 - **Receiving gate:** the gate being dialed lights its chevrons in step and clunks with them. At its first chevron it sounds an alarm and shows and speaks "Incoming wormhole". Its seventh chevron locks when the connection opens. It does so only if it is free when the dial starts. If another gate on its planet becomes the primary gate during the dial, the lock still goes to that one.
 
 ### Rules of the network
@@ -127,7 +127,7 @@ The ring shows the dial as well:
 The network follows the Stargate shows and is shared by every force.
 
 - **One active gate per planet:** while any gate on a planet holds a connection, dialing or receiving, no other gate on that planet can dial or be reached.
-- **The primary gate:** a dial to a planet reaches its oldest gate with the **Primary** signal above 0 on its circuit input. Without one, it reaches the oldest gate with a **DHD**, or without one, the planet's **oldest gate** (the one built first), whichever force owns it. A planet with a rail gate and a belt gate can so pick which one receives.
+- **The primary gate:** a dial to a planet reaches its oldest gate with the **Primary** signal above 0 on its circuit input. Without one, it reaches the oldest gate with a **dialing console**, or without one, the planet's **oldest gate** (the one built first), whichever force owns it. A planet with a rail gate and a belt gate can so pick which one receives.
 - **Chevron seven will not lock:** a dial that reaches its last chevron fails if the destination has no gate, or if a gate there is already connected. The energy drawn is lost. The gate dials again once it is recharged, as long as it keeps its destination.
 - **Races:** the first dial to lock its last chevron wins. A connection that locks onto a planet cancels any dial in progress there. When two dials lock at the same moment, the older dialing gate wins.
 - **One-way travel:** only the dialing gate sends. Characters, vehicles, and wildlife that enter the receiving gate's veil from the front are **destroyed**, except a traveller that has just come out of it. A train driven into a receiving gate stops behind the ring.
@@ -138,36 +138,36 @@ The network follows the Stargate shows and is shared by every force.
 
 **Tip:** Without a circuit, a gate keeps dialing its destination: as soon as one connection closes, it recharges and dials again.
 
-### Dial Home Device
+### Dialing console
 
-A **Dial Home Device** (DHD) is a 2×2 pedestal built beside a gate. It links to the nearest gate of its force within **6 tiles** of the gate's footprint that has no DHD yet. A second DHD near the same gate stays unlinked until that gate loses its DHD. Its status shows which gate it is linked to.
+A **dialing console** is a 2×2 drum built beside a gate, with the glyph keys on its dial. It links to the nearest gate of its force within **6 tiles** of the gate's footprint that has no dialing console yet. A second dialing console near the same gate stays unlinked until that gate loses its dialing console. Its status shows which gate it is linked to.
 
-![The Nauvis gate dialing Vulcanus from a DHD beside it, seven chevrons in 5.25 s, then the kawoosh](docs/dhd.gif)
+![The Nauvis gate dialing Vulcanus from a dialing console beside it, seven chevrons in 5.25 s, then the kawoosh](docs/dhd.gif)
 
-| | With a DHD | Dialing computer (no DHD) |
+| | With a dialing console | Dialing computer (no dialing console) |
 | --- | --- | --- |
 | **Seven chevrons** | 0.75 s each, 5.25 s in all | 2.5 s each, 17.5 s in all |
 | **Energy** | 7.3 GJ (73 % of the bank) | 8 GJ (80 % of the bank) |
 | **Busy or empty destination** | Refused before dialing, at no cost | Fails at chevron seven, losing the energy drawn |
 | **Primary gate** | Yes, before older gates without one | Only as the oldest gate |
 
-Selecting a DHD opens its keypad:
+Selecting a dialing console opens its keypad:
 
 - The **top line** shows the gate's call-out while it dials, and its status otherwise.
 - Below it are the linked gate, its planet's **address**, and its destination.
 - Six **slots** show the glyphs entered so far, followed by the planet's point of origin, which every dial from there ends with.
 - The **glyph keys** press glyphs one by one, six at most and none twice.
 - The **address book** lists the planets the force knows, each with its icon and the address that dials it from there. Clicking one presses its six glyphs. The planet itself is listed first, with its own address; it cannot be dialed.
-- The **Dial** button, the DHD's dome, sets the entered address as the gate's destination. **Disengage** clears the destination, which closes the connection. **Clear** empties the slots.
+- The **Dial** button, the dialing console's dome, sets the entered address as the gate's destination. **Disengage** clears the destination, which closes the connection. **Clear** empties the slots.
 
 A wired gate's circuit input overrides the keypad, as it overrides the gate window; the keypad then shows the destination set by the circuit.
 
-A DHD frozen on Aquilo works like no DHD: the gate dials with its computer and is not primary. Each DHD needs **50 kW of heat** there.
+A dialing console frozen on Aquilo works like no dialing console: the gate dials with its computer and is not primary. Each dialing console needs **50 kW of heat** there.
 
 | Recipe | Made in | Time | Ingredients |
 | --- | --- | --- | --- |
 | <img src="../docs/icons/bte-sgn-control-crystal.png" width="24" height="24" alt=""> Control Crystal | Electromagnetic Plant | 10 s | <img src="../docs/icons/holmium-plate.png" width="24" height="24" alt=""> 5 Holmium Plates, <img src="../docs/icons/quantum-processor.png" width="24" height="24" alt=""> 1 Quantum Processor |
-| <img src="../docs/icons/bte-sgn-dhd.png" width="24" height="24" alt=""> Dial Home Device | Assembling machine | 30 s | <img src="../docs/icons/bte-sgn-control-crystal.png" width="24" height="24" alt=""> 8 Control Crystals, <img src="../docs/icons/supercapacitor.png" width="24" height="24" alt=""> 10 Supercapacitors, <img src="../docs/icons/refined-concrete.png" width="24" height="24" alt=""> 50 Refined Concrete, <img src="../docs/icons/tungsten-plate.png" width="24" height="24" alt=""> 20 Tungsten Plates |
+| <img src="../docs/icons/bte-sgn-dhd.png" width="24" height="24" alt=""> Dialing console | Assembling machine | 30 s | <img src="../docs/icons/bte-sgn-control-crystal.png" width="24" height="24" alt=""> 8 Control Crystals, <img src="../docs/icons/supercapacitor.png" width="24" height="24" alt=""> 10 Supercapacitors, <img src="../docs/icons/refined-concrete.png" width="24" height="24" alt=""> 50 Refined Concrete, <img src="../docs/icons/tungsten-plate.png" width="24" height="24" alt=""> 20 Tungsten Plates |
 
 ### Dialing by circuit
 
@@ -423,4 +423,4 @@ With one active gate per planet, a train going out and a train coming back canno
   - [Stargate railway mechanics](docs/railway.md): stop braking geometry, carriage cloning, coupling guards at high speed, chaining several gates, curved-approach rendering quirks, and a comparison with RiftRail and the Space Exploration space elevator.
   - [Power bank mechanics](../docs/power.md): shared capacitor model, self-discharge, and surplus sharing.
   - [Plan](PLAN.md): the agreed show-accurate design and what is still open.
-- **Asset attribution:** All construction stages, ring and track sprites, remnants, map markers, GUI track diagrams, item and technology icons, and gate, dial, DHD, and train sounds are original assets generated by scripts in this repository. The glyph signal icons are rendered from the Noto Sans Tifinagh and Noto Sans Carian fonts (SIL Open Font License 1.1). The Dial Home Device and Control Crystal use placeholder art from the base game's accumulator and Space Age's quantum processor until their own sprites are rendered. The call-out voice is generated with [Piper](https://github.com/OHF-Voice/piper1-gpl) and its en_US John voice (MIT), which was trained on public-domain LibriVox recordings.
+- **Asset attribution:** All construction stages, ring and track sprites, remnants, map markers, GUI track diagrams, item and technology icons, and gate, dial, dialing console, and train sounds are original assets generated by scripts in this repository. The glyph signal icons are rendered from the Noto Sans Tifinagh and Noto Sans Carian fonts (SIL Open Font License 1.1). The dialing console's icon and remnants and the Control Crystal use placeholder art from the base game's accumulator and Space Age's quantum processor until their own are rendered. The call-out voice is generated with [Piper](https://github.com/OHF-Voice/piper1-gpl) and its en_US John voice (MIT), which was trained on public-domain LibriVox recordings.

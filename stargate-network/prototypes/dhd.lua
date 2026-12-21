@@ -6,8 +6,17 @@
 -- only machine types freeze on Aquilo (docs/dev/factorio-prototypes.md), and the DHD's crystals
 -- must be kept warm too. It never crafts (disabled_by_script).
 --
--- Placeholder art: the base game's accumulator, until the sprite renderer (tools/sprites/) draws a
--- pedestal of its own.
+-- Its art is the drum (tools/sprites/models/sgn-dhd-drum.js, design C, picked on 2026-12-21), with a
+-- frozen picture from the gate's frost. The icon, remnants, and the key and lamp lights are still the
+-- accumulator's or missing.
+local sprites = "__bte-stargate-network__/graphics/entity/dhd/dhd-"
+local function sprite(layer, options)
+  options = options or {}
+  options.scale = 0.5
+  options.priority = "high"
+  return util.sprite_load(sprites .. layer, options)
+end
+
 data:extend({
   {type = "recipe-category", name = "bte-sgn-dhd"},
   {
@@ -81,6 +90,8 @@ data:extend({
     dying_explosion = "accumulator-explosion",
     collision_box = {{-0.9, -0.9}, {0.9, 0.9}},
     selection_box = {{-1, -1}, {1, 1}},
+    -- The drum's dial reaches 1.8 tiles above the centre, past the 1-tile box (the accumulator sets 0.5).
+    drawing_box_vertical_extension = 0.8,
     crafting_categories = {"bte-sgn-dhd"},
     fixed_recipe = "bte-sgn-dhd-idle",
     crafting_speed = 1,
@@ -88,7 +99,11 @@ data:extend({
     energy_source = {type = "void"},
     heating_energy = feature_flags["freezing"] and "50kW" or nil,
     show_recipe_icon = false,
-    graphics_set = {animation = table.deepcopy(data.raw.accumulator.accumulator.chargable_graphics.picture)},
+    graphics_set = {
+      animation = {layers = {sprite("main"), sprite("shadow", {draw_as_shadow = true})}},
+      -- Drawn over the building while it is frozen on Aquilo: the whole drum frosted, as the gate is.
+      frozen_patch = sprite("frozen")
+    },
     open_sound = data.raw.accumulator.accumulator.open_sound,
     close_sound = data.raw.accumulator.accumulator.close_sound
   }
