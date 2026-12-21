@@ -355,9 +355,10 @@ Why each planet (agreed on 2026-12-21):
 
 A portable power source, as SG teams bring a naquadah generator to a gate. It is meant to let a gate dial and hold a connection with no electric grid, as off-world gates with a DHD do in the shows. Whether cells alone cover the upkeep is part of the energy figures.
 
-- **Made from little metal:** a small intermediate item, the velarium pellet. One unstable velarium makes many of them, for example 100, a ratio to tune. The user's example said "out of 1 metal plate", read here as 1 unstable velarium (to confirm). The Control Crystal takes 11 (agreed), and the cell a few, so the metal is needed but in small amounts.
-- **Unlocks:** the velarium pellet comes with Velarium Processing (agreed on 2026-12-21), so the DHD on Fulgora does not wait for Gleba. The cell's recipe, its machine, and its Gleba ingredient are open.
-- **It spoils.** Its spoil time, whether the velarium pellet spoils too, and what a spent or spoiled cell leaves are open.
+- **Made from little metal:** a small intermediate item, the velarium pellet. One unstable velarium makes many of them, for example 100, a ratio to tune. The user's example said "out of 1 metal plate", read here as 1 unstable velarium (to confirm). The Control Crystal takes 11 and the cell 7 (both agreed), so the metal is needed but in small amounts.
+- **Unlocks:** the velarium pellet comes with Velarium Processing (agreed on 2026-12-21), so the DHD on Fulgora does not wait for Gleba.
+- **Recipe (agreed on 2026-12-21):** made in a biochamber in 20 s from 7 velarium pellets, 5 bioflux, 2 carbon, and 2 iron plates. Everything but the pellets can be made on Gleba: the Bioflux technology requires Biochamber (which unlocks carbon from burnt spoilage), and Biochamber requires Jellynut (iron bacteria). A battery was dropped: it needs sulfuric acid, which Gleba makes only after Bioflux Processing (biosulfur). Steel gave way to iron plates. At the example 100 pellets from one unstable velarium, that is 14 cells.
+- **It spoils (agreed on 2026-12-21):** after 6 times the connection limit. It is defined from the limit itself (`limit_ticks` in the `bte-sgn-dialing` mod data), so it follows any change to the 38 minutes: today 6 × 38 minutes = 228 minutes, or 3 hours 48 minutes. Whether the velarium pellet spoils too, and what a spent or spoiled cell leaves, are open.
 - **Up to 3 cells in a gate,** so players can automate feeding it.
 - **One cell pays the opening.** A cell holds exactly the energy of the baseline opening, a gate without a DHD dialing with its dialing computer (the user, 2026-12-21). The other cells pay the upkeep while the connection is open, so how long one holds a connection follows from the opening's cost and the upkeep.
 - **Cells first:** a cell burning in the gate comes before the grid. The gate draws from the grid only what its cells do not cover.
@@ -391,8 +392,9 @@ A portable power source, as SG teams bring a naquadah generator to a gate. It is
 6. **Components (decided):** A's six components, delivered in a different mix at each stage (2026-12-21).
 7. **Art (decided):** the component icons rendered from the gate's own model pieces, and new icons for the velarium chunk, velarium ore, crude velarium, unstable velarium, and velarium plates.
 8. **The name (decided):** velarium (2026-12-21).
-9. **Unstable velarium:** its spoil time, the 20% chance, how many velarium pellets one makes, how many the gate power cell takes (the Control Crystal's 11 are agreed), and the optional hazard.
+9. **Unstable velarium:** its spoil time, the 20% chance, how many velarium pellets one makes, how many pellets one unstable velarium makes (the Control Crystal's 11 and the cell's 7 are agreed), and the optional hazard.
 10. **The site's picture:** the kit carries the site's components, or a bare site picture is drawn.
+11. **Quality (raised on 2026-12-21, open):** how quality scales the gate, its components, the DHD, the gate power cell, and the iris. Today the finished gate keeps the construction site's quality and health percentage (README, "Site delivery and assembly"), and nothing else in this proposal covers quality.
 
 **Feedback on the draft (2026-12-21)**
 
