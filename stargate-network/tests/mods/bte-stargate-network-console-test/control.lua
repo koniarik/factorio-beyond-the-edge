@@ -1,8 +1,8 @@
 -- The dialing console (prototype bte-sgn-dhd; scripts/dhd.lua and scripts/console_lights.lua), on
 -- Aquilo, where it freezes unless its own heat store (bte-sgn-dhd-heat-store) is warm:
 --   1. A heated gate with a frozen console (4 tiles off, out of the gate store's heating radius) gets
---      none of its benefits: an older gate stays the
---      planet's primary one, a dial to a planet with no gate is not refused at once but fails at
+--      none of its benefits: its keypad refuses to dial, an older gate stays the planet's
+--      primary one, a dial to a planet with no gate is not refused at once but fails at
 --      chevron seven, the dial runs at the dialing computer's speed, and the console stays dark.
 --   2. Thawed while the connection is open, the console lights its seven lenses, the centre lens,
 --      and its lamps; frozen again mid-connection, it goes dark.
@@ -99,7 +99,18 @@ local steps = {
     store.temperature = 15
   end},
 
-  -- 1. A frozen console gives its gate nothing.
+  -- 1. A frozen console gives its gate nothing, and its keypad refuses to dial.
+  {1, function()
+    storage.phase = "frozen keypad"
+    local gleba = test("address", "gleba").coordinates
+    expect("a frozen console's dome refuses a real address", test("press_dome", storage.console.unit_number, gleba), false)
+    expect("and says it is frozen", test("press_dome_reason", storage.console.unit_number, gleba), {"bte-sgn-dhd.keypad-frozen"})
+    expect("its gate gets no destination", state(c().a1).target, nil)
+  end, ready = function()
+    heat_gate(c().a0, 500)
+    heat_gate(c().a1, 500)
+    return console().frozen
+  end},
   {1, function()
     storage.phase = "frozen console"
     heat_gate(c().a1, 500)

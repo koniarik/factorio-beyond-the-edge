@@ -153,7 +153,7 @@ A **dialing console** is a 2×2 drum built beside a gate, with the glyph keys on
 
 Selecting a dialing console opens its keypad:
 
-- The **top line** shows the gate's call-out while it dials, and its status otherwise.
+- The **top line** shows the gate's call-out while it dials, and its status otherwise. A frozen console shows the freezing instead.
 - Below it are the linked gate, its planet's **address**, and its destination.
 - Six **slots** show the glyphs entered so far, followed by the planet's point of origin, which every dial from there ends with.
 - The **glyph keys** press glyphs one by one, six at most and none twice.
@@ -164,7 +164,7 @@ A wired gate's circuit input overrides the keypad, as it overrides the gate wind
 
 **Lights:** as its gate dials, the console lights a rim lens with each chevron, in the gate's own order. On its own gate's dial it also lights the key of each glyph of the address as that glyph's chevron encodes, and its centre lens at "Chevron seven locked". Its cyan lamp comes on with the first chevron. Everything goes dark when the connection closes.
 
-**Heat:** a dialing console has a **heat port** in each side, as the gate has twelve. Heat pipes there keep it warm: it is warm at **30 °C**, and one nuclear reactor at full power brings a frozen console there in about 6 s. Warm, it draws **50 kW**, and heats the buildings beside it as a heat pipe does. Like any building, it is also kept warm by a warm gate or heat pipe right beside it, so a console built against its warm gate never freezes. A console port that meets one of the gate's heat ports connects to it, and fills the console's own store from the gate. It holds up to 1,000 °C, and from 350 °C its hose and glyph keys glow as a heated pipe does, fully at 1,000 °C. A dialing console frozen on Aquilo works like no dialing console: the gate dials with its computer, is not primary, and the console stays dark.
+**Heat:** a dialing console has a **heat port** in each side, as the gate has twelve. Heat pipes there keep it warm: it is warm at **30 °C**, and one nuclear reactor at full power brings a frozen console there in about 6 s. Warm, it draws **50 kW**, and heats the buildings beside it as a heat pipe does. Like any building, it is also kept warm by a warm gate or heat pipe right beside it, so a console built against its warm gate never freezes. A console port that meets one of the gate's heat ports connects to it, and fills the console's own store from the gate. It holds up to 1,000 °C, and from 350 °C its hose and glyph keys glow as a heated pipe does, fully at 1,000 °C. A dialing console frozen on Aquilo works like no dialing console: the gate dials with its computer, is not primary, and the console stays dark. Its keypad shows that it is frozen. The glyph keys, the address book, Dial, and Disengage do nothing until it is warm again. Clear still empties the slots, and the gate window still sets and clears the destination.
 
 | Recipe | Made in | Time | Ingredients |
 | --- | --- | --- | --- |

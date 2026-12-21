@@ -265,15 +265,17 @@ end
 
 local open
 
--- The window's top line: the call-out while one floats above the gate (in the chevrons' colour), else
--- the gate's own status with its lamp, as in the gate window (Gui.status).
+-- The window's top line: the freezing first, then the call-out while one floats above the gate (in
+-- the chevrons' colour), else the gate's own status with its lamp, as in the gate window (Gui.status).
 local CALLOUT_COLOR = {1, 0.55, 0.15}
 -- The address book's width, in pixels at 100 % UI scale.
 local BOOK_WIDTH = 320
 local function show_status_line(window, entry, record)
   local lamp, label = find(window, "bte_sgn_dhd_lamp"), find(window, "bte_sgn_dhd_status")
   local callout = Dhd.callout_text(entry)
-  if callout then
+  if entry.entity.frozen then
+    lamp.sprite, label.caption, label.style.font_color = "utility/status_not_working", {"bte-sgn-dhd.keypad-frozen"}, {1, 1, 1}
+  elseif callout then
     local failed = callout[1] == "bte-sgn-callout.will-not-lock"
     lamp.sprite = failed and "utility/status_not_working" or "utility/status_working"
     label.caption, label.style.font_color = callout, CALLOUT_COLOR
@@ -468,8 +470,13 @@ local function play(entry, name)
   end
 end
 
--- The centre dome, pressed: its sound plays whether or not the glyphs dial anything.
+-- The centre dome, pressed: its sound plays whether or not the glyphs dial anything, unless the
+-- console is frozen. A frozen console works like none: its gate gets nothing from it, its keypad
+-- included, and its keys are as silent as its dome.
 function Dhd.press_dome(entry, glyphs)
+  if entry.entity.frozen then
+    return false, {"bte-sgn-dhd.keypad-frozen"}
+  end
   play(entry, "dhd-dome")
   local record = entry.gate and Gate.get(entry.gate)
   if not record then
@@ -528,6 +535,13 @@ function Dhd.on_click(event)
   end
   local glyphs = entered(player.index)
   local tags = element.tags
+  -- A frozen keypad refuses every key, the address book, and Disengage; Close and Clear still work.
+  -- The dome refuses in Dhd.press_dome.
+  if entry.entity.frozen and (tags.glyph or tags.planet or name == "bte_sgn_dhd_disengage") then
+    player.create_local_flying_text({text = {"bte-sgn-dhd.keypad-frozen"}, create_at_cursor = true})
+    player.play_sound({path = "utility/cannot_build"})
+    return
+  end
   if tags.glyph then
     -- No glyph twice, and six at most.
     for _, n in ipairs(glyphs) do

@@ -205,6 +205,7 @@ Its markers are `STARGATE_LIGHTNING_TEST_PASS` and `STARGATE_LIGHTNING_TEST_FAIL
 
 `tests/mods/bte-stargate-network-console-test` runs on Aquilo, where a dialing console freezes unless its own heat store is warm. It checks:
 
+- that a frozen console's keypad refuses to dial a real address, saying it is frozen, and leaves its gate without a destination (this failed, dialing Gleba, before the dome checked the freezing). Not covered: the frozen glyph key, address book, and Disengage clicks, since headless runs have no player;
 - that a heated gate beside a frozen console gets none of its benefits: an older gate stays the planet's primary gate, a dial to a planet with no gate is not refused at once but fails at chevron seven, a dial runs at the dialing computer's speed, and the console stays dark;
 - that the console, thawed while the connection is open, lights its lamp, seven lenses, six address keys, and centre lens (15 lights), and glows at 500 °C;
 - that, frozen again mid-connection, it goes dark within a second and its glow goes;

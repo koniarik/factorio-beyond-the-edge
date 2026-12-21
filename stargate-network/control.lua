@@ -409,6 +409,11 @@ if script.active_mods["bte-stargate-network-runtime-test"] or script.active_mods
     press_dome = function(id, glyphs)
       return Dhd.press_dome(storage.dhds[id], glyphs)
     end,
+    -- Why the dome refused (remote.call returns only the first value).
+    press_dome_reason = function(id, glyphs)
+      local _, reason = Dhd.press_dome(storage.dhds[id], glyphs)
+      return reason
+    end,
     -- Starts a fresh log of the gate sounds played (Gate.play); `sounds` returns it.
     record_sounds = function()
       storage.sound_log = {}
