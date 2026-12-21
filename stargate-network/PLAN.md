@@ -333,7 +333,7 @@ Asked on 2026-12-21: an iris only on Aquilo comes too late, when the game is nea
 
 | Technology | Planet | Requires | Science packs | Unlocks |
 | --- | --- | --- | --- | --- |
-| **Gate Metal Processing** (new) | Nauvis, in space | Space Science Pack and Uranium Processing | Automation, Logistic, Chemical, and Space | The chunk's crushing, the smelting, and the resonance separation |
+| **Gate Metal Processing** (new) | Nauvis, in space | Space Science Pack and Uranium Processing | Automation, Logistic, Chemical, and Space | The chunk's crushing, the smelting, the resonance separation, and the unstable gate metal pellet |
 | **Experimental Gates** | Nauvis | Gate Metal Processing, Low Density Structure, Electric Engine, Electric Energy Accumulators, Lamp, and Radar | As Gate Metal Processing | The construction kit, the gate's components, and the dialing computer |
 | **Belts Through the Gate** (new) | Nauvis | Experimental Gates | As Experimental Gates | The gate's six belt slots |
 | **Stargate Radio** (new) | Nauvis | Experimental Gates | As Experimental Gates | The radio: signals through the gate, on its Transmit and Receive posts |
@@ -356,12 +356,12 @@ Why each planet (a suggestion; decision 3 is the pick):
 A portable power source, as SG teams bring a naquadah generator to a gate. It is meant to let a gate dial and hold a connection with no electric grid, as off-world gates with a DHD do in the shows. Whether cells alone cover the upkeep is part of the energy figures.
 
 - **Made from little metal:** a small intermediate item, the unstable gate metal pellet (a placeholder name). One unstable gate metal makes many of them, for example 100, a ratio to tune. The user's example said "out of 1 metal plate", read here as 1 unstable gate metal (to confirm). The cell and the Control Crystal each take a few, so the metal is needed but in small amounts.
-- **Unlocks:** the unstable gate metal pellet comes with Gate Metal Processing (suggested), so the DHD on Fulgora does not wait for Gleba. The cell's recipe, its machine, and its Gleba ingredient are open.
+- **Unlocks:** the unstable gate metal pellet comes with Gate Metal Processing (agreed on 2026-12-21), so the DHD on Fulgora does not wait for Gleba. The cell's recipe, its machine, and its Gleba ingredient are open.
 - **It spoils.** Its spoil time, whether the unstable gate metal pellet spoils too, and what a spent or spoiled cell leaves are open.
 - **Up to 3 cells in a gate,** so players can automate feeding it.
-- **One cell pays the opening.** A cell holds exactly the energy an opening takes (the user, 2026-12-21). The other cells pay the upkeep while the connection is open, so how long one holds a connection follows from the opening's cost and the upkeep.
+- **One cell pays the opening.** A cell holds exactly the energy of the baseline opening, a gate without a DHD dialing with its dialing computer (the user, 2026-12-21). The other cells pay the upkeep while the connection is open, so how long one holds a connection follows from the opening's cost and the upkeep.
 - **Cells first:** a cell burning in the gate comes before the grid. The gate draws from the grid only what its cells do not cover.
-- **The energy figures are separate:** the opening's cost (and so a cell's energy) and the upkeep are settled together with decision 1. Open there too: today a dialing computer opening costs 8 GJ and a DHD opening about 7.27 GJ, so which one a cell matches.
+- **The energy figures are separate:** the opening's cost (and so a cell's energy) and the upkeep are settled together with decision 1. They are all stated for the baseline opening, which costs 8 GJ today (a DHD opening about 7.27 GJ). What a DHD dial does with the rest of a cell is open.
 
 | Recipe | Made in | Ingredients (first guess) |
 | --- | --- | --- |
@@ -377,7 +377,7 @@ A portable power source, as SG teams bring a naquadah generator to a gate. It is
 
 **Decisions this needs**
 
-1. **Power for an early gate, and the energy figures:** to be worked out separately (2026-12-21), with the gate power cell's energy. The gate draws 1 GW while open and stores 10 GJ (`docs/power.md`). A base that has just reached space rarely has 1 GW. Options:
+1. **Power for an early gate, and the energy figures:** to be worked out separately (2026-12-21), with the gate power cell's energy, all for the baseline: a gate without a DHD. The gate draws 1 GW while open and stores 10 GJ (`docs/power.md`). A base that has just reached space rarely has 1 GW. Options:
    - keep it, so the first gates open only for short connections;
    - lower the upkeep for gates without a DHD;
    - scale the upkeep with distance;
