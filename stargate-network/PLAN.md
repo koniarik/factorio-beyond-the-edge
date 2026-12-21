@@ -303,12 +303,15 @@ The first draft's eight big parts are withdrawn: an assembler making a whole hou
 | Chevron | 9 | 4 velarium plates, 5 processing units, 4 lamps, 2 electric engine units |
 | Glyph tile | 33 | 1 velarium plate, 5 steel plates, 1 electric engine unit |
 | Structural frame | 180 | 5 steel plates, 2 refined concrete |
-| Capacitor cell | 60 | 1 accumulator, 1 processing unit |
-| Control module | 20 | 5 processing units, 1 radar |
+| Velarium conductor | 60 | 2 velarium plates, 10 copper cables, 1 plastic bar |
+| Control module | 20 | 10 processing units, 1 radar |
 
-Assembly waits at each stage for that stage's delivery (decided). Each stage takes its own mix, in the order a real build goes: the frames first, the ring and its parts rising through every stage, the capacitor cells with each bank, and the control modules last.
+Assembly waits at each stage for that stage's delivery (decided). Each stage takes its own mix, in the order a real build goes: the frames first, the ring and its parts rising through every stage, the velarium conductors with each rack, and the control modules last.
 
-| Stage | Structural frames | Ring castings | Glyph tiles | Chevrons | Capacitor cells | Control modules | What it builds |
+- **The velarium conductor replaces the capacitor cell (decided on 2026-12-21):** the gate stores nothing in the new power model; it only carries power, from its cells and the grid to the ring. The racks on the gate become the conductors that carry the opening's peak, so the pictures stay. The user kept the recipe's complexity: 2 velarium plates, 10 copper cables, and 1 plastic bar for insulation, all from Nauvis, so the baseline gate needs no other planet. The name is not just "conductor", to stay apart from vanilla's superconductor.
+- **Processing units (decided on 2026-12-21):** 100 in the construction kit and 10 in each control module (200 in all), with the chevrons' 45: 345 a gate, against a rocket silo's 200 and a launch's 50.
+
+| Stage | Structural frames | Ring castings | Glyph tiles | Chevrons | Velarium conductors | Control modules | What it builds |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Construction site | 100 | 9 | 8 | 2 | 20 | | The deck, the ring's base, and the front capacitor bank |
 | Stage 1 | 80 | 4 | 4 | 2 | | | The housings, bare; the frames for the towers arrive here, ahead of them |
@@ -321,9 +324,9 @@ Assembly waits at each stage for that stage's delivery (decided). Each stage tak
 - **The ring:** its castings, glyph tiles, and chevrons follow how far it stands in each picture (90°, 130°, 180°, 240°, 310°, and 360°), so the art already matches. The chevrons stand wherever the ring under them does: 2, 4, 4, 6, 8, then 9.
 - **An art change:** the two circuit units stand in the pictures from the construction site on. They are built in stage 5, so they come out of the pictures of the site and stages 1 to 4, which are rendered again. Stage 4's control modules go into the housings.
 - **Open:** each picture shows a stage built. Then the site's picture already shows its delivery before anything arrives. Either the kit carries the site's parts, or a bare site picture is drawn and the site's parts move to the first delivery (decision 10).
-- **Velarium per gate:** 36 × 8 + 9 × 4 + 33 × 1 = 357 plates. At 1 stable velarium a plate and 10 crude velarium to 8 stable velarium, that is 357 stable velarium, 447 crude velarium, 2,235 ore, and 559 chunks crushed (4 ore each), or about 391 chunks collected.
-- **Two gates, the least a network needs:** 714 plates, or 20 round trips by the yardstick.
-- **The construction kit:** it stays the item placed to make the site, under its published name. It carries the heat port boxes and the control cabinet, which stand from the site on. Its recipe becomes cheap Nauvis items (100 steel plates, 100 refined concrete, and 20 processing units).
+- **Velarium per gate:** 36 × 8 + 9 × 4 + 33 × 1 + 60 × 2 = 477 plates (357 before the conductors). At 1 stable velarium a plate and 10 crude velarium to 8 stable velarium, that is 477 stable velarium, 60 separations of 10 crude (600 crude velarium), 3,000 ore, and 750 chunks crushed (4 ore each), or about 525 chunks collected (30% come back).
+- **Two gates, the least a network needs:** 954 plates, or 20 round trips by the yardstick (tuned at 10 a gate).
+- **The construction kit:** it stays the item placed to make the site, under its published name. It carries the heat port boxes and the control cabinet, which stand from the site on. Its recipe becomes Nauvis items: 100 steel plates, 100 refined concrete, and 100 processing units (raised from 20 on 2026-12-21).
 
 **Technologies (fourth draft, agreed on 2026-12-21)**
 
@@ -403,7 +406,7 @@ A portable power source, as SG teams bring a naquadah generator to a gate. It is
 | Iris (agreed on 2026-12-21) | Put into the gate itself | 10 iris blades, 3 velarium crystals, and 10 processing units, fitted after some time (60 s today) |
 
 - **Fulgora only, for the dialing console:** holmium plates and supercapacitors, both early Fulgora products.
-- **One dialing console in total (agreed on 2026-12-21):** 60 velarium plates (about a sixth of a gate's 357), 88 velarium pellets (just under one unstable velarium at the example 100 pellets each), 60 holmium plates (40 in the crystals and 20 in the supercapacitors), 16 processing units, and 50 refined concrete. For comparison, an electromagnetic plant takes 150 holmium plates. Each crystal takes 11 pellets, an unusual number the user asked for.
+- **One dialing console in total (agreed on 2026-12-21):** 60 velarium plates (about an eighth of a gate's 477), 88 velarium pellets (just under one unstable velarium at the example 100 pellets each), 60 holmium plates (40 in the crystals and 20 in the supercapacitors), 16 processing units, and 50 refined concrete. For comparison, an electromagnetic plant takes 150 holmium plates. Each crystal takes 11 pellets, an unusual number the user asked for.
 - **Fitting the iris (agreed on 2026-12-21):** the gate takes the iris's parts itself, as it takes power cells: no fitting site behind it and no button. Once its 10 iris blades, 3 velarium crystals, and 10 processing units are inside, the iris is fitted after some time. In total that is the draft's 100 velarium plates, 50 tungsten plates, 50 holmium plates, and 50 carbon fiber, made into blades first.
 - **The kawoosh lock stays (decided on 2026-12-21):** an iris closed for a dial stays shut until the kawoosh is over, as shipped. Opening it early was filmed with a patched copy of the mod: the kawoosh breaking out mid-burst over half-open blades looked bad, and doing it well would need new art. It matches the shows: a closed iris suppresses the kawoosh, and the SGC opens it only after a team's identification code arrives, long after the kawoosh; no scene found opens one mid-burst. Players and circuits still decide when the iris opens; routing the gate's kawoosh signal to the iris already works (automation scenario 3). **Postponed to v2 (the user, 2026-12-21):** an iris openable at any time, with the kawoosh breaking through it, once there is art for that.
 - **Blueprints (required on 2026-12-21):** a blueprint holding gates works at any point in the game. It builds each gate with whatever it had: its iris, station mode, and belt slots, in whatever state they were (the user's example: a late-game blueprint of several gates with all of these). How a blueprinted gate is built from its components is open. Runtime tests must cover it: a blueprint of several gates, each with an iris, train station mode, and belt slots, built and checked against the original.
@@ -417,9 +420,17 @@ A portable power source, as SG teams bring a naquadah generator to a gate. It is
 Every item, fluid, recipe with two products, and technology above needs its own icon. Each is drafted as a quick prototype first and judged on a belt in the game beside vanilla items, as the Control Crystal's was (an etched crystal blade, picked on 2026-12-21).
 
 - **Velarium chain (in progress):** chunk, ore, crude, stable, and unstable velarium, liquid velarium (a fluid), velarium crystal, velarium pellet, and velarium plate, plus resonance separation's recipe. Velarium stays metallic (the user, 2026-12-21): a dark metal with a faint cyan sheen, unstable velarium with an amber glow under its surface, and the crystal a metallic one. Ores and chunks get several pictures for the ground and belts, as vanilla ores do.
+  - **Drafts (2026-12-21):** all nine drafted (`tools/sprites/lib/sgn-velarium-icons.js`, `markup/velarium-icons-drafts.png`). Decided: the drafted ore stays, with its three variants. Liquid velarium carries the unstable icon's look, since it is made from unstable velarium, but is mostly the light oil it is quenched in (1 to 20): the oil's gold with dark blue flecks and amber streaks. In pipes the game draws a fluid from its two colours, not its icon: those are picked to match and shown in a real pipe in the game (wanted by the user, 2026-12-21). The plate is the base game's iron plate recoloured (dark shadows, cyan highlights; `markup/velarium-ore-recolour.png`), generated from the game's file at build time of the art. Factorio's terms allow it: "Any adaptations or works derived from the Factorio assets are permitted to be included and distributed as part of your mod" (Mod Portal section, read on 2026-12-21). Wube keeps its rights to them and may ask for their removal. The README's asset attribution must say so when it ships.
+  - **The chunk keeps its tan stone (the user, 2026-12-21),** over a duller brown-grey tried to keep gold for unstable velarium's glow.
+  - **Stable velarium and the pellets stay as drafted (the user, 2026-12-21).** The pellets are a scatter of small capsules, as Gleba's seeds are drawn (`markup/velarium-pellet-seeds.png`).
+  - **Components, cell, and blade drafts (2026-12-21):** all eight drafted (`tools/sprites/lib/sgn-component-icons.js` and `sgn-component-traced.js`, `markup/component-icons-drafts.png`); the user liked them. Parked:
+    - **The capacitor cell's icon is dropped:** the velarium conductor replaces it (see the components), and needs an icon of its own.
+    - **The iris blade:** one lone blade is right, but its design is weak and needs a redraw.
+  - **Recipe graphs go into the README (the user, 2026-12-21)** once these items ship: `markup/items-graph.png`, drawn by a script (cards with each item's recipe, arrows between the mod's own items). The README describes only what ships, so it waits for the build.
+  - **All nine are decided.** Next, when the chain is built: export them, give the ore, the chunk, and perhaps the pellets their ground and belt variants, and show liquid velarium in a pipe.
 - **Next, with the velarium chain:** the Dialing Console technology. It is the gate's picture with two vanilla badges (the quantum processor and the radar), which the user found terrible (2026-12-21). It should show the dialing console itself.
 - **Still to draw:**
-  - the six components: structural frame, ring casting, glyph tile, chevron, capacitor cell, and control module;
+  - the six components: structural frame, ring casting, glyph tile, chevron, velarium conductor, and control module (all drafted but the conductor);
   - the gate power cell and the iris blade;
   - the four new technologies (Velarium Processing, Belts Through the Gate, Stargate Radio, and Gate Power Cell), and the Rail Transit technology, which is also the gate's picture with two vanilla badges.
 
@@ -435,7 +446,16 @@ Every item, fluid, recipe with two products, and technology above needs its own 
 8. **The name (decided):** velarium (2026-12-21).
 9. **Unstable velarium:** its spoil time, the 20% chance, how many pellets one unstable velarium makes (the Control Crystal's 11 and the cell's 7 are agreed), the pellet chain's amounts, the 1:1 smelting of stable velarium, the iris's 3 velarium crystals, and the optional hazard.
 10. **The site's picture:** the kit carries the site's components, or a bare site picture is drawn.
-11. **Quality (raised on 2026-12-21, open):** how quality scales the gate, its components, the dialing console, the gate power cell, and the iris. Today the finished gate keeps the construction site's quality and health percentage (README, "Site delivery and assembly"), and nothing else in this proposal covers quality.
+11. **Quality (raised on 2026-12-21, in progress):** how quality scales the gate, its components, the dialing console, the gate power cell, and the iris. Today the finished gate keeps the construction site's quality and health percentage (README, "Site delivery and assembly"). The rules follow vanilla Factorio, measured in 2.1.25 (a headless probe of `LuaQualityPrototype` and per-quality entity figures): most multipliers are 1 + 0.3 per level (×1.3, ×1.6, ×1.9, and ×2.5 for legendary, level 5); machines work faster at the same power; generators, reactors, locomotives, and thrusters give more power and use fuel as much faster; accumulators hold ×2 to ×6; fuel value never changes; spoiling items keep ×1.3 to ×2.5 longer; and a building's quality comes only from the item placed.
+    - **No modules in the gate (the user, 2026-12-21):** it keeps `module_slots = 0`.
+    - **Agreed (2026-12-21):** the gate's heat store is not affected; the gate power cell keeps its energy and lasts longer (×1.3 to ×2.5 spoil time); unstable velarium lasts longer the same way; the iris gets nothing; the kawoosh and the 38-minute limit never change.
+    - **Gate, direction agreed (2026-12-21):** a better gate dials faster, and its power rises with it, as vanilla power producers' fuel use does. The exact rule is being settled.
+    - **Parked (the user, 2026-12-21), to come back to one at a time:**
+      - **Is a faster dial worth it?** Rule A (speed and power both scale, so a legendary gate dials at 1 s a chevron and peaks at 1.2 GW, 6.6 GJ an opening) is liked, but it saves only about 10 s of a 19 s dial.
+      - **A faster or shorter kawoosh with quality,** down to 1 s at legendary. Pick whichever animation change looks more natural.
+      - **A longer connection limit with quality** (38 minutes up to about 95), with upkeep rising steeply to match, which the lore wants (only enormous power held a wormhole open longer, "A Matter of Time") and the user finds fun. This reopens "the 38-minute limit never changes".
+      - **Check a legendary dial in the game first,** as a video with its sounds: the ring, the chevron lights, the call-outs, and the sounds must keep up at 1 s a chevron.
+    - **Open:** the dialing console's role (its faster dial would clash with the gate's, so that may go; its quality should raise how much more power-efficient it makes the gate), and the components and the Control Crystal (today a legendary gate needs only a legendary construction kit, with everything delivered afterwards at normal quality, which the user finds unfair).
 
 **Feedback on the draft (2026-12-21)**
 
