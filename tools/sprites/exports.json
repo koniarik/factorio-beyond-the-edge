@@ -4,8 +4,8 @@
     {"mod": "stargate", "frozen": true, "args": ["--blender", "--samples=64"],
       "models": ["stargate-ruin", "stargate-site", "stargate-stage1", "stargate-stage2", "stargate-stage3", "stargate-stage4", "stargate-stage5", "stargate"]},
     {"mod": "stargate", "frozen": true, "args": [], "models": ["stargate-icon", "stargate-kit-icon", "stargate-technology", "stargate-map", "stargate-map-open"]},
-    {"mod": "stargate-network", "args": ["--blender", "--samples=64"], "models": ["sgn-gate", "sgn-ruin", "sgn-site", "sgn-stage1", "sgn-stage2", "sgn-stage3", "sgn-stage4", "sgn-stage5", "sgn-dhd-drum"]},
-    {"mod": "stargate-network", "args": [], "models": ["sgn-gate-icon", "sgn-map", "sgn-map-open", "sgn-gate-technology"]},
+    {"mod": "stargate-network", "args": ["--blender", "--samples=64"], "models": ["sgn-gate", "sgn-ruin", "sgn-site", "sgn-stage1", "sgn-stage2", "sgn-stage3", "sgn-stage4", "sgn-stage5", "sgn-dhd-drum", "sgn-dhd-ruin"]},
+    {"mod": "stargate-network", "args": [], "models": ["sgn-gate-icon", "sgn-map", "sgn-map-open", "sgn-gate-technology", "sgn-dhd-icon"]},
     {"mod": "stargate-network", "args": [], "models": ["sgn-kawoosh", "sgn-iris", "sgn-iris-icon", "sgn-iris-technology", "sgn-belt", "sgn-belt-edge"]}
   ]
 }

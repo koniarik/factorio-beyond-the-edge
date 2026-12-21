@@ -662,6 +662,22 @@ def check_dhd(t):
             t.check("it keeps the console heated from inside its footprint", store.get("heating_radius"), 1)
         t.check("the hot console's glow sprites",
                 [bool(t.prototype("sprite", "bte-sgn-dhd-" + name)) for name in ("heat", "heat-glyphs")], [True, True])
+        icon = "__bte-stargate-network__/graphics/icons/dialing-console.png"
+        icons = []
+        for kind, name in (("assembling-machine", "bte-sgn-dhd"), ("item", "bte-sgn-dhd"), ("recipe", "bte-sgn-dhd-idle"),
+                           ("reactor", "bte-sgn-dhd-heat-store"), ("corpse", "bte-sgn-dhd-remnants")):
+            found = t.prototype(kind, name) or {}
+            icons.append(found.get("icon") or (found.get("icons") or [{}])[0].get("icon"))
+        t.check("the dialing console, its item, idle recipe, heat store, and remnants have its own icon", icons, [icon] * 5)
+        t.check("a destroyed dialing console leaves its own remnants", dhd.get("corpse"), "bte-sgn-dhd-remnants")
+        wreck = t.prototype("corpse", "bte-sgn-dhd-remnants")
+        if wreck:
+            t.check("its remnants lie on the remnants layer, 2 by 2 tiles", [wreck.get("final_render_layer"),
+                    wreck.get("tile_width"), wreck.get("tile_height")], ["remnants", 2, 2])
+            layers = wreck.get("animation", {}).get("layers", [])
+            t.check("its remnants have the wreck and its shadow, at scale 0.5",
+                    [(layer.get("filename", "").rsplit("/", 1)[-1], layer.get("scale"), layer.get("draw_as_shadow", False)) for layer in layers],
+                    [("dhd-remnants-main.png", 0.5, False), ("dhd-remnants-shadow.png", 0.5, True)])
         t.check("the dialing console has a glow sprite for each light",
                 [bool(sprite) and sprite.get("filename") == f"__bte-stargate-network__/graphics/entity/dhd/dhd-{name}.png"
                  and sprite.get("draw_as_glow") and sprite.get("blend_mode") for sprite, name in zip(sprites, names)],

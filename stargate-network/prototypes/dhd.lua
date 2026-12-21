@@ -8,7 +8,8 @@
 --
 -- Its art is the drum (tools/sprites/models/sgn-dhd-drum.js, design C, picked on 2026-12-21), with a
 -- frozen picture from the gate's frost, lights the script draws as its gate dials, and a heat glow.
--- Its icon and remnants are still the accumulator's.
+-- Its icon (models/sgn-dhd-icon.js) is the drum with its lenses lit, and its remnants
+-- (models/sgn-dhd-ruin.js, bte-sgn-dhd-remnants) the drum wrecked.
 local sprites = "__bte-stargate-network__/graphics/entity/dhd/dhd-"
 local function sprite(layer, options)
   options = options or {}
@@ -86,7 +87,7 @@ end
 data:extend({{
   type = "reactor",
   name = "bte-sgn-dhd-heat-store",
-  icons = {{icon = "__base__/graphics/icons/accumulator.png", icon_size = 64}},
+  icons = {{icon = "__bte-stargate-network__/graphics/icons/dialing-console.png", icon_size = 64}},
   localised_name = {"entity-name.bte-sgn-dhd"},
   flags = {"placeable-off-grid", "not-on-map", "not-blueprintable", "not-deconstructable", "not-selectable-in-game",
     "not-upgradable", "no-copy-paste", "not-in-kill-statistics", "not-rotatable"},
@@ -120,7 +121,7 @@ data:extend({
   {
     type = "recipe",
     name = "bte-sgn-dhd-idle",
-    icon = "__base__/graphics/icons/accumulator.png",
+    icon = "__bte-stargate-network__/graphics/icons/dialing-console.png",
     icon_size = 64,
     categories = {"bte-sgn-dhd"},
     energy_required = 60,
@@ -142,7 +143,7 @@ data:extend({
   {
     type = "item",
     name = "bte-sgn-dhd",
-    icon = "__base__/graphics/icons/accumulator.png",
+    icon = "__bte-stargate-network__/graphics/icons/dialing-console.png",
     icon_size = 64,
     subgroup = "space-related",
     order = "z[bte]-a[stargate]-c[dhd]",
@@ -179,12 +180,12 @@ data:extend({
   {
     type = "assembling-machine",
     name = "bte-sgn-dhd",
-    icon = "__base__/graphics/icons/accumulator.png",
+    icon = "__bte-stargate-network__/graphics/icons/dialing-console.png",
     icon_size = 64,
     flags = {"placeable-player", "player-creation"},
     minable = {mining_time = 1, result = "bte-sgn-dhd"},
     max_health = 500,
-    corpse = "accumulator-remnants",
+    corpse = "bte-sgn-dhd-remnants",
     dying_explosion = "accumulator-explosion",
     collision_box = {{-0.9, -0.9}, {0.9, 0.9}},
     selection_box = {{-1, -1}, {1, 1}},
@@ -206,3 +207,28 @@ data:extend({
     close_sound = data.raw.accumulator.accumulator.close_sound
   }
 })
+
+-- What a destroyed dialing console leaves, with vanilla remnants' lifetime fields (accumulator-remnants).
+data:extend({{
+  type = "corpse",
+  name = "bte-sgn-dhd-remnants",
+  localised_name = {"remnant-name", {"entity-name.bte-sgn-dhd"}},
+  icon = "__bte-stargate-network__/graphics/icons/dialing-console.png",
+  icon_size = 64,
+  flags = {"placeable-neutral", "not-on-map"},
+  hidden_in_factoriopedia = true,
+  subgroup = "remnants",
+  order = "z[bte]-b[dialing-console]",
+  selection_box = {{-1, -1}, {1, 1}},
+  tile_width = 2,
+  tile_height = 2,
+  selectable_in_game = false,
+  time_before_removed = 60 * 60 * 15,
+  expires = false,
+  final_render_layer = "remnants",
+  remove_on_tile_placement = false,
+  animation = {layers = {
+    sprite("remnants-main"),
+    sprite("remnants-shadow", {draw_as_shadow = true})
+  }}
+}})
