@@ -327,25 +327,26 @@ Option A, as a sketch:
 - **Two gates, the least a network needs:** 714 plates, or 20 round trips by the yardstick.
 - **The construction kit:** it stays the item placed to make the site, under its published name. It carries the heat port boxes and the control cabinet, which stand from the site on. Its recipe becomes cheap Nauvis items (100 steel plates, 100 refined concrete, and 20 processing units).
 
-**Technologies (fourth draft, 2026-12-21; the layout and requirements agreed, the costs open)**
+**Technologies (fourth draft, agreed on 2026-12-21)**
 
 Asked on 2026-12-21: an iris only on Aquilo comes too late, when the game is nearly over. So the iris becomes the technology that needs all three inner planets. The DHD and Stargate Rail Transit each need only one of them, and a third technology takes the remaining planet. Then: belts through the gate are too basic to wait for Gleba, so Belts Through the Gate and Stargate Radio become standalone technologies right after Experimental Gates. The Gleba slot is the gate power cell (below). Aquilo adds no technology; the gate already needs heat there.
 
-| Technology | Planet | Requires | Science packs | Unlocks |
-| --- | --- | --- | --- | --- |
-| **Gate Metal Processing** (new) | Nauvis, in space | Space Science Pack and Uranium Processing | Automation, Logistic, Chemical, and Space | The chunk's crushing, the smelting, the resonance separation, and the unstable gate metal pellet |
-| **Experimental Gates** | Nauvis | Gate Metal Processing, Low Density Structure, Electric Engine, Electric Energy Accumulators, Lamp, and Radar | As Gate Metal Processing | The construction kit, the gate's components, and the dialing computer |
-| **Belts Through the Gate** (new) | Nauvis | Experimental Gates | As Experimental Gates | The gate's six belt slots |
-| **Stargate Radio** (new) | Nauvis | Experimental Gates | As Experimental Gates | The radio: signals through the gate, on its Transmit and Receive posts |
-| **Dial Home Device** | Fulgora | Experimental Gates and Electromagnetic Plant | As Experimental Gates | The Control Crystal and the DHD |
-| **Stargate Rail Transit** | Vulcanus | Experimental Gates and Tungsten Carbide | As Experimental Gates | Train station mode |
-| **Gate Power Cell** (new) | Gleba | Experimental Gates and Bioflux | As Experimental Gates | The gate power cell |
-| **Stargate Iris** | All three | Dial Home Device, Stargate Rail Transit, Gate Power Cell, Carbon Fiber, and the Metallurgic and Electromagnetic Science Packs | As Experimental Gates, with Metallurgic, Electromagnetic, and Agricultural | Building the iris at a gate |
+| Technology | Planet | Requires | Science packs | Cost (agreed) | Unlocks |
+| --- | --- | --- | --- | --- | --- |
+| **Gate Metal Processing** (new) | Nauvis, in space | Space Science Pack and Uranium Processing | Automation, Logistic, Chemical, and Space | 500 × 60 s | The chunk's crushing, the smelting, the resonance separation, and the unstable gate metal pellet |
+| **Experimental Gates** | Nauvis | Gate Metal Processing, Low Density Structure, Electric Engine, Electric Energy Accumulators, Lamp, and Radar | As Gate Metal Processing | 1,000 × 60 s | The construction kit, the gate's components, and the dialing computer |
+| **Belts Through the Gate** (new) | Nauvis | Experimental Gates | As Experimental Gates | 500 × 60 s | The gate's six belt slots |
+| **Stargate Radio** (new) | Nauvis | Experimental Gates | As Experimental Gates | 300 × 60 s | The radio: signals through the gate, on its Transmit and Receive posts |
+| **Dial Home Device** | Fulgora | Experimental Gates and Electromagnetic Plant | As Experimental Gates | 1,000 × 60 s | The Control Crystal and the DHD |
+| **Stargate Rail Transit** | Vulcanus | Experimental Gates and Tungsten Carbide | As Experimental Gates | 1,000 × 60 s | Train station mode |
+| **Gate Power Cell** (new) | Gleba | Experimental Gates and Bioflux | As Experimental Gates | 1,000 × 60 s | The gate power cell |
+| **Stargate Iris** | All three | Dial Home Device, Stargate Rail Transit, Gate Power Cell, Carbon Fiber, and the Metallurgic and Electromagnetic Science Packs | As Experimental Gates, with Metallurgic, Electromagnetic, and Agricultural | 2,000 × 60 s | Building the iris at a gate |
 
 - **A visit, not a science pack (agreed on 2026-12-21):** each single-planet technology requires one of that planet's first technologies, which complete by doing something there, with no science packs. Its research then costs only the Nauvis packs and can run on Nauvis.
   - Electromagnetic Plant (Fulgora): craft 50 holmium plates. It unlocks the supercapacitors the DHD needs, and its prerequisite, Holmium Processing, the holmium plates.
   - Tungsten Carbide (Vulcanus): mine a big volcanic rock. Stargate Rail Transit needs no Vulcanus item.
   - Bioflux (Gleba): craft a biochamber. It gives bioflux, which spoils, as a candidate for the gate power cell's Gleba ingredient.
+- **Costs (agreed on 2026-12-21):** set against Space Age's technologies at the same stage, all at 60 s a unit. Gate Metal Processing matches the Space Platform Thruster (500), and Experimental Gates, the DHD, Stargate Rail Transit, and the Gate Power Cell match the Planet Discovery of Vulcanus, Fulgora, or Gleba (1,000). The iris stays below Planet Discovery Aquilo (3,000), since the iris takes seven packs, not Aquilo's nine. Every cost but Experimental Gates drops from today's (2,000 for the DHD, 5,000 for Stargate Rail Transit, and 10,000 for the iris), which were set when the gate came at the end of the game.
 - **The iris may take planet science packs (agreed on 2026-12-21):** it comes after all three planets, when a player has those packs. Its carbon fiber needs the Agricultural Science Pack anyway.
 
 Why each planet (agreed on 2026-12-21):
