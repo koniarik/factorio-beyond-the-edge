@@ -257,7 +257,7 @@ A draft that answers the two sections above together, since the components are m
 
 **Velarium (second draft, 2026-12-21)**
 
-The shows call it naquadah. The mod gives it a name of its own, **velarium** (picked on 2026-12-21), from *velum*, a veil, since the mod calls the event horizon the veil. It ends in "-ium" like Space Age's own metals (holmium, lithium, and promethium). Web searches on 2026-12-21 found no game material by that name. Its items are the velarium chunk, velarium ore, crude velarium, unstable velarium, the velarium plate, and the velarium pellet. The other candidates were Surgite, Ringstone, and Kessite.
+The shows call it naquadah. The mod gives it a name of its own, **velarium** (picked on 2026-12-21), from *velum*, a veil, since the mod calls the event horizon the veil. It ends in "-ium" like Space Age's own metals (holmium, lithium, and promethium). Web searches on 2026-12-21 found no game material by that name. Its items are the velarium chunk, velarium ore, crude velarium, stable velarium, unstable velarium, the velarium plate, liquid velarium (a fluid), the velarium crystal, and the velarium pellet. The other candidates were Surgite, Ringstone, and Kessite.
 
 What the shows say about naquadah, and what the mod takes from each fact (SG-1 Lexicon, [naquadah](https://rdanderson.com/stargate/lexicon/entries/naquadah.htm) and [naquadria](https://www.rdanderson.com/stargate/lexicon/entries/naquadria.htm)):
 
@@ -268,7 +268,7 @@ What the shows say about naquadah, and what the mod takes from each fact (SG-1 L
 | An extremely dense, dark grey, quartz-like metal. | Its plates are heavy: 100 fill a rocket, against 1,000 iron plates. |
 | Resonance scans measured an ore deposit of it. Hand-held scanners and ships in orbit detect it too. | Crude velarium is purified in a centrifuge, by resonance separation. |
 | It greatly magnifies explosive energy, and a device set off near naquadah in the soil once started a chain reaction. | Resonance separation is where its energy shows: it throws off unstable velarium. |
-| Naquadria is a heavier, unstable form made from raw naquadah by a chain reaction. It decays back over thousands of years, gives far more energy, and grows less stable the more energy is drawn from it. | That is unstable velarium. It spoils back into crude velarium, as Space Age's spoilable items do. |
+| Naquadria is a heavier, unstable form made from raw naquadah by a chain reaction. It decays back over thousands of years, gives far more energy, and grows less stable the more energy is drawn from it. | That is unstable velarium. It spoils into stable velarium, as naquadria decays into naquadah and as Space Age's spoilable items do. |
 | The DHD has an internal naquadah power source ("The Torment of Tantalus", season 1, episode 11; [StargateWiki, DHD](https://stargate-sg1-solutions.com/wiki/Dial_Home_Device_(DHD))). | A use for unstable velarium: the DHD's crystals and the gate power cell (below). |
 
 Where the chunks are:
@@ -277,13 +277,14 @@ Where the chunks are:
 - **Routes:** the three routes from Nauvis, to Vulcanus, Gleba, and Fulgora, along their whole length, at a small share of each route's chunks.
 - **Tuning:** a game probe sets the share. The yardstick ship (decision 2) flies round trips between Nauvis and each inner planet, and the share is set so that 10 round trips bring home one gate's velarium.
 
-The process, in three steps:
+The process (agreed on 2026-12-21):
 
-1. **Crushing (asteroid crusher, on the space platform):** 1 chunk gives 5 velarium ore in 2 s. The chunk comes back 30% of the time, as in Space Age's basic crushing recipes (which give 5 to 20 ore).
+1. **Crushing (asteroid crusher, on the space platform):** 1 chunk gives 4 velarium ore in 2 s. The chunk comes back 30% of the time, as in Space Age's basic crushing recipes.
 2. **Smelting (any furnace):** 5 ore give 1 crude velarium. Stone, steel, and electric furnaces all work, on the platform or on the ground.
-3. **Resonance separation (centrifuge):** 10 crude velarium give 8 velarium plates and, with a 20% chance, 1 unstable velarium. The centrifuge is Nauvis's own machine, unlocked by Uranium Processing.
+3. **Resonance separation (centrifuge):** 10 crude velarium give 8 stable velarium and, with a 20% chance, 1 unstable velarium. It separates the two forms, as uranium processing separates uranium-235 from uranium-238. The centrifuge is Nauvis's own machine, unlocked by Uranium Processing.
+4. **Smelting again (any furnace):** 1 stable velarium gives 1 velarium plate (a first guess). Plates no longer come straight out of a centrifuge.
 
-- **Unstable velarium:** it spoils back into 1 crude velarium in 30 minutes, as naquadria decays. The shows take thousands of years; 30 minutes is the mod's choice. It is used fresh: the velarium pellet is made from it, close to where it is separated, or it is shipped quickly.
+- **Unstable velarium:** it spoils into 1 stable velarium in 30 minutes, as naquadria decays into naquadah. The shows take thousands of years; 30 minutes is the mod's choice. It is used fresh: it is quenched into liquid velarium (the pellet chain, below) close to where it is separated, or shipped quickly.
 - **How much:** the Control Crystal and the gate power cell take unstable velarium through a small intermediate item, the velarium pellet (see the gate power cell, below), so a DHD needs less than one unstable velarium. The 20% chance and the ratio are tuned together (decision 9). Without the intermediate, a DHD's 8 Control Crystals would need 8 unstable velarium, about as much separating as a whole gate.
 - **Optional hazard:** a building holding unstable velarium explodes when it is destroyed, as naquadah magnifies blasts. Kept out of the draft unless wanted. Separate from the agreed hazard of a spoiled gate power cell, below.
 - **Later, if wanted:** an enrichment loop for more unstable velarium, as Kovarex enrichment is for uranium.
@@ -316,7 +317,7 @@ Assembly waits at each stage for that stage's delivery (decided). Each stage tak
 - **The ring:** its castings, glyph tiles, and chevrons follow how far it stands in each picture (90°, 130°, 180°, 240°, 310°, and 360°), so the art already matches. The chevrons stand wherever the ring under them does: 2, 4, 4, 6, 8, then 9.
 - **An art change:** the two circuit units stand in the pictures from the construction site on. They are built in stage 5, so they come out of the pictures of the site and stages 1 to 4, which are rendered again. Stage 4's control modules go into the housings.
 - **Open:** each picture shows a stage built. Then the site's picture already shows its delivery before anything arrives. Either the kit carries the site's parts, or a bare site picture is drawn and the site's parts move to the first delivery (decision 10).
-- **Velarium per gate:** 36 × 8 + 9 × 4 + 33 × 1 = 357 plates. At 10 crude velarium to 8 plates, that is 447 crude velarium, 2,235 ore, and 447 chunks crushed, or about 313 chunks collected.
+- **Velarium per gate:** 36 × 8 + 9 × 4 + 33 × 1 = 357 plates. At 1 stable velarium a plate and 10 crude velarium to 8 stable velarium, that is 357 stable velarium, 447 crude velarium, 2,235 ore, and 559 chunks crushed (4 ore each), or about 391 chunks collected.
 - **Two gates, the least a network needs:** 714 plates, or 20 round trips by the yardstick.
 - **The construction kit:** it stays the item placed to make the site, under its published name. It carries the heat port boxes and the control cabinet, which stand from the site on. Its recipe becomes cheap Nauvis items (100 steel plates, 100 refined concrete, and 20 processing units).
 
@@ -326,7 +327,7 @@ Asked on 2026-12-21: an iris only on Aquilo comes too late, when the game is nea
 
 | Technology | Planet | Requires | Science packs | Cost (agreed) | Unlocks |
 | --- | --- | --- | --- | --- | --- |
-| **Velarium Processing** (new) | Nauvis, in space | Space Science Pack and Uranium Processing | Automation, Logistic, Chemical, and Space | 500 × 60 s | The chunk's crushing, the smelting, the resonance separation, and the velarium pellet |
+| **Velarium Processing** (new) | Nauvis, in space | Space Science Pack and Uranium Processing | Automation, Logistic, Chemical, and Space | 500 × 60 s | The chunk's crushing, both smelting steps, the resonance separation, and the pellet chain (quench, crystallize, and encapsulate) |
 | **Experimental Gates** | Nauvis | Velarium Processing, Low Density Structure, Electric Engine, Electric Energy Accumulators, Lamp, and Radar | As Velarium Processing | 1,000 × 60 s | The construction kit, the gate's components, and the dialing computer |
 | **Belts Through the Gate** (new) | Nauvis | Experimental Gates | As Experimental Gates | 500 × 60 s | The gate's six belt slots |
 | **Stargate Radio** (new) | Nauvis | Experimental Gates | As Experimental Gates | 300 × 60 s | The radio: signals through the gate, on its Transmit and Receive posts |
@@ -355,7 +356,17 @@ Why each planet (agreed on 2026-12-21):
 
 A portable power source, as SG teams bring a naquadah generator to a gate. It is meant to let a gate dial and hold a connection with no electric grid, as off-world gates with a DHD do in the shows. Whether cells alone cover the upkeep is part of the energy figures.
 
-- **Made from little metal:** a small intermediate item, the velarium pellet. One unstable velarium makes many of them, for example 100, a ratio to tune. The user's example said "out of 1 metal plate", read here as 1 unstable velarium (to confirm). The Control Crystal takes 11 and the cell 7 (both agreed), so the metal is needed but in small amounts.
+- **Made from little metal:** a small intermediate item, the velarium pellet. The pellet chain (agreed on 2026-12-21) is meant to be a nuisance to build, since the demand is small and occasional, but without byproducts to dispose of:
+
+  | Step | Machine | Recipe (first guess) |
+  | --- | --- | --- |
+  | 1. Quench | Chemical plant | 1 unstable velarium + 20 light oil give 10 liquid velarium. Quenching in oil, as metal is quenched. It must happen before the unstable velarium spoils. |
+  | 2. Crystallize | Chemical plant | 10 liquid velarium + 1 sulfur give 1 velarium crystal |
+  | 3. Encapsulate | Assembling machine | 1 velarium crystal + 2 plastic bars + 1 steel plate give 100 velarium pellets |
+
+  - **Liquid velarium** is a fluid, and fluids never spoil, so quenching stops the clock. It recalls the shows' liquid naquadah, which powers staff weapons. It travels by pipe, or in vanilla barrels.
+  - **The velarium crystal** also goes into the iris (3 a gate's iris), so the iris needs the chain at least to step 2.
+  - So one unstable velarium makes 100 pellets, a ratio to tune. The Control Crystal takes 11 and the cell 7 (both agreed), so the metal is needed but in small amounts.
 - **Unlocks:** the velarium pellet comes with Velarium Processing (agreed on 2026-12-21), so the DHD on Fulgora does not wait for Gleba.
 - **Recipe (agreed on 2026-12-21):** made in a biochamber in 20 s from 7 velarium pellets, 5 bioflux, 2 carbon, and 2 iron plates. Everything but the pellets can be made on Gleba: the Bioflux technology requires Biochamber (which unlocks carbon from burnt spoilage), and Biochamber requires Jellynut (iron bacteria). A battery was dropped: it needs sulfuric acid, which Gleba makes only after Bioflux Processing (biosulfur). Steel gave way to iron plates. At the example 100 pellets from one unstable velarium, that is 14 cells.
 - **It spoils (agreed on 2026-12-21):** after 6 times the connection limit. It is defined from the limit itself (`limit_ticks` in the `bte-sgn-dialing` mod data), so it follows any change to the 38 minutes: today 6 × 38 minutes = 228 minutes, or 3 hours 48 minutes. A used cell leaves nothing: no empty casing comes back (agreed on 2026-12-21; a casing to return would be a nuisance in an already complex system). A spoiled cell explodes (agreed on 2026-12-21), as naquadria is unstable and naquadah magnifies blasts:
@@ -363,7 +374,7 @@ A portable power source, as SG teams bring a naquadah generator to a gate. It is
   - **Wherever it is:** in a chest, on a belt, in a player's inventory (the blast goes off on the player), or in a space platform's hub. A hub has 5,000 health, so a grenade's blast only damages it and the buildings near it. Factorio supports this as spoiling into an effect (`spoil_to_trigger_result`), the way Gleba's pentapod eggs hatch. Whether the blast fires inside a hub or a player's inventory is not yet probed.
   - **The gate is the way to move cells:** carrying them through a gate is the intended route, and shipping them by rocket is meant to carry risk.
   - **Cells in a gate do not spoil:** the gate keeps them cold. A script holds their spoiling still (`LuaItemStack.spoil_tick` is writable, per the API docs; not yet probed). It pauses a cell's spoiling rather than resetting it, pushing the spoil tick forward as time passes, so a cell leaves the gate with the time it had left.
-- **The velarium pellet does not spoil (decided on 2026-12-21):** making pellets is what stabilizes unstable velarium, so pellets ship to Fulgora and Gleba as ordinary goods. The spoiling and the danger come back in the gate power cell.
+- **The velarium pellet does not spoil (decided on 2026-12-21):** the pellet chain is what stabilizes unstable velarium (quenching stops its clock), so pellets ship to Fulgora and Gleba as ordinary goods. The spoiling and the danger come back in the gate power cell.
 - **Up to 3 cells in a gate,** so players can automate feeding it.
 - **One cell pays the opening.** A cell holds exactly the energy of the baseline opening, a gate without a DHD dialing with its dialing computer (the user, 2026-12-21). The other cells pay the upkeep while the connection is open, so how long one holds a connection follows from the opening's cost and the upkeep.
 - **Cells first:** a cell burning in the gate comes before the grid. The gate draws from the grid only what its cells do not cover.
@@ -384,7 +395,7 @@ A portable power source, as SG teams bring a naquadah generator to a gate. It is
 | --- | --- | --- |
 | Control Crystal (agreed) | Electromagnetic plant, 10 s | 5 velarium plates, 11 velarium pellets, 5 holmium plates, and 2 processing units |
 | DHD (agreed) | Assembling machine, 30 s | 8 Control Crystals, 20 velarium plates, 10 supercapacitors, and 50 refined concrete |
-| Iris (at the gate's fitting site, 60 s) | | 100 velarium plates, 50 tungsten plates, 50 holmium plates, 50 carbon fiber, and 10 processing units |
+| Iris (at the gate's fitting site, 60 s) | | 100 velarium plates, 3 velarium crystals (crystals agreed on 2026-12-21; the 3 is a suggestion), 50 tungsten plates, 50 holmium plates, 50 carbon fiber, and 10 processing units |
 
 - **Fulgora only, for the DHD:** holmium plates and supercapacitors, both early Fulgora products.
 - **One DHD in total (agreed on 2026-12-21):** 60 velarium plates (about a sixth of a gate's 357), 88 velarium pellets (just under one unstable velarium at the example 100 pellets each), 60 holmium plates (40 in the crystals and 20 in the supercapacitors), 16 processing units, and 50 refined concrete. For comparison, an electromagnetic plant takes 150 holmium plates. Each crystal takes 11 pellets, an unusual number the user asked for.
@@ -401,9 +412,9 @@ A portable power source, as SG teams bring a naquadah generator to a gate. It is
 4. **Withdrawn:** Stargate Rail Transit no longer requires the Dial Home Device. Its planet is part of decision 3.
 5. **Delivery (decided):** assembly waits at each stage for that stage's components.
 6. **Components (decided):** A's six components, delivered in a different mix at each stage (2026-12-21).
-7. **Art (decided):** the component icons rendered from the gate's own model pieces, and new icons for the velarium chunk, velarium ore, crude velarium, unstable velarium, and velarium plates.
+7. **Art (decided):** the component icons rendered from the gate's own model pieces, and new icons for the velarium chunk, velarium ore, crude velarium, stable velarium, unstable velarium, velarium plates, liquid velarium, the velarium crystal, and the velarium pellet.
 8. **The name (decided):** velarium (2026-12-21).
-9. **Unstable velarium:** its spoil time, the 20% chance, how many pellets one unstable velarium makes (the Control Crystal's 11 and the cell's 7 are agreed), and the optional hazard.
+9. **Unstable velarium:** its spoil time, the 20% chance, how many pellets one unstable velarium makes (the Control Crystal's 11 and the cell's 7 are agreed), the pellet chain's amounts, the 1:1 smelting of stable velarium, the iris's 3 velarium crystals, and the optional hazard.
 10. **The site's picture:** the kit carries the site's components, or a bare site picture is drawn.
 11. **Quality (raised on 2026-12-21, open):** how quality scales the gate, its components, the DHD, the gate power cell, and the iris. Today the finished gate keeps the construction site's quality and health percentage (README, "Site delivery and assembly"), and nothing else in this proposal covers quality.
 
