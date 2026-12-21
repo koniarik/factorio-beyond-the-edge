@@ -251,9 +251,9 @@ What should be achievable:
 - Open: the exact recipes, and how this fits the technologies in the table above.
 - **Changed on 2026-12-21:** the iris now needs the three inner planets, not Aquilo, and the DHD needs only one planet. The material's process is richer than plain furnace smelting. See the fourth draft of the technologies below.
 
-### Proposal: Velarium, Gate Parts, and Technologies (drafted on 2026-12-21, open)
+### Proposal: Velarium, Gate Components, and Technologies (drafted on 2026-12-21, partly agreed)
 
-A draft that answers the two sections above together, since the parts are made from velarium. Nothing here is agreed. Every amount is a first guess to balance in the game. The decisions it needs are listed at the end, and the user's feedback on the first draft follows them.
+A draft that answers the two sections above together, since the components are made from velarium. What is agreed is marked so; the rest is open. Every amount is a first guess to balance in the game. The decisions it needs are listed at the end, and the user's feedback on the first draft follows them.
 
 **Velarium (second draft, 2026-12-21)**
 
@@ -288,15 +288,9 @@ The process, in three steps:
 - **Optional hazard:** a building holding unstable velarium explodes when it is destroyed, as naquadah magnifies blasts. Kept out of the draft unless wanted.
 - **Later, if wanted:** an enrichment loop for more unstable velarium, as Kovarex enrichment is for uranium.
 
-**Gate parts (open again, 2026-12-21)**
+**Gate components (agreed on 2026-12-21)**
 
-The first draft's eight big parts are withdrawn. An assembler making a whole housing or tower is not a realistic experience. Assembly now waits at each stage for that stage's parts (decided). There are three ways to read "parts made elsewhere":
-
-- **A. Components in bulk (recommended):** six small component types, made in assemblers. A gate needs tens of each, much as a rocket needs a hundred rocket parts. Each stage takes a batch. The big pieces (housings, towers, banks, and deck) are put together at the site from them.
-- **B. Only the ring's parts:** the ring castings, chevrons, and glyph tiles are made elsewhere, from velarium. The housings, towers, banks, and deck are built from plain materials delivered to the site at each stage. In the shows the gates are the ancient part, and people build the rooms and machines around them.
-- **C. One kit per stage:** five stage kits, each made in an assembler from components. Few items and a clear order, but each kit is a big part again.
-
-Option A, as a sketch:
+The first draft's eight big parts are withdrawn: an assembler making a whole housing or tower is not a realistic experience. Of the three options then drafted (A, components in bulk; B, only the ring's parts; C, one kit per stage), the user took A's six components, without copying the rocket's model of one part in uniform batches. Each is made in an assembling machine, and the big pieces (housings, towers, capacitor banks, and deck) are put together at the site from them.
 
 | Component | Per gate | Made from (first guess) |
 | --- | --- | --- |
@@ -307,17 +301,21 @@ Option A, as a sketch:
 | Capacitor cell | 60 | 1 accumulator, 1 processing unit |
 | Control module | 20 | 5 processing units, 1 radar |
 
-| Stage | Ring standing | It waits for | What its picture adds |
-| --- | --- | --- | --- |
-| Construction site | 90° | 9 castings, 8 glyph tiles, 2 chevrons, 40 frames, 20 cells, 4 modules | The deck around the pit, the front capacitor bank, and the two circuit units (from control modules) |
-| Stage 1 | 130° | 4 castings, 4 glyph tiles, 2 chevrons, 40 frames | The two housings, bare |
-| Stage 2 | 180° | 5 castings, 4 glyph tiles, 40 frames | The two towers, clad |
-| Stage 3 | 240° | 6 castings, 6 glyph tiles, 2 chevrons, 20 cells, 4 modules | The west capacitor bank, and the pit's sides |
-| Stage 4 | 310° | 7 castings, 6 glyph tiles, 2 chevrons, 20 frames, 20 cells, 4 modules | The housings finished, and the east capacitor bank |
-| Stage 5 | 360° | 5 castings, 5 glyph tiles, 1 chevron, 40 frames, 8 modules | The towers finished, the deck over the pit, and the hoses |
+Assembly waits at each stage for that stage's delivery (decided). Each stage takes its own mix, in the order a real build goes: the frames first, the ring and its parts rising through every stage, the capacitor cells with each bank, and the control modules last.
 
-- **The chevrons:** they stand in the art wherever the ring under them does, 2 on the site's picture, then 4, 4, 6, 8, and 9. So each stage takes the chevrons its picture adds.
-- **Open:** each picture shows a stage built. Then the site's picture already shows its 9 castings before anything is delivered. Either the kit carries the site's parts, or a bare site picture is drawn and the site's parts move to the first delivery (decision 10).
+| Stage | Structural frames | Ring castings | Glyph tiles | Chevrons | Capacitor cells | Control modules | What it builds |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Construction site | 100 | 9 | 8 | 2 | 20 | | The deck, the ring's base, and the front capacitor bank |
+| Stage 1 | 80 | 4 | 4 | 2 | | | The housings, bare; the frames for the towers arrive here, ahead of them |
+| Stage 2 | | 5 | 4 | | | | The ring to 180°, the towers clad |
+| Stage 3 | | 6 | 6 | 2 | 20 | | The ring to 240°, the west capacitor bank |
+| Stage 4 | | 7 | 6 | 2 | 20 | 8 | The ring to 310°, the east capacitor bank, the housings fitted |
+| Stage 5 | | 5 | 5 | 1 | | 12 | The ring closed, the towers finished, the circuit units, and the dialing computer |
+| **Per gate** | **180** | **36** | **33** | **9** | **60** | **20** | |
+
+- **The ring:** its castings, glyph tiles, and chevrons follow how far it stands in each picture (90°, 130°, 180°, 240°, 310°, and 360°), so the art already matches. The chevrons stand wherever the ring under them does: 2, 4, 4, 6, 8, then 9.
+- **An art change:** the two circuit units stand in the pictures from the construction site on. They are built in stage 5, so they come out of the pictures of the site and stages 1 to 4, which are rendered again. Stage 4's control modules go into the housings.
+- **Open:** each picture shows a stage built. Then the site's picture already shows its delivery before anything arrives. Either the kit carries the site's parts, or a bare site picture is drawn and the site's parts move to the first delivery (decision 10).
 - **Velarium per gate:** 36 × 8 + 9 × 4 + 33 × 1 = 357 plates. At 10 crude velarium to 8 plates, that is 447 crude velarium, 2,235 ore, and 447 chunks crushed, or about 313 chunks collected.
 - **Two gates, the least a network needs:** 714 plates, or 20 round trips by the yardstick.
 - **The construction kit:** it stays the item placed to make the site, under its published name. It carries the heat port boxes and the control cabinet, which stand from the site on. Its recipe becomes cheap Nauvis items (100 steel plates, 100 refined concrete, and 20 processing units).
@@ -388,22 +386,23 @@ A portable power source, as SG teams bring a naquadah generator to a gate. It is
 2. **The yardstick ship (decided, unit to confirm):** 4 asteroid collectors at 100 km/s (see the feedback below).
 3. **Planets (decided):** the Dial Home Device on Fulgora, Stargate Rail Transit on Vulcanus, and the Gate Power Cell on Gleba, each needing a visit rather than a science pack (2026-12-21).
 4. **Withdrawn:** Stargate Rail Transit no longer requires the Dial Home Device. Its planet is part of decision 3.
-5. **Delivery (decided):** assembly waits at each stage for that stage's parts.
-6. **Parts:** option A, B, or C above. The first draft's eight big parts are withdrawn.
+5. **Delivery (decided):** assembly waits at each stage for that stage's components.
+6. **Components (decided):** A's six components, delivered in a different mix at each stage (2026-12-21).
 7. **Art (decided):** the component icons rendered from the gate's own model pieces, and new icons for the velarium chunk, velarium ore, crude velarium, unstable velarium, and velarium plates.
 8. **The name (decided):** velarium (2026-12-21).
 9. **Unstable velarium:** its spoil time, the 20% chance, how many velarium pellets one makes, how many the Control Crystal and the gate power cell take, and the optional hazard.
-10. **The site's picture:** the kit carries the site's parts, or a bare site picture is drawn.
+10. **The site's picture:** the kit carries the site's components, or a bare site picture is drawn.
 
 **Feedback on the draft (2026-12-21)**
 
 - **Velarium processing:** two furnace passes are too simple for a material this rare. Look for lore that makes the process richer. The second draft above answers it.
 - **Name:** "naquadah" is the shows' word. The mod gives the material a name of its own: velarium (decision 8, picked on 2026-12-21).
-- **Parts:** the counts in the table were for one whole gate. Eight big parts made in an assembler is not a realistic experience, so the first draft's parts are withdrawn. Options A to C above replace them.
-- **Towers:** plain steel instead of heat pipes is right (first draft; under option A, towers are built at the site from structural frames).
+- **Parts:** the counts in the table were for one whole gate. Eight big parts made in an assembler is not a realistic experience, so the first draft's parts are withdrawn. Options A to C replaced them, and the user took A's six components with a different mix at each stage (2026-12-21).
+- **Towers:** plain steel instead of heat pipes is right (first draft; towers are now built at the site from structural frames).
 - **Technology tree:** the user wants a picture of the whole tree, with its dependencies, before deciding. Then: the iris needs all three inner planets, and the DHD, Stargate Rail Transit, and a third technology need one each. Then: belts and the radio become standalone technologies before the inner planets, and each single-planet technology needs a visit to its planet rather than its science pack (the fourth draft above, agreed on 2026-12-21).
 - **Decision 1, power:** look for lore that shows how a gate's cost should scale. The user's idea: opening a gate costs far more than keeping it open, so the gate first collects energy for the opening. If the store could also hold, say, 5 minutes of upkeep, a player could charge for 30 minutes to get 5 minutes of connection. To be iterated.
 - **Decision 2, the yardstick ship:** 4 asteroid collectors at 100 km/h, as the user gave it. Space Age states ship speed in km/s, so 100 km/s is assumed until the user says otherwise. Crushers and thrusters do not matter for the sum.
 - **Decision 5, delivery (decided):** assembly waits at each stage for that stage's parts.
 - **Decision 7, art (decided):** yes. The component icons are rendered from the gate's own model pieces, and velarium's icons are drawn new.
+- **Next (2026-12-21):** go over the DHD, the gate power cell, and the iris, now that the components are settled.
 - **Scenario film:** the user wants a GIF of automation scenario 2, the robots kept out of the kawoosh and rebuilding after it. A first GIF placed chest ghosts in the zone during the dial: with the circuit all 10 robots survived, and without it 9 of 10 died. The user asked for it without ghosts, only rebuilding what stood in the zone from the start. Refilmed so (`markup/kawoosh-robots.gif`, not committed): both sides keep all 10 robots, because the kawoosh lasts 1.5 s and robots set out for the new ghosts only after it. The circuit matters only for robots already in the zone when the kawoosh fires.
