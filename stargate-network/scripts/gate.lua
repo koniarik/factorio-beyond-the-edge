@@ -62,7 +62,7 @@ local OPEN_TICKS = {type = "virtual", name = "bte-sgn-open-ticks", quality = "no
 -- The gate's state signals, in the output combinator's slots 2 to 9 (write_outputs).
 local STATE_SIGNALS = {}
 for slot, name in ipairs({"kawoosh-ticks", "chevrons", "dialing", "connected", "receiving", "train-passing",
-    "iris-closed", "idc", "critical-ticks"}) do
+    "iris-closed", "critical-ticks"}) do
   STATE_SIGNALS[slot + 1] = {type = "virtual", name = "bte-sgn-" .. name, quality = "normal"}
 end
 -- How often a gate past the warning time alerts its force's players.
@@ -238,19 +238,12 @@ end
 -- The gate's outputs, on its red wire: how long its connection has been open (slot 1), and its state
 -- (slots 2 to 9): the ticks left of the kawoosh, the chevrons lit, whether it is dialing, connected, or
 -- receiving, whether a train is being sent through it (scripts/railway.lua), so a circuit can wait for
--- the last carriage before it closes the gate, whether its iris is not fully open, and the IDC its
--- dialing gate sends. Written only when a value changes.
-
--- The IDC a receiving gate shows: the value of the IDC signal on its dialing gate's circuit input
--- (PLAN.md, "Iris and IDC"), so the receiving side's own circuits can decide whether to open its iris.
-local IDC_SIGNAL = {type = "virtual", name = "bte-sgn-idc"}
-local function incoming_idc(record)
-  local dialer = record.incoming and storage.gates[record.incoming]
-  if not (dialer and dialer.entity.valid) then
-    return 0
-  end
-  return dialer.entity.get_signal(IDC_SIGNAL, defines.wire_connector_id.circuit_red, defines.wire_connector_id.circuit_green)
-end
+-- the last carriage before it closes the gate, whether its iris is not fully open, and the ticks left
+-- before a critical gate explodes. Written only when a value changes.
+-- The IDC signal (a code the dialing gate sent across) was removed on 2026-12-21, a v2 idea (PLAN.md);
+-- it sat in slot 9, which moved the critical countdown from slot 10 to slot 9. OLD_SLOTS clears what
+-- a gate from before shows past the last slot (write_outputs).
+local OLD_SLOTS = 10
 
 local function write_outputs(record, now)
   local unit = output(record)
@@ -268,12 +261,24 @@ local function write_outputs(record, now)
     record.incoming and 1 or 0,
     Gate.in_rail_transfer and Gate.in_rail_transfer(record) and 1 or 0,
     record.iris and record.iris.progress > 0 and 1 or 0,
-    incoming_idc(record),
     -- The ticks left before a critical gate explodes (Gate.go_critical).
     record.critical and math.max(0, record.critical - now) or 0,
   }
-  local shown = record.shown_outputs or {}
+  local shown = record.shown_outputs
   local section
+  -- Slots past the last, as a gate from before IDC's removal shows them, are cleared first, so a
+  -- signal moving down a slot never meets its old copy. With no record of what is shown (a new
+  -- combinator, or Gate.rebuild on a configuration change), they are cleared whatever they hold.
+  for slot = #values + 1, OLD_SLOTS do
+    if not shown or shown[slot] ~= nil then
+      section = section or unit.get_or_create_control_behavior().get_section(1)
+      section.clear_slot(slot)
+      if shown then
+        shown[slot] = nil
+      end
+    end
+  end
+  shown = shown or {}
   for slot, value in ipairs(values) do
     if shown[slot] ~= value then
       section = section or unit.get_or_create_control_behavior().get_section(1)

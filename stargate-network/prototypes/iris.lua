@@ -1,5 +1,5 @@
--- The iris (PLAN.md, "Iris and IDC"): a late, researched upgrade built at a gate. The gate window
--- places a fitting site (bte-sgn-iris-site) behind the gate; once its materials are delivered, the iris
+-- The iris (PLAN.md, "Iris and IDC"; IDC itself was removed on 2026-12-21, a v2 idea): a late,
+-- researched upgrade built at a gate. The gate window places a fitting site (bte-sgn-iris-site) behind the gate; once its materials are delivered, the iris
 -- is built over build_ticks and fitted for good (scripts/gate.lua). Closed, it blocks the gate's kawoosh
 -- and destroys whatever arrives through it.
 local site = table.deepcopy(data.raw.container["steel-chest"])
@@ -36,11 +36,10 @@ data:extend({
 })
 
 -- The iris's circuit signals: on the gate's input, Iris above 0 closes it; on its output, Iris closed
--- reads 1 while it is not fully open, and IDC carries the code the dialing gate sent.
+-- reads 1 while it is not fully open.
 for _, signal in pairs({
   {name = "iris", glyph = 9, tint = {r = 0.75, g = 0.75, b = 0.8}},          -- barrier
   {name = "iris-closed", glyph = 9, tint = {r = 1, g = 0.35, b = 0.35}},     -- barrier, red
-  {name = "idc", glyph = 21, tint = {r = 0.55, g = 1, b = 0.85}},            -- meet
   -- Not the iris's: on the gate's input, Primary above 0 makes it the gate that receives its planet's
   -- incoming wormholes (scripts/gate.lua, Gate.primary).
   {name = "primary", glyph = 15, tint = {r = 1, g = 0.82, b = 0.3}},         -- receive, gold

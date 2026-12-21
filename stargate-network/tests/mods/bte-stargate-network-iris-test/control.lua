@@ -1,7 +1,7 @@
 -- The iris (stargate-network/README.md, "Iris"): built from materials delivered to its fitting site,
 -- then fitted; closed fully at the lock, it blocks its gate's kawoosh; a gate behind its own closed iris
 -- sends nothing but stays connected and pays its upkeep; the Iris signal on a gate's circuit input closes it; a traveller arriving through a
--- closed iris dies; the IDC a dialing gate's circuit sends shows on the receiving gate's output; and a site holding materials outlasts its gate and is taken over
+-- closed iris dies; and a site holding materials outlasts its gate and is taken over
 -- by the next gate built there.
 -- Fails loudly on the first deviation.
 local GATE = "bte-sgn-gate"
@@ -158,14 +158,12 @@ local steps = {
     local i = storage.i
     storage.phase = "circuit"
     expect("with its iris open, the gate sends", test("is_open", i.a.unit_number), true)
-    -- The receiving gate's circuit closes its iris; the dialing gate's sends an IDC.
+    -- The receiving gate's circuit closes its iris.
     i.iris_switch = send(i.b, "iris", 1)
-    send(i.a, "idc", 1234)
   end},
   {100, function()
     local i = storage.i
     expect("the Iris signal closes the iris", test("iris", i.b.unit_number), 1)
-    expect("the receiving gate outputs the IDC it is sent", signal(i.b, "idc"), 1234)
     expect("the dialing gate's window says the far iris is closed", test("status_key", i.a.unit_number),
       "bte-sgn-gui.status-open-far-iris")
     storage.phase = "arrival"
@@ -201,7 +199,14 @@ local steps = {
     local site = test("start_iris_site", i.c.unit_number)
     expect("a gate built there again takes the site over", site and site.unit_number, i.site_c.unit_number)
     expect("with what it held", site.get_item_count("tungsten-plate"), 10)
-    log("STARGATE_IRIS_TEST_PASS: building, closing, the kawoosh blocked, sending held, the circuit, IDC, arrivals, and kept sites")
+    -- A gate from a save before IDC's removal: its critical countdown in slot 10, and nothing recorded.
+    storage.phase = "old outputs"
+    expect("an old gate's outputs are set up", test("legacy_outputs", i.a.unit_number), true)
+  end},
+  {30, function()
+    local i = storage.i
+    expect("the old slot 10 is cleared", test("output_slot", i.a.unit_number, 10), nil)
+    log("STARGATE_IRIS_TEST_PASS: building, closing, the kawoosh blocked, sending held, the circuit, arrivals, and kept sites")
   end},
 }
 

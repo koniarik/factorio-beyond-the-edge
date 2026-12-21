@@ -757,7 +757,8 @@ def check_technology(t):
         layers = (t.prototype("animation", name) or {}).get("layers") or []
         t.check(f"{name} is made of pieces of 66 frames", (len(layers) > 1, {l.get("frame_count") for l in layers}), (True, {66}))
     t.check("one track for every planet: no per-planet origin pictures", t.names("sprite", "bte-sgn-origin-"), [])
-    for name in ("iris", "iris-closed", "idc"):
+    t.absent("virtual-signal", "bte-sgn-idc")  # removed on 2026-12-21, a v2 idea (PLAN.md)
+    for name in ("iris", "iris-closed"):
         t.check(f"the {name} signal exists", t.prototype("virtual-signal", "bte-sgn-" + name) is not None, True)
     t.check("all stargate technologies", t.names("technology", "bte-sgn-"), [
         "bte-sgn-dial-home-device",

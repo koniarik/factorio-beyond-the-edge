@@ -331,7 +331,7 @@ The 38-minute limit (`scripts/gate.lua`, `Gate.go_critical`, `heat`, `overload`)
 - `heat`, every update: a held `bte-sgn-heat-glow` sprite (`graphics/overload/generate.py`, additive, on `wires-above`) tinted from dull red to yellow-white, pulsing from once every 2 s to four times a second, and `smoke-building` puffs on the ring in the last third.
 - `heat` also draws the gate's heat glow (`bte-sgn-gate-heat`, see [Heat](#heat)) on every planet, from a temperature the script tracks itself: from the store's (or 15 °C) to `CRITICAL_HEAT`, 9,000 °C, by the blast, rising as the critical time's fraction to the power 1.5. Lore only: the store keeps its 1,000 °C cap and outputs no more. Past 1,000 °C the glow is at full strength and pulses with the ring (0.7 to 1).
 - At `record.critical`, `overload` makes the gate destructible again, removes both glows, fires `bte-sgn-overload`, and kills the gate.
-- Outputs: slot 10, `bte-sgn-critical-ticks`, the ticks left. The window's status line counts down in seconds.
+- Outputs: slot 9, `bte-sgn-critical-ticks`, the ticks left. The window's status line counts down in seconds.
 
 ## Iris
 
@@ -347,5 +347,5 @@ The iris (PLAN.md, "Iris and IDC") lives on the gate record, in `scripts/gate.lu
   - Arrivals: `scripts/transfer.lua` kills a traveller set down through a receiving iris that is not fully open. `send` in `scripts/railway.lua` destroys each carriage that reaches one (`Gate.kill_one`, on the sending side behind the veil), with no room check first, so nothing is wrecked through. `transfer.iris_hit` then dooms the rest of that train.
   - The window's status line reads the partner's iris directly (`scripts/gui.lua`).
   - A fitted iris keeps its gate polled every 3 ticks, to read the circuit's Iris signal.
-- **Outputs:** slot 8, `bte-sgn-iris-closed`, reads 1 while the iris is not fully open; slot 9, `bte-sgn-idc`, at a receiving gate, carries the `bte-sgn-idc` value on its dialing gate's circuit input (`incoming_idc`).
+- **Outputs:** slot 8, `bte-sgn-iris-closed`, reads 1 while the iris is not fully open. The critical countdown follows in slot 9. IDC, a code the dialing gate sent across, was removed on 2026-12-21 (a v2 idea); it sat in slot 9, so `write_outputs` clears slot 10 on gates from before (`OLD_SLOTS`).
 

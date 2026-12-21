@@ -141,7 +141,8 @@ The runner then runs `stargate-network/tests/mods/bte-stargate-network-iris-test
 - Closed from the window, the iris is fully closed 90 ticks later, and outputs Iris closed.
 - A fully closed iris blocks its gate's kawoosh (a character and a wall in front survive), while the open far gate's kawoosh kills. Switched open at the lock, the iris stays shut while the kawoosh lasts behind it, and the gate's kawoosh output still counts down.
 - A dialing gate behind its own closed iris stays connected with its wormhole formed, does not send, and its status line says so; opened, it sends.
-- The Iris signal on the receiving gate's circuit input closes its iris; the dialing gate's IDC (1234) shows on the receiving gate's output.
+- The Iris signal on the receiving gate's circuit input closes its iris.
+- A gate's outputs as a save from before IDC's removal left them (the critical countdown in slot 10, nothing recorded) have slot 10 cleared on the next write. This failed before `write_outputs` cleared the old slots with no record of what is shown.
 - Behind its own closed iris, the gate still draws its upkeep, and a traveller in its portal is not sent.
 - A traveller arriving through the closed iris dies, and the dialing gate's status line says the far iris is closed; once the signal is gone and the iris open, the next arrives.
 - A site holding materials outlasts its gate, cannot be destroyed, and is taken over, with its contents, by the next gate built there.

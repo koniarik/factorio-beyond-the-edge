@@ -256,7 +256,6 @@ Each gate also outputs its state at the Status post, on both colours:
 | **Receiving** | 1 while the gate is the receiving end |
 | **Train passing** | 1 while a train is being sent through the gate, at either end |
 | **Iris closed** | 1 while the gate's iris is not fully open |
-| **IDC** | At the receiving gate, the IDC its dialing gate's circuit sends |
 
 **Tip:** Wait until **Connected** is 1 and **Time left of the kawoosh** reads 0 before sending anything into the zone: robots to rebuild what it destroyed, trains held at a chain signal, or belts. The kawoosh signal alone also reads 0 throughout the dial, before the kawoosh.
 
@@ -286,7 +285,6 @@ The iris closes or opens in **1.5 s**. It closes while its window's **Iris close
   - Automatic trains wait. The entry signal stays red, and a train already past it is held at the gate's edge.
   - A train driven by hand goes, and is destroyed carriage by carriage.
   - Once one carriage has hit the iris, the rest of its train follows, even if the iris opens again meanwhile.
-- **IDC:** the dialing gate's circuit input can carry an **IDC** signal, a code. The receiving gate outputs that IDC at its Status post, so circuits there can decide whether to open the iris.
 
 **Tip:** Close a gate's iris for the dial and open it once **Time left of the kawoosh** reads 0 and **Connected** reads 1. Trains can then wait right at the entry signal.
 

@@ -10,7 +10,7 @@ The mod started as a copy of `bte-stargate` 0.1.2 ([`../stargate/`](../stargate/
 
 - **Cleanup, a leftover from Stargate's two-way gates (found on 2026-12-21):** scripts/transfer.lua holds an arriving Spidertron for 60 ticks from re-entering the gate it came out of (`ARRIVED_TICKS`, `Transfer.can_enter`). Travel is one way, so that gate is a receiving gate and never sends; the hold matters only if the same gate dials out within that second. What protects an arriving traveller is the receiving gate sparing one that has just come out of it (`destroy_entering`). Remove the hold, and reword docs/testing.md's Spidertron bullet to the one-way rule.
 
-- **Remove IDC (decided on 2026-12-21):** take the IDC signal, its circuit input and output, its remote and tests, and its manual text out of the mod. Done after the velarium build, which edits some of the same files.
+- **IDC removed (done on 2026-12-21):** the IDC signal, its circuit input and output, its tests, and its manual text are out of the mod. The critical countdown moved from output slot 10 to slot 9, and an old gate's slot 10 is cleared (tested in the iris suite).
 
 ## v2 Candidates
 
@@ -93,7 +93,7 @@ Agreed on 2026-12-19. Implementation is in progress: a section marked **Shipped*
 - There is no manual dialing (turning the ring by hand) for now.
 - **Circuit control on the gate:**
   - The dial input takes a planet signal (the `space-location` signal type) as a shortcut, or glyph signals for a full address.
-  - Outputs: the time the connection has been open, in ticks, and the IDC received from the dialing side.
+  - Outputs: the time the connection has been open, in ticks (the IDC received from the dialing side was removed on 2026-12-21).
   - The gate's Engage condition and its window close a connection. Only the dialing gate can close it.
   - Only Factorio's own circuit signals are used. Circuits cannot read a train's next stop, so players dial from holding stops per destination, from cargo, or from train ID tables. A gate output for the next stop was considered and rejected.
 
@@ -170,7 +170,7 @@ Agreed on 2026-12-19 and 2026-12-20. **Shipped** in 0.1.0 ([README](README.md#be
   - Closed during a dial, it holds the gate's own kawoosh behind it for its 1.5 s, and cannot open before that is over (agreed on 2026-12-20). It blocks the kawoosh, sparing trains, rails, belts, and buildings in front of the gate. Trains can then wait right at the entry signal. Circuits can close it for the dial and open it once the kawoosh is over.
   - Closed at the receiving gate, it destroys whatever arrives.
 - **The dialing planet, on the receiving gate's output (agreed on 2026-12-21):** every receiving gate, on the ground and on a ship, outputs which planet is dialing in, as its address glyphs, so circuits can open the iris only for trusted planets. It keeps the iris automatable without IDC's codes.
-- **IDC: dropped from v1 (the user, 2026-12-21), a v2 candidate.** It shipped in 0.1.0: the dialing gate's circuit input sent an IDC value across the connection, and the receiving gate output it for its own circuits to decide whether to open. It comes out of the mod, the manual, and the tests (see Before the First Release).
+- **IDC: dropped from v1 (the user, 2026-12-21), a v2 candidate.** It shipped in 0.1.0: the dialing gate's circuit input sent an IDC value across the connection, and the receiving gate output it for its own circuits to decide whether to open. It was removed from the mod, the manual, and the tests on 2026-12-21.
 
 ### Technologies and Recipes
 

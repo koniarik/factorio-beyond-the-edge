@@ -79,7 +79,7 @@ if ! grep -q 'STARGATE_KAWOOSH_TEST_PASS: the kawoosh destroys a train at the en
 fi
 # The iris: built at its fitting site, it blocks the kawoosh, holds sending, closes by circuit, kills arrivals, and outlasts its gate as a filled site.
 "$RUN" run 8000 "$PACKAGE" "$ROOT_DIR/tests/mods/bte-stargate-network-iris-test" | tee "$TEST_ROOT/iris.log"
-if ! grep -q 'STARGATE_IRIS_TEST_PASS: building, closing, the kawoosh blocked, sending held, the circuit, IDC, arrivals, and kept sites' "$TEST_ROOT/iris.log"; then
+if ! grep -q 'STARGATE_IRIS_TEST_PASS: building, closing, the kawoosh blocked, sending held, the circuit, arrivals, and kept sites' "$TEST_ROOT/iris.log"; then
   printf 'Stargate Network iris test did not emit its pass marker\n' >&2
   exit 1
 fi

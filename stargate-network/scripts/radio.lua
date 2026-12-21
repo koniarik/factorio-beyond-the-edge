@@ -4,14 +4,14 @@
 --
 -- - The west unit is the gate's own. Control (red) is joined to the gate's circuit connectors by script
 --   wires on both colours, so a wire to it is a wire to the gate's input: what the gate dials, Engage
---   when, the iris, IDC, and Primary. Status (green) carries the gate's outputs (scripts/gate.lua,
+--   when, the iris, and Primary. Status (green) carries the gate's outputs (scripts/gate.lua,
 --   write_outputs), its hidden output combinator wired to it alone, so inputs and outputs never mix.
 --   A circuit that reads the outputs to drive the input (such as closing the gate on its open time)
 --   joins the two posts with a wire of its own.
 -- - The east unit is the radio: while a wormhole is open, signals pass through it both ways, as radio
 --   does in the shows. Every tick, what reaches one gate's Transmit (red) is written into the other
 --   gate's Receive (green), so it reads there on the next tick, as through a combinator. A closed iris
---   does not stop it: radio passes the iris in the shows, as the IDC does. When the connection closes,
+--   does not stop it: radio passes the iris in the shows. When the connection closes,
 --   Receive is cleared.
 --
 -- record.radio = {control, status, transmit, receive, shown, slots}.

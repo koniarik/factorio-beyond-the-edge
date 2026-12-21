@@ -439,6 +439,25 @@ if script.active_mods["bte-stargate-network-runtime-test"] or script.active_mods
       return Railway.can_enable(game.forces[force])
     end,
     rebuild = rebuild,
+    -- A gate's outputs as a save from before IDC's removal left them: the critical countdown in slot
+    -- 10, and no record of what is shown (Gate.rebuild clears it on a configuration change).
+    legacy_outputs = function(id)
+      local record = Gate.get(id)
+      local unit = record and record.output
+      if not (unit and unit.valid) then
+        return false
+      end
+      unit.get_or_create_control_behavior().get_section(1).set_slot(10,
+        {value = {type = "virtual", name = "bte-sgn-critical-ticks", quality = "normal"}, min = 77})
+      record.shown_outputs = nil
+      return true
+    end,
+    output_slot = function(id, slot)
+      local record = Gate.get(id)
+      local unit = record and record.output
+      local filter = unit and unit.valid and unit.get_or_create_control_behavior().get_section(1).get_slot(slot)
+      return filter and filter.value and filter.value.name or nil
+    end,
     force_legacy_state = function(a, b, mode)
       local ra = Gate.get(a)
       if ra and mode then
